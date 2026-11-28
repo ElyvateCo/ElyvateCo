@@ -157,7 +157,7 @@ export default function ThemeLibrary() {
             <article
               key={t.key}
               className="theme-rise bg-white rounded-2xl shadow-card hover:shadow-hover transition-shadow overflow-hidden flex flex-col"
-              style={{ ['--i' as string]: i }}
+              style={{ '--i': i } as React.CSSProperties}
             >
               <button
                 onClick={() => openPreview(t)}
