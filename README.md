@@ -66,3 +66,10 @@ Visit http://localhost:3000/admin
 | /admin/orders | View & update orders |
 | /admin/hero | Edit hero section |
 | /admin/settings | Store settings |
+
+## Theme Library
+
+Merchants choose a full storefront design in **Admin → Themes** (8 themes, 3 premium).
+See [THEMES.md](./THEMES.md) for how it works and how to add one. First-time setup:
+run `supabase-migration-themes.sql` in Supabase. Sanity-check the registry any time with
+`npm run themes:check`.

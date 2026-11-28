@@ -161,7 +161,7 @@ export default function BottomNav() {
                       className="absolute rounded-2xl transition-all duration-300 ease-out"
                       style={{
                         inset: '-5px -14px',
-                        background: active ? 'rgba(99,102,241,0.1)' : 'transparent',
+                        background: active ? 'rgb(var(--color-brand-600) / 0.12)' : 'transparent',
                         transform: active ? 'scale(1)' : 'scale(0.7)',
                         opacity: active ? 1 : 0,
                       }}

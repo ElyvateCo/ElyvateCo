@@ -136,6 +136,8 @@ export type SiteSettings = {
   custom_font_url: string | null
   custom_font_name: string | null
   theme_preset: string | null
+  /** Storefront theme key from lib/themes (null/undefined = 'classic') */
+  theme_style?: string | null
   custom_theme_hex: string | null
   crypto_usdt_enabled: boolean
   crypto_usdt_address: string | null

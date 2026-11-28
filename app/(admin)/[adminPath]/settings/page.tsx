@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import type { SiteSettings } from '@/lib/supabase'
-import { Check, Palette } from 'lucide-react'
+import { Check, Palette, Sparkles } from 'lucide-react'
+import Link from 'next/link'
 import { checkLink, parseCssSafeUrl } from '@/lib/mediaLinks'
 import { normalizeBDPhone } from '@/lib/phone'
 import { useAdminPath } from '@/components/admin/AdminPathContext'
@@ -238,7 +239,34 @@ export default function AdminSettings() {
         <div className="border-t border-surface-200 pt-6">
           <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-4">Theme Color</p>
 
-          <div className="flex gap-3 mb-3">
+          <Link
+            href={`/${adminPath}/themes`}
+            className="flex items-center gap-3 rounded-2xl bg-brand-50 hover:bg-brand-100 transition-colors px-4 py-3 mb-4 press"
+          >
+            <Sparkles size={18} className="text-brand-600 shrink-0" />
+            <span className="text-sm text-ink-primary">
+              <span className="font-semibold">Want a whole new look?</span>{' '}
+              <span className="text-ink-secondary">Browse the Theme Library — layouts, fonts and colors for your storefront.</span>
+            </span>
+          </Link>
+
+          <div className="flex flex-wrap gap-3 mb-3">
+            {/* Use the accent colors of the selected storefront theme */}
+            <button
+              onClick={() => setSettings(s => ({ ...s, theme_preset: 'theme' }))}
+              className="flex flex-col items-center gap-1.5 group"
+              title="Colors from your selected theme"
+            >
+              <span
+                className="w-11 h-11 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 bg-surface-100 border-2 border-dashed border-surface-300"
+                style={{ boxShadow: settings.theme_preset === 'theme' ? '0 0 0 3px white, 0 0 0 5px #888' : 'none' }}
+              >
+                {settings.theme_preset === 'theme'
+                  ? <Check size={18} className="text-ink-primary" strokeWidth={3} />
+                  : <Sparkles size={16} className="text-ink-muted" />}
+              </span>
+              <span className={`text-xs ${settings.theme_preset === 'theme' ? 'text-ink-primary font-medium' : 'text-ink-muted'}`}>From theme</span>
+            </button>
             {(Object.entries(THEME_PRESETS) as [ThemePresetKey, typeof THEME_PRESETS[ThemePresetKey]][]).map(([key, preset]) => {
               const active = (settings.theme_preset ?? DEFAULT_THEME_PRESET) === key
               return (

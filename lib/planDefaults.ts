@@ -26,5 +26,6 @@ export const DEFAULT_FEATURES: Feature[] = [
   { key: 'video_templates',      label: 'Ready-made background videos', description: 'Pick a video template for the homepage',          kind: 'flag',  enabled: true, min_plan: 'pro',  free_limit: null, pro_limit: null, business_limit: null, sort: 5 },
   { key: 'hero_video',           label: 'Background video',             description: 'Use a video link as the homepage background',     kind: 'flag',  enabled: true, min_plan: 'pro',  free_limit: null, pro_limit: null, business_limit: null, sort: 6 },
   { key: 'custom_font',          label: 'Custom font',                  description: 'Use your own font on the storefront',             kind: 'flag',  enabled: true, min_plan: 'pro',  free_limit: null, pro_limit: null, business_limit: null, sort: 7 },
+  { key: 'premium_themes',       label: 'Premium themes',               description: 'Use the premium designs in the theme library (Atelier, Volt, Noir)', kind: 'flag', enabled: true, min_plan: 'pro', free_limit: null, pro_limit: null, business_limit: null, sort: 10 },
   { key: 'admin_rename',         label: 'Rename admin address',         description: 'Change /admin to any name',                       kind: 'flag',  enabled: true, min_plan: 'pro',  free_limit: null, pro_limit: null, business_limit: null, sort: 8 },
 ]

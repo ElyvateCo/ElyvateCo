@@ -5,6 +5,7 @@ import { checkLink } from '@/lib/mediaLinks'
 import { stripProtected } from '@/lib/stripProtected'
 import { requireFeature } from '@/lib/plans'
 import { normalizeBDPhone } from '@/lib/phone'
+import { isThemePresetKey } from '@/lib/themePresets'
 
 export async function PUT(req: NextRequest) {
   const store = await getOwnedStore()
@@ -14,6 +15,15 @@ export async function PUT(req: NextRequest) {
   // A merchant can never re-assign this row to another store or change its id
   delete body.store_id
   stripProtected(body)
+
+  // The theme is switched only through /api/admin/themes (it checks the plan).
+  // Dropping it here also stops a settings page that was open in another tab
+  // from silently putting an old theme back when it saves.
+  delete body.theme_style
+  // theme_preset: a built-in color, 'custom', or 'theme' (= the theme's own colors)
+  if ('theme_preset' in body && !(body.theme_preset === 'theme' || body.theme_preset === 'custom' || isThemePresetKey(body.theme_preset))) {
+    delete body.theme_preset
+  }
 
   // Logo and custom font are pasted LINKS. The font link is written into a
   // <style> tag on the storefront, so it gets the strict "CSS-safe" check.

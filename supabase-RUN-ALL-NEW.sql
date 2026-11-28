@@ -144,3 +144,10 @@ drop policy if exists "Public can read active delivery zones" on delivery_zones;
 create policy "Public can read active delivery zones"
   on delivery_zones for select using (is_active);
 -- (merchants edit zones through the admin API, which uses the server key)
+
+-- 6. Theme library ---------------------------------------------------------
+alter table site_settings add column if not exists theme_style text not null default 'classic';
+alter table site_settings drop constraint if exists site_settings_theme_style_check;
+alter table site_settings
+  add constraint site_settings_theme_style_check
+  check (theme_style in ('classic','bloom','harvest','mono','pop','atelier','volt','noir'));

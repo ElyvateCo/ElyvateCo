@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { Product } from '@/lib/supabase'
+import type { CardVariant } from '@/lib/themes/types'
 import ProductCardCompact from './ProductCardCompact'
 
-export default function PopularProducts({ products }: { products: Product[] }) {
+export default function PopularProducts({ products, variant = 'soft' }: { products: Product[]; variant?: CardVariant }) {
   if (products.length === 0) return null
 
   return (
@@ -18,7 +19,7 @@ export default function PopularProducts({ products }: { products: Product[] }) {
 
       <div className="flex gap-4 overflow-x-auto pb-2 px-4 sm:px-6 lg:px-8 snap-x snap-mandatory scrollbar-hide">
         {products.map(product => (
-          <ProductCardCompact key={product.id} product={product} />
+          <ProductCardCompact key={product.id} product={product} variant={variant} />
         ))}
       </div>
     </section>

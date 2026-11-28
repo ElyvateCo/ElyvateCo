@@ -53,14 +53,19 @@ module.exports = {
       },
       // "Semibold" becomes a true bold across the whole platform
       fontWeight: { semibold: '700' },
+      // Corner radius and shadows are theme tokens too (lib/themes). Each one
+      // falls back to the original value, so anywhere a theme is NOT active
+      // (the admin panel, login pages, the platform site) nothing changes.
       borderRadius: {
-        '2xl': '1rem',
-        '3xl': '1.5rem',
+        lg:   'var(--r-lg, 0.5rem)',
+        xl:   'var(--r-xl, 0.75rem)',
+        '2xl': 'var(--r-2xl, 1rem)',
+        '3xl': 'var(--r-3xl, 1.5rem)',
         '4xl': '2rem',
       },
       boxShadow: {
-        card:  '0 2px 12px 0 rgba(0,0,0,0.07)',
-        hover: '0 8px 30px 0 rgba(0,0,0,0.12)',
+        card:  'var(--shadow-card, 0 2px 12px 0 rgba(0,0,0,0.07))',
+        hover: 'var(--shadow-hover, 0 8px 30px 0 rgba(0,0,0,0.12))',
         glow:  '0 0 40px 0 var(--color-brand-glow)',
       },
     },

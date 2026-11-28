@@ -9,7 +9,8 @@
 // a normal hex string is simplest.
 
 export type ThemePresetKey = 'indigo' | 'softGreen'
-export type ThemeMode = ThemePresetKey | 'custom'
+// 'theme' = use the accent colors of the selected storefront theme (lib/themes)
+export type ThemeMode = ThemePresetKey | 'custom' | 'theme'
 
 export type ColorWeight = '50' | '100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900'
 

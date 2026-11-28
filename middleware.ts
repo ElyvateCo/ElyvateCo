@@ -1,6 +1,7 @@
 import { ROOT_DOMAIN } from '@/lib/rootDomain'
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseMiddleware } from '@/lib/supabase-server'
+import { isThemeKey } from '@/lib/themes/registry'
 
 // The bare platform address (root domain, localhost, Vercel preview URLs)
 // shows the Elyvate landing page. Store subdomains and custom domains
@@ -67,6 +68,35 @@ export async function middleware(req: NextRequest) {
   requestHeaders.delete('x-preview-store')
   if (previewStore) requestHeaders.set('x-preview-store', previewStore)
 
+  // ── Theme preview (Admin → Themes → Preview) ────────────────────────────
+  // The admin shows the live storefront in an <iframe> on the SAME address,
+  // with ?__theme=<key>. It is honoured ONLY for a document loaded inside an
+  // iframe of our own origin — browsers set Sec-Fetch-Dest/Site themselves and
+  // pages can't forge them — so a normal visitor can never be shown (or linked
+  // to) a half-saved theme. A short cookie keeps the preview alive while the
+  // merchant clicks around inside the frame.
+  const THEME_PREVIEW_COOKIE = 'elyvate_theme_preview'
+  requestHeaders.delete('x-theme-preview')
+  requestHeaders.delete('x-theme-accent')
+  const inOwnFrame =
+    req.headers.get('sec-fetch-dest') === 'iframe' && req.headers.get('sec-fetch-site') === 'same-origin'
+  let themePreview: { key: string; accent: 'theme' | 'keep' } | null = null
+  let themeParam: string | null = null
+  if (inOwnFrame) {
+    const q = (searchParams.get('__theme') || '').trim().toLowerCase()
+    if (isThemeKey(q)) {
+      themePreview = { key: q, accent: searchParams.get('__accent') === 'keep' ? 'keep' : 'theme' }
+      themeParam = `${themePreview.key}.${themePreview.accent}`
+    } else {
+      const [k, a] = (req.cookies.get(THEME_PREVIEW_COOKIE)?.value || '').split('.')
+      if (isThemeKey(k)) themePreview = { key: k, accent: a === 'keep' ? 'keep' : 'theme' }
+    }
+  }
+  if (themePreview) {
+    requestHeaders.set('x-theme-preview', themePreview.key)
+    requestHeaders.set('x-theme-accent', themePreview.accent)
+  }
+
   let res = NextResponse.next({ request: { headers: requestHeaders } })
 
   // Home page of the platform itself → landing page (URL stays "/")
@@ -75,6 +105,10 @@ export async function middleware(req: NextRequest) {
     const url = req.nextUrl.clone()
     url.pathname = '/welcome'
     res = NextResponse.rewrite(url, { request: { headers: requestHeaders } })
+  }
+
+  if (themeParam) {
+    res.cookies.set(THEME_PREVIEW_COOKIE, themeParam, { path: '/', sameSite: 'lax', maxAge: 60 * 10 })
   }
 
   if (paramStore) {
@@ -104,8 +138,10 @@ export async function middleware(req: NextRequest) {
   // ── Security Headers ────────────────────────────────────────────────────
   // These headers protect against a wide range of common web attacks.
 
-  // Prevent clickjacking — nobody can embed your site in an iframe
-  res.headers.set('X-Frame-Options', 'DENY')
+  // Prevent clickjacking — nobody can embed your site in an iframe.
+  // The one exception: our OWN pages framing our own pages (same origin), which
+  // is what the admin's theme preview needs. A foreign site is still refused.
+  res.headers.set('X-Frame-Options', inOwnFrame ? 'SAMEORIGIN' : 'DENY')
 
   // Force HTTPS — browsers must only connect over HTTPS after first visit
   res.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload')
@@ -134,7 +170,7 @@ export async function middleware(req: NextRequest) {
     // otherwise pasted video links get silently blocked by the browser.
     "media-src 'self' blob: https:",
     "connect-src 'self' https://*.supabase.co https://*.supabase.in wss://*.supabase.co wss://*.supabase.in https://api.resend.com",
-    "frame-ancestors 'none'",
+    inOwnFrame ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
   ].join('; '))

@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 :root {
+  /* Motion tokens — one set of curves for the whole product.
+     --ease-out: entrances/exits and most UI. --ease-in-out: things that move
+     on screen. --ease-drawer: sheets and drawers. (Never ease-in on UI.) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   /* Default theme (Indigo). Overridden site-wide via an inline style on
      <html> in app/layout.tsx when the admin picks a different preset in
      \/rafiixr\/settings — see lib/themePresets.ts for the full preset list.
@@ -98,8 +105,11 @@
            hover:border-brand-600 hover:text-brand-600 active:scale-[0.98] transition-all duration-200;
   }
 
+  /* --card-border is set by themes with outlined cards (Volt, Harvest, Pop).
+     Without a theme it falls back to "no border", exactly as before. */
   .card {
     @apply bg-surface-0 rounded-3xl shadow-card hover:shadow-hover transition-shadow duration-300;
+    border: var(--card-border, 0 solid transparent);
   }
 
   .input {
@@ -246,3 +256,53 @@
 @layer base {
   html { --font-display: var(--font-body); }
 }
+
+/* Visible keyboard focus on links and buttons (mouse clicks don't trigger it). */
+@layer base {
+  a:focus-visible, button:focus-visible, summary:focus-visible, [role="button"]:focus-visible {
+    outline: 2px solid rgb(var(--color-brand-600));
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion = fewer and gentler animations, not zero: keep fades that
+   help people follow what changed, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .nav-icon-active { animation: none; }
+  .loader-container, .loader-ring-1, .loader-ring-2, .loader-ring-3, .loader-ring-4 { animation-duration: 12s; }
+  .theme-rise, .theme-pop { animation-name: themeFade !important; }
+}
+
+/* Press feedback: reacts the instant a finger/pointer goes down (not on release). */
+.press { transition: transform 120ms var(--ease-out), background-color 150ms ease, color 150ms ease, opacity 150ms ease; }
+.press:active { transform: scale(0.96); }
+
+/* Image zoom on hover — only for real mouse pointers (touch screens fire
+   false hovers on tap, which makes cards jump). */
+.zoom-img { transition: transform 350ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .zoom-img { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .zoom-img { transform: none; }
+}
+
+/* Footer: neutral translucent grey reads correctly on both dark and light footers. */
+.footer-rule { border-color: rgb(128 128 128 / 0.25); }
+.footer-chip { background: rgb(128 128 128 / 0.18); transition: background-color 150ms ease, transform 120ms var(--ease-out); }
+.footer-chip:hover { background: rgb(128 128 128 / 0.3); }
+.footer-chip:active { transform: scale(0.94); }
+
+/* ── Theme library (admin) ───────────────────────────────────────────────── */
+/* Native <dialog> used by the theme preview */
+dialog.theme-dialog::backdrop { background: rgb(15 15 18 / 0.6); }
+dialog.theme-dialog:not([open]) { display: none; }
+
+@keyframes themeFade { from { opacity: 0; } }
+@keyframes themeRise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes themePop  { from { opacity: 0; transform: scale(0.9); } }
+.theme-rise { animation: themeRise 240ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.theme-pop  { animation: themePop 220ms var(--ease-out) both; }
+.theme-fade { animation: themeFade 180ms var(--ease-out) both; }
+

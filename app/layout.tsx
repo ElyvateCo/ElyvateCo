@@ -3,9 +3,7 @@ import { DM_Sans } from 'next/font/google'
 import './globals.css'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from '@/lib/authContext'
-import { supabase } from '@/lib/supabase'
-import { parseCssSafeUrl } from '@/lib/mediaLinks'
-import { getCurrentStore } from '@/lib/currentStore'
+import { getStoreAppearance } from '@/lib/storeTheme'
 import { THEME_PRESETS, DEFAULT_THEME_PRESET, isThemePresetKey, isValidHex, generateColorScale } from '@/lib/themePresets'
 import { DARK_MODE_INIT_SCRIPT } from '@/lib/useDarkMode'
 import GlobalErrorListener from '@/components/GlobalErrorListener'
@@ -54,27 +52,12 @@ function fontFormat(url: string): string {
   }
 }
 
-async function getSiteAppearance() {
-  // Each store has its own font/theme — resolved from the hostname.
-  // Pages with no store (or unknown hostnames) just get the defaults.
-  const store = await getCurrentStore()
-  const { data } = store
-    ? await supabase
-        .from('site_settings')
-        .select('custom_font_url, theme_preset, custom_theme_hex')
-        .eq('store_id', store.id)
-        .maybeSingle()
-    : { data: null }
-  return {
-    // The link is written into a <style> tag — only ever a clean https link
-    customFontUrl:  parseCssSafeUrl(data?.custom_font_url),
-    themePreset:    data?.theme_preset ?? DEFAULT_THEME_PRESET,
-    customThemeHex: data?.custom_theme_hex ?? null,
-  }
-}
-
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { customFontUrl, themePreset, customThemeHex } = await getSiteAppearance()
+  // Resolved once per request and shared with app/(store)/layout.tsx.
+  // The theme's own colors/fonts/shapes are applied on the storefront wrapper
+  // there; this layout only handles what applies to every page: the merchant's
+  // own accent color (when they chose one) and their custom font.
+  const { customFontUrl, themePreset, customThemeHex } = await getStoreAppearance()
 
   // Build the CSS variable overrides for <html>. Inline style has higher
   // specificity than any class-based rule, so this reliably wins over the
@@ -88,6 +71,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   // Either a built-in preset, or a fully custom color the admin picked —
   // the custom scale is generated on the fly from that one hex value.
+  // themePreset === 'theme' means "use the theme's own palette" — nothing to
+  // set here, the storefront wrapper supplies it.
   const colorVars =
     themePreset === 'custom' && isValidHex(customThemeHex)
       ? generateColorScale(customThemeHex)
