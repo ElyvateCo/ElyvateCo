@@ -1,22 +1,21 @@
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans } from 'next/font/google'
 import './globals.css'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from '@/lib/authContext'
 import { getStoreAppearance } from '@/lib/storeTheme'
 import { THEME_PRESETS, DEFAULT_THEME_PRESET, isThemePresetKey, isValidHex, generateColorScale } from '@/lib/themePresets'
 import { DARK_MODE_INIT_SCRIPT } from '@/lib/useDarkMode'
+import { GOOGLE_FONTS_HREF } from '@/lib/themes/fonts'
 import GlobalErrorListener from '@/components/GlobalErrorListener'
 
-// One clean sans font for everything (headings and body). DM Sans is the
-// same font that already builds reliably on this Next.js version.
+// One clean sans font for everything (headings and body), plus the eight
+// fonts the theme library offers — all fetched as one Google Fonts stylesheet
+// instead of through next/font. next/font/google downloads every family at
+// build time and its loader crashes when Google returns an extension-less
+// font URL, which failed Vercel builds intermittently. The families and
+// weights are unchanged, and app/globals.css maps them to the --font-body and
+// --tf-* variables that the rest of the app already reads.
 // Bangla letters use the phone's / computer's own Bangla font automatically.
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-body',
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   title: 'Elyvate — Build your online store in minutes',
@@ -89,10 +88,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang="en"
-      className={dmSans.variable}
       style={Object.keys(htmlStyle).length ? (htmlStyle as React.CSSProperties) : undefined}
     >
       <body className="font-body text-ink-primary antialiased">
+        {/* Fonts. Deliberately NOT in a manual <head>: Next.js already
+            generates one from the metadata export and silently drops a second,
+            which would leave the stylesheet unloaded. App Router hoists these
+            link tags; even unhoisted, browsers apply a stylesheet link wherever
+            it appears in the document. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
         <GlobalErrorListener />
         {/* Runs before React hydrates, so the correct theme (light/dark)
             applies on the very first paint — without this, the page would

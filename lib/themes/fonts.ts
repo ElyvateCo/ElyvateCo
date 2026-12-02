@@ -1,51 +1,38 @@
-// Fonts used by the theme library, loaded with next/font (self-hosted at build
-// time — nothing is fetched from Google at runtime, which also keeps the CSP happy).
+// Fonts used by the theme library.
 //
-// IMPORTANT: next/font needs every option written as a plain literal inside the
-// call. No spreads, no shared option objects, no `as const` — the compiler reads
-// these calls statically and fails the build otherwise.
+// These used to be loaded with next/font/google, which downloads every family
+// during `next build`. That loader crashes intermittently:
 //
-// `preload: false` matters: all these @font-face rules are declared, but the
-// browser only downloads a font file when text on the page actually uses it —
-// so a Classic store never downloads Fraunces, and a Mono store never downloads Syne.
+//   TypeError: Cannot read properties of null (reading '1')
+//     at @next/font/dist/google/loader.js:112
 //
-// DM Sans (Classic) is loaded in app/layout.tsx under the name --font-body.
-import { Fraunces, Manrope, Space_Grotesk, Inter, Plus_Jakarta_Sans, Cormorant_Garamond, Syne, Outfit } from 'next/font/google'
+// Line 112 is `/\\.(woff|woff2|eot|ttf|otf)$/.exec(url)[1]`. Google sometimes
+// answers a font request with a `/l/font?kit=…` URL that has no file
+// extension, so the regex returns null and the whole build fails. It hits a
+// different family on each run, so retrying a Vercel deploy is a coin flip.
+//
+// The families are now loaded by a single stylesheet <link> in app/layout.tsx
+// (see GOOGLE_FONTS_HREF) and mapped to the same --tf-* CSS variables in
+// app/globals.css. lib/themes/css.ts reads those variables, so nothing else
+// changed: same fonts, same weights, same fallback stacks, same variable names.
+//
+// CSP already allows this: middleware.ts sets
+//   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com
+//   font-src  'self' data: https:
+export const GOOGLE_FONTS_HREF =
+  'https://fonts.googleapis.com/css2' +
+  '?family=Cormorant+Garamond:wght@500;600;700' +
+  '&family=DM+Sans:wght@400;500;600;700' +
+  '&family=Fraunces:wght@400;500;600;700' +
+  '&family=Inter:wght@400;500;600;700' +
+  '&family=Manrope:wght@400;500;600;700;800' +
+  '&family=Outfit:wght@400;500;600;700' +
+  '&family=Plus+Jakarta+Sans:wght@400;500;600;700;800' +
+  '&family=Space+Grotesk:wght@400;500;600;700' +
+  '&family=Syne:wght@500;600;700;800' +
+  '&display=swap'
 
-const fraunces = Fraunces({
-  subsets: ['latin'], display: 'swap', preload: false,
-  variable: '--tf-fraunces', weight: ['400', '500', '600', '700'],
-})
-const manrope = Manrope({
-  subsets: ['latin'], display: 'swap', preload: false,
-  variable: '--tf-manrope', weight: ['400', '500', '600', '700', '800'],
-})
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'], display: 'swap', preload: false,
-  variable: '--tf-space-grotesk', weight: ['400', '500', '600', '700'],
-})
-const inter = Inter({
-  subsets: ['latin'], display: 'swap', preload: false,
-  variable: '--tf-inter', weight: ['400', '500', '600', '700'],
-})
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'], display: 'swap', preload: false,
-  variable: '--tf-jakarta', weight: ['400', '500', '600', '700', '800'],
-})
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'], display: 'swap', preload: false,
-  variable: '--tf-cormorant', weight: ['500', '600', '700'],
-})
-const syne = Syne({
-  subsets: ['latin'], display: 'swap', preload: false,
-  variable: '--tf-syne', weight: ['500', '600', '700', '800'],
-})
-const outfit = Outfit({
-  subsets: ['latin'], display: 'swap', preload: false,
-  variable: '--tf-outfit', weight: ['400', '500', '600', '700'],
-})
-
-/** Put this on the storefront wrapper so every --tf-* variable is defined inside it. */
-export const THEME_FONT_CLASSES = [
-  fraunces, manrope, spaceGrotesk, inter, jakarta, cormorant, syne, outfit,
-].map(f => f.variable).join(' ')
+// The --tf-* variables are declared in app/globals.css now, so the storefront
+// wrapper no longer needs generated font class names. Kept exported so
+// app/(store)/layout.tsx does not have to change.
+export const THEME_FONT_CLASSES = ''
