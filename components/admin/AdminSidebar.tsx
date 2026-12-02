@@ -38,18 +38,18 @@ export default function AdminSidebar({ onNavigate }: { onNavigate?: () => void }
   }, [path])
 
   return (
-    <aside className="h-full w-full bg-white border-r border-surface-200 flex flex-col">
-      <div className="p-6 border-b border-surface-200">
-        <p className="font-display text-xl font-semibold text-ink-primary">Elyvate</p>
-        <p className="text-xs text-ink-muted mt-0.5">Admin Panel</p>
+    <aside className="h-full w-full bg-surface-0 border-r border-surface-200 flex flex-col">
+      <div className="px-5 h-16 flex flex-col justify-center border-b border-surface-200">
+        <p className="font-display text-lg font-semibold tracking-tight text-ink-primary leading-tight">Elyvate</p>
+        <p className="text-[11px] text-ink-muted">Admin panel</p>
       </div>
       <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
         {nav.map(({ rel, icon: Icon, label }) => {
           const href = `/${adminPath}${rel}`
           const active = path === href || (rel !== '' && path.startsWith(href))
           return (
-            <Link key={href} href={href} onClick={onNavigate} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${active ? 'bg-brand-50 text-brand-700' : 'text-ink-secondary hover:bg-surface-100 hover:text-ink-primary'}`}>
-              <Icon size={16} />
+            <Link key={href} href={href} onClick={onNavigate} className={`press flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${active ? 'bg-surface-100 text-ink-primary shadow-xs' : 'text-ink-secondary hover:bg-surface-50 hover:text-ink-primary'}`}>
+              <Icon size={16} className={active ? 'text-ink-primary' : 'text-ink-muted'} />
               <span className="flex-1">{label}</span>
               {label === 'Messages' && newMessages > 0 && (
                 <span className="px-1.5 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-700">{newMessages}</span>

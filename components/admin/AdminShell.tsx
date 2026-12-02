@@ -75,11 +75,11 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top bar: always visible — store name, View Store, Log out */}
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-surface-200 px-3 sm:px-6 flex items-center gap-2 sm:gap-3">
+        <header className="sticky top-0 z-30 h-16 bg-surface-0/80 backdrop-blur-xl border-b border-surface-200 px-3 sm:px-6 flex items-center gap-2 sm:gap-3">
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
-            className="lg:hidden p-2 -ml-1 rounded-xl text-ink-secondary hover:bg-surface-100"
+            className="press lg:hidden p-2 -ml-1 rounded-xl text-ink-secondary hover:bg-surface-100"
           >
             <Menu size={20} />
           </button>
@@ -93,7 +93,7 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
             href={storeUrl}
             target="_blank"
             rel="noreferrer"
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-ink-secondary hover:bg-surface-100 transition-colors"
+            className="press shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-ink-secondary hover:bg-surface-100 hover:text-ink-primary"
           >
             <ExternalLink size={15} />
             <span className="hidden sm:inline">View store</span>
@@ -101,7 +101,7 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
           <button
             onClick={handleLogout}
             disabled={loggingOut}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 transition-colors disabled:opacity-60"
+            className="press shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
           >
             <LogOut size={15} />
             {loggingOut ? 'Logging out…' : 'Log out'}
@@ -109,7 +109,7 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
         </header>
 
         <main className="flex-1 overflow-auto">
-          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl">
+          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full">
             {children}
           </div>
         </main>

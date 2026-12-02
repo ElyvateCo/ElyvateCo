@@ -58,7 +58,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="card p-8 w-full max-w-sm">
+    <div className="card p-8 sm:p-9 w-full max-w-sm">
       <h1 className="font-display text-2xl font-semibold mb-1">Log in</h1>
       <p className="text-sm text-ink-secondary mb-6">Welcome back to your store.</p>
 
@@ -115,7 +115,7 @@ function LoginForm() {
 
 export default function MerchantLoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
+    <div className="aura min-h-screen flex items-center justify-center bg-surface-50 section-pad">
       <Suspense fallback={
         <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
       }>

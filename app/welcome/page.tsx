@@ -79,10 +79,10 @@ export default async function PlatformLandingPage() {
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden section-pad pt-16 pb-20 md:pt-24 md:pb-28 bg-gradient-to-b from-brand-50/60 to-transparent">
+      <section className="aura relative overflow-hidden section-pad pt-16 pb-20 md:pt-24 md:pb-28 bg-gradient-to-b from-brand-50/40 to-transparent">
         <HeroArt />
         <div className="relative z-10 container-xl max-w-3xl text-center">
-          <span className="inline-block text-xs font-semibold bg-white text-brand-700 border border-brand-100 px-3 py-1 rounded-full mb-6">
+          <span className="inline-flex items-center text-xs font-medium bg-surface-0/80 backdrop-blur text-ink-secondary border border-surface-200 px-3 py-1 rounded-full mb-6 shadow-xs">
             {c.hero.badge}
           </span>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight">
@@ -107,7 +107,7 @@ export default async function PlatformLandingPage() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-secondary">
               <span className="text-ink-muted">Get paid with</span>
               {c.hero.chips.map(m => (
-                <span key={m} className="font-semibold bg-white border border-surface-200 px-3 py-1 rounded-full">{m}</span>
+                <span key={m} className="font-medium bg-surface-0 border border-surface-200 px-3 py-1 rounded-full shadow-xs">{m}</span>
               ))}
             </div>
           )}

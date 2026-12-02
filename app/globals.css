@@ -5,10 +5,13 @@
 :root {
   /* Motion tokens — one set of curves for the whole product.
      --ease-out: entrances/exits and most UI. --ease-in-out: things that move
-     on screen. --ease-drawer: sheets and drawers. (Never ease-in on UI.) */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+     on screen. --ease-drawer: sheets and drawers. (Never ease-in on UI.)
+     --ease-spring: the release curve for pressed controls — a touch of
+     overshoot, which is what makes a click feel physical instead of linear. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Default theme (Indigo). Overridden site-wide via an inline style on
      <html> in app/layout.tsx when the admin picks a different preset in
@@ -34,15 +37,32 @@
      which is what lets dark mode work by just flipping these in the .dark
      block below, instead of editing every component that uses bg-white,
      bg-surface-*, or text-ink-*. surface-0 is the "card/page" background
-     (previously a literal `white` utility). */
+     (previously a literal `white` utility).
+
+     The greys carry a tiny warm tint (R >= G >= B) instead of being pure
+     neutral. Pure #F5F5F5 greys read slightly blue/cold next to white cards;
+     a 2–3 point warm shift makes surfaces feel calmer and more expensive.
+     Ink stops are spaced wider than before so hierarchy is readable at small
+     sizes: primary = text, secondary = body/supporting, muted = metadata. */
   --color-surface-0:   255 255 255;
-  --color-surface-50:  250 250 250;
-  --color-surface-100: 245 245 245;
-  --color-surface-200: 235 235 235;
-  --color-surface-300: 214 214 214;
-  --color-ink-primary:   17 17 17;
-  --color-ink-secondary: 85 85 85;
-  --color-ink-muted:     153 153 153;
+  --color-surface-50:  250 250 249;
+  --color-surface-100: 245 245 243;
+  --color-surface-200: 234 234 230;
+  --color-surface-300: 218 218 213;
+  --color-ink-primary:   20 20 19;
+  --color-ink-secondary: 82 82 78;
+  --color-ink-muted:     138 138 132;
+
+  /* Hairlines, shadows and the soft brand tint used for focus rings and
+     glows. Kept as tokens so dark mode can re-tune them without any
+     component knowing. */
+  --line:            rgb(var(--color-surface-200));
+  --line-strong:     rgb(var(--color-surface-300));
+  --ring:            rgb(var(--color-brand-600) / 0.30);
+  --shadow-xs:       0 1px 2px 0 rgb(20 20 19 / 0.06);
+  --shadow-soft:     0 1px 2px 0 rgb(20 20 19 / 0.04), 0 4px 12px -4px rgb(20 20 19 / 0.08);
+  --shadow-lift:     0 2px 4px -1px rgb(20 20 19 / 0.06), 0 12px 32px -12px rgb(20 20 19 / 0.16);
+  --shadow-inset:    inset 0 1px 0 0 rgb(255 255 255 / 0.14);
 }
 
 /* Dark mode — toggled by adding/removing the .dark class on <html>
@@ -50,14 +70,22 @@
    between modes so the site's accent color always reads consistently;
    only the neutral palette (page/card backgrounds, borders, text) flips. */
 .dark {
-  --color-surface-0:   24 24 27;
-  --color-surface-50:  15 15 17;
-  --color-surface-100: 39 39 42;
-  --color-surface-200: 63 63 70;
-  --color-surface-300: 82 82 91;
-  --color-ink-primary:   245 245 245;
-  --color-ink-secondary: 161 161 170;
-  --color-ink-muted:     113 113 122;
+  --color-surface-0:   21 21 22;
+  --color-surface-50:  13 13 14;
+  --color-surface-100: 33 33 35;
+  --color-surface-200: 55 55 58;
+  --color-surface-300: 79 79 83;
+  --color-ink-primary:   244 244 242;
+  --color-ink-secondary: 170 170 165;
+  --color-ink-muted:     120 120 115;
+
+  /* Shadows need to be *darker* than the page in dark mode, otherwise a card
+     with a light drop shadow looks like it is glowing. */
+  --shadow-xs:    0 1px 2px 0 rgb(0 0 0 / 0.40);
+  --shadow-soft:  0 1px 2px 0 rgb(0 0 0 / 0.30), 0 6px 16px -6px rgb(0 0 0 / 0.50);
+  --shadow-lift:  0 2px 4px -1px rgb(0 0 0 / 0.35), 0 14px 36px -14px rgb(0 0 0 / 0.65);
+  --shadow-inset: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  --ring:         rgb(var(--color-brand-500) / 0.40);
 }
 
 @layer base {
@@ -72,11 +100,26 @@
 
   body {
     @apply font-body text-ink-primary bg-surface-0 transition-colors duration-300;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
+  /* Headlines get tighter tracking as they get bigger — display type set at
+     the same tracking as body copy always looks loose and unfinished.
+     balance stops a two-word widow on its own line in hero headings. */
   h1, h2, h3 {
     @apply font-display;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  h4, h5, h6 { letter-spacing: -0.018em; }
+  p { text-wrap: pretty; }
+
+  /* Selection picks up the site's own accent instead of the OS blue. */
+  ::selection {
+    background: rgb(var(--color-brand-600) / 0.18);
+    color: rgb(var(--color-ink-primary));
   }
 
   /* CSS Grid items default to min-width: auto, which lets long text or
@@ -89,38 +132,120 @@
 }
 
 @layer components {
+  /* ── Buttons ────────────────────────────────────────────────────────────
+     One interaction model for every button in the product:
+       · idle      – flat fill, hairline inner highlight on top (catches light
+                     like a real physical edge), tight soft shadow beneath.
+       · hover     – lifts 1px, shadow deepens, fill darkens one step.
+       · press     – drops 1px and scales to 0.97 in 80ms. Fast in, so the
+                     button answers the instant the pointer goes down.
+       · release   – springs back on --ease-spring (slight overshoot).
+     Splitting the transition duration between idle and :active is the whole
+     trick: CSS applies the :active rule's duration while held, then the base
+     rule's duration when released, so press feels instant and release feels
+     elastic. No JS, no ripple library, no layout shift. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline {
+    @apply relative inline-flex items-center justify-center gap-2 select-none
+           px-6 py-3 rounded-2xl text-sm font-medium;
+    letter-spacing: -0.011em;
+    transition:
+      transform 260ms var(--ease-spring),
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 220ms var(--ease-out),
+      color 180ms ease,
+      opacity 150ms ease;
+    will-change: transform;
+  }
+
   .btn-primary {
-    @apply bg-brand-600 text-white px-6 py-3 rounded-2xl font-medium text-sm
-           hover:bg-brand-700 active:scale-[0.98] transition-all duration-200
-           shadow-sm hover:shadow-glow;
+    @apply bg-brand-600 text-white;
+    box-shadow:
+      var(--shadow-inset),
+      0 1px 2px 0 rgb(20 20 19 / 0.16),
+      0 6px 16px -6px var(--color-brand-glow);
+  }
+  .btn-primary:hover {
+    @apply bg-brand-700;
+    transform: translateY(-1px);
+    box-shadow:
+      var(--shadow-inset),
+      0 2px 4px 0 rgb(20 20 19 / 0.18),
+      0 10px 24px -8px var(--color-brand-glow);
   }
 
   .btn-secondary {
-    @apply bg-surface-100 text-ink-primary px-6 py-3 rounded-2xl font-medium text-sm
-           hover:bg-surface-200 active:scale-[0.98] transition-all duration-200;
+    @apply bg-surface-0 text-ink-primary border border-surface-200;
+    box-shadow: var(--shadow-xs);
+  }
+  .btn-secondary:hover {
+    @apply bg-surface-50 border-surface-300;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-soft);
   }
 
   .btn-outline {
-    @apply border border-surface-300 text-ink-primary px-6 py-3 rounded-2xl font-medium text-sm
-           hover:border-brand-600 hover:text-brand-600 active:scale-[0.98] transition-all duration-200;
+    @apply bg-transparent text-ink-primary border border-surface-300;
+    box-shadow: none;
+  }
+  .btn-outline:hover {
+    @apply bg-surface-50 border-ink-muted text-ink-primary;
+    transform: translateY(-1px);
+  }
+
+  /* Shared press state — lives on the base selectors so it also wins over
+     Tailwind's `active:scale-*` utilities where they were used before. */
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-outline:active {
+    transform: translateY(1px) scale(0.97);
+    transition-duration: 80ms;
+    box-shadow: 0 0 0 0 rgb(0 0 0 / 0), inset 0 2px 4px 0 rgb(0 0 0 / 0.10);
+  }
+
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-outline:disabled {
+    @apply opacity-50 cursor-not-allowed;
+    transform: none;
+    box-shadow: none;
   }
 
   /* --card-border is set by themes with outlined cards (Volt, Harvest, Pop).
-     Without a theme it falls back to "no border", exactly as before. */
+     Platform pages (no theme) get a hairline border so cards read as objects
+     on the page instead of floating white rectangles. Themed storefronts keep
+     whatever border their theme declares, including none. */
   .card {
-    @apply bg-surface-0 rounded-3xl shadow-card hover:shadow-hover transition-shadow duration-300;
-    border: var(--card-border, 0 solid transparent);
+    @apply bg-surface-0 rounded-3xl transition-shadow duration-300;
+    border: var(--card-border, 1px solid var(--line));
+    box-shadow: var(--shadow-soft);
+  }
+  .card:hover {
+    box-shadow: var(--shadow-lift);
   }
 
+  /* Inputs: hairline at rest, slightly stronger on hover, and a 3px brand
+     halo on focus instead of a hard 2px ring. The halo is drawn with
+     box-shadow so it never shifts the layout or clips inside rounded corners. */
   .input {
     @apply w-full px-4 py-3 rounded-2xl border border-surface-300 bg-surface-0
-           text-ink-primary placeholder:text-ink-muted text-sm
-           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent
-           transition-all duration-200;
+           text-ink-primary placeholder:text-ink-muted text-sm;
+    transition: border-color 160ms ease, box-shadow 200ms var(--ease-out), background-color 160ms ease;
+    box-shadow: var(--shadow-xs);
+  }
+  .input:hover {
+    @apply border-ink-muted/40;
+  }
+  .input:focus {
+    @apply outline-none border-brand-500;
+    box-shadow: 0 0 0 3px var(--ring), var(--shadow-xs);
   }
 
   .label {
-    @apply block text-sm font-medium text-ink-secondary mb-1.5;
+    @apply block text-[13px] font-medium text-ink-secondary mb-1.5;
+    letter-spacing: -0.006em;
   }
 
   .section-pad {
@@ -132,10 +257,17 @@
   }
 }
 
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #f5f5f5; }
-::-webkit-scrollbar-thumb { background: #d6d6d6; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #999; }
+/* Slim, variable-driven scrollbars so they follow dark mode and the store's
+   accent instead of staying light grey on a dark page. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-surface-300));
+  border-radius: 999px;
+  border: 2px solid rgb(var(--color-surface-0) / 0);
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--color-ink-muted)); }
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--color-surface-300)) transparent; }
 
 /* Hide scrollbar for horizontal product carousels */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -274,9 +406,18 @@
   .theme-rise, .theme-pop { animation-name: themeFade !important; }
 }
 
-/* Press feedback: reacts the instant a finger/pointer goes down (not on release). */
-.press { transition: transform 120ms var(--ease-out), background-color 150ms ease, color 150ms ease, opacity 150ms ease; }
-.press:active { transform: scale(0.96); }
+/* Press feedback: reacts the instant a finger/pointer goes down (not on
+   release), then springs back on release. Used by icon buttons, nav links and
+   anything else that isn't a .btn-* control. Same fast-in / elastic-out model
+   as the buttons, just a smaller travel because these are small targets. */
+.press {
+  transition:
+    transform 240ms var(--ease-spring),
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+.press:active { transform: scale(0.94); transition-duration: 70ms; }
 
 /* Image zoom on hover — only for real mouse pointers (touch screens fire
    false hovers on tap, which makes cards jump). */
@@ -286,6 +427,25 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .group:hover .zoom-img { transform: none; }
+}
+
+/* ── Hero aura ─────────────────────────────────────────────────────────────
+   Soft accent light bleeding down from the top of a hero section. Purely
+   decorative (pointer-events: none) and it inherits the active accent colour,
+   so it re-tints with the store's brand automatically. The host element needs
+   `relative` + `overflow-hidden` to clip it. */
+.aura { position: relative; isolation: isolate; }
+.aura::before {
+  content: '';
+  position: absolute;
+  inset: -30% -10% auto -10%;
+  height: 75%;
+  background:
+    radial-gradient(55% 60% at 50% 0%, rgb(var(--color-brand-500) / 0.20), transparent 72%),
+    radial-gradient(40% 50% at 85% 10%, rgb(var(--color-brand-400) / 0.14), transparent 70%);
+  filter: blur(8px);
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* Footer: neutral translucent grey reads correctly on both dark and light footers. */

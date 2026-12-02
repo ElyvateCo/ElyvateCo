@@ -53,20 +53,37 @@ module.exports = {
       },
       // "Semibold" becomes a true bold across the whole platform
       fontWeight: { semibold: '700' },
+      // Tight, even tracking on large type is most of what makes a headline
+      // look designed rather than default-sized.
+      letterSpacing: {
+        display: '-0.03em',
+        tight:   '-0.02em',
+        snug:    '-0.011em',
+      },
       // Corner radius and shadows are theme tokens too (lib/themes). Each one
-      // falls back to the original value, so anywhere a theme is NOT active
-      // (the admin panel, login pages, the platform site) nothing changes.
+      // falls back to a platform default tuned for a tighter, more precise
+      // feel than the old 16/24px scale — 14px controls, 18px cards — so
+      // anywhere a theme is NOT active (admin panel, login, platform site)
+      // picks up the new geometry while themed storefronts keep their own.
       borderRadius: {
-        lg:   'var(--r-lg, 0.5rem)',
+        lg:   'var(--r-lg, 0.625rem)',
         xl:   'var(--r-xl, 0.75rem)',
-        '2xl': 'var(--r-2xl, 1rem)',
-        '3xl': 'var(--r-3xl, 1.5rem)',
+        '2xl': 'var(--r-2xl, 0.875rem)',
+        '3xl': 'var(--r-3xl, 1.125rem)',
         '4xl': '2rem',
       },
       boxShadow: {
-        card:  'var(--shadow-card, 0 2px 12px 0 rgba(0,0,0,0.07))',
-        hover: 'var(--shadow-hover, 0 8px 30px 0 rgba(0,0,0,0.12))',
+        // Legacy names kept so existing `shadow-card` / `shadow-hover` usages
+        // stay valid; they now resolve to the shared soft/lift tokens.
+        card:  'var(--shadow-card, var(--shadow-soft))',
+        hover: 'var(--shadow-hover, var(--shadow-lift))',
+        xs:    'var(--shadow-xs)',
+        soft:  'var(--shadow-soft)',
+        lift:  'var(--shadow-lift)',
         glow:  '0 0 40px 0 var(--color-brand-glow)',
+      },
+      transitionTimingFunction: {
+        spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       },
     },
   },

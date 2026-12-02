@@ -171,8 +171,8 @@ export default function MerchantSignupPage() {
 
   if (awaitingEmail) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
-        <div className="card p-8 w-full max-w-sm text-center">
+      <div className="aura min-h-screen flex items-center justify-center bg-surface-50 section-pad">
+        <div className="card p-8 sm:p-9 w-full max-w-sm text-center">
           <div className="w-14 h-14 rounded-2xl bg-brand-50 flex items-center justify-center mx-auto mb-4">
             <Mail size={26} className="text-brand-600" />
           </div>
@@ -191,8 +191,8 @@ export default function MerchantSignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
-      <div className="card p-8 w-full max-w-sm">
+    <div className="aura min-h-screen flex items-center justify-center bg-surface-50 section-pad">
+      <div className="card p-8 sm:p-9 w-full max-w-sm">
         <h1 className="font-display text-2xl font-semibold mb-1">Start your store</h1>
         <p className="text-sm text-ink-secondary mb-6">Create your Elyvate account.</p>
 
