@@ -17,4 +17,5 @@ alter table site_settings
 alter table site_settings drop constraint if exists site_settings_theme_style_check;
 alter table site_settings
   add constraint site_settings_theme_style_check
-  check (theme_style in ('classic','bloom','harvest','mono','pop','atelier','volt','noir'));
+  check (theme_style in ('classic','bloom','harvest','mono','pop','atelier','volt','noir','cobalt','terra','ember','tide','orchid','saffron','pearl','blaze'));
+-- (8 more themes were added later — see supabase-migration-themes-v2.sql)

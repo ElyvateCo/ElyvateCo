@@ -13,6 +13,8 @@
 export type ThemeKey =
   | 'classic' | 'atelier' | 'volt' | 'bloom'
   | 'harvest' | 'mono' | 'noir' | 'pop'
+  | 'cobalt' | 'terra' | 'ember' | 'tide'
+  | 'orchid' | 'saffron' | 'pearl' | 'blaze'
 
 export type NavVariant    = 'floating' | 'bar' | 'centered'
 export type HeroVariant   = 'immersive' | 'split' | 'editorial' | 'minimal' | 'band'

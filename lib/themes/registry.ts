@@ -173,7 +173,177 @@ const pop: ThemeDef = {
 `,
 }
 
-export const THEME_LIST: ThemeDef[] = [classic, bloom, harvest, mono, pop, atelier, volt, noir]
+// ── Second wave ────────────────────────────────────────────────────────────────
+// Same token + layout contract as the first eight. Every one of these uses a
+// nav/hero/card/tile/footer combination the first eight did not, so it reads as
+// a genuinely different shop rather than a recolour.
+
+const cobalt: ThemeDef = {
+  key: 'cobalt',
+  name: 'Cobalt',
+  tagline: 'Crisp, capable, quietly confident',
+  description: 'Clean white panels, an electric-blue accent and spec-sheet product cards. The dependable choice for electronics, office and everyday retail.',
+  bestFor: ['Electronics', 'Office & stationery', 'Any store'],
+  categories: ['tech', 'all-round'],
+  tier: 'free',
+  fonts: { display: 'outfit', body: 'inter' },
+  headingWeight: 700,
+  headingTracking: '-0.025em',
+  light: { s0: '#FFFFFF', s50: '#F5F7FB', s100: '#EDF1F8', s200: '#DCE3EE', s300: '#B7C2D4', ink: '#0B1220', ink2: '#44506A', inkMuted: '#6B7789', brand: '#1D4ED8', footerBg: '#0B1220', footerFg: '#F5F7FB' },
+  dark:  { s0: '#10141C', s50: '#0A0D13', s100: '#1A2029', s200: '#2A323F', s300: '#414B5C', ink: '#EEF2F8', ink2: '#AFBAC9', inkMuted: '#7F8B9C', brand: '#5B8CFF', onBrand: '#08101F', footerBg: '#0A0D13', footerFg: '#EEF2F8' },
+  radius: { lg: '0.5rem', xl: '0.75rem', '2xl': '0.875rem', '3xl': '1.125rem' },
+  shadow: { card: '0 2px 12px -2px rgba(11,18,32,0.10)', hover: '0 12px 32px -10px rgba(11,18,32,0.20)' },
+  cardBorder: null,
+  layout: { nav: 'bar', hero: 'split', card: 'spec', tiles: 'rounded', footer: 'dark', homeOrder: ['popular', 'features', 'categories', 'arrivals'] },
+}
+
+const terra: ThemeDef = {
+  key: 'terra',
+  name: 'Terra',
+  tagline: 'Warm clay, calm living',
+  description: 'Sandy paper surfaces, a soft serif and tall photo-first cards under a wide banner. Made for furniture, ceramics and things for the home.',
+  bestFor: ['Home & furniture', 'Ceramics & craft', 'Home décor'],
+  categories: ['all-round', 'fashion'],
+  tier: 'premium',
+  fonts: { display: 'fraunces', body: 'jakarta' },
+  headingWeight: 500,
+  headingTracking: '-0.015em',
+  light: { s0: '#FBF7F1', s50: '#F5EEE4', s100: '#F0E6D9', s200: '#E0D1BE', s300: '#C6B29A', ink: '#241A12', ink2: '#59452F', inkMuted: '#8A7156', brand: '#96421F', footerBg: '#241A12', footerFg: '#FBF7F1' },
+  dark:  { s0: '#17110D', s50: '#100B09', s100: '#241A14', s200: '#35271D', s300: '#4C382A', ink: '#F7EFE6', ink2: '#C7B6A5', inkMuted: '#97836F', brand: '#E08A5B', onBrand: '#1B0E06', footerBg: '#100B09', footerFg: '#F7EFE6' },
+  radius: { lg: '0.375rem', xl: '0.625rem', '2xl': '0.875rem', '3xl': '1.25rem' },
+  shadow: { card: '0 4px 18px -6px rgba(36,26,18,0.12)', hover: '0 16px 38px -14px rgba(36,26,18,0.26)' },
+  cardBorder: null,
+  layout: { nav: 'floating', hero: 'band', card: 'portrait', tiles: 'rounded', footer: 'light', homeOrder: ['popular', 'categories', 'arrivals', 'features'] },
+}
+
+const ember: ThemeDef = {
+  key: 'ember',
+  name: 'Ember',
+  tagline: 'Deep red, warm and appetising',
+  description: 'Cream stock, a brick-red accent and menu-style cards with the price and buy button in one place. Built for cafés, bakeries and restaurant menus.',
+  bestFor: ['Café & bakery', 'Restaurants', 'Food & snacks'],
+  categories: ['food'],
+  tier: 'free',
+  fonts: { display: 'manrope', body: 'outfit' },
+  headingWeight: 800,
+  headingTracking: '-0.03em',
+  light: { s0: '#FFFCF7', s50: '#FAF3EA', s100: '#F4E9DA', s200: '#E4D3BE', s300: '#C9AE92', ink: '#1E1510', ink2: '#5A4232', inkMuted: '#8A6E5A', brand: '#A81E1E', footerBg: '#1E1510', footerFg: '#FFFCF7' },
+  dark:  { s0: '#171110', s50: '#100C0B', s100: '#241A18', s200: '#362624', s300: '#4E3633', ink: '#FAEFE9', ink2: '#CBB2A9', inkMuted: '#9B8078', brand: '#F0736B', onBrand: '#200806', footerBg: '#100C0B', footerFg: '#FAEFE9' },
+  radius: { lg: '0.25rem', xl: '0.5rem', '2xl': '0.75rem', '3xl': '1rem' },
+  shadow: { card: '0 1px 2px rgba(30,21,16,0.06)', hover: '0 10px 24px -12px rgba(30,21,16,0.28)' },
+  cardBorder: '1px solid rgb(var(--color-surface-200))',
+  layout: { nav: 'bar', hero: 'editorial', card: 'market', tiles: 'square', footer: 'dark', homeOrder: ['categories', 'popular', 'features', 'arrivals'] },
+}
+
+const tide: ThemeDef = {
+  key: 'tide',
+  name: 'Tide',
+  tagline: 'Clean, airy, good for you',
+  description: 'Pale sea-glass surfaces, generous rounding and borderless cards. A calm frame for wellness, supplements and self-care.',
+  bestFor: ['Wellness', 'Supplements', 'Skincare'],
+  categories: ['beauty', 'all-round'],
+  tier: 'free',
+  fonts: { display: 'spaceGrotesk', body: 'inter' },
+  headingWeight: 600,
+  headingTracking: '-0.02em',
+  light: { s0: '#FBFEFD', s50: '#F1F9F7', s100: '#E6F3F0', s200: '#CFE6E1', s300: '#A9CDC6', ink: '#0B211F', ink2: '#3D5F5B', inkMuted: '#6B8C88', brand: '#0F766E', footerBg: '#0B211F', footerFg: '#F1F9F7' },
+  dark:  { s0: '#0D1716', s50: '#081110', s100: '#142322', s200: '#1F3331', s300: '#2F4A47', ink: '#E9F5F2', ink2: '#A9C6C1', inkMuted: '#7A9C97', brand: '#4FD1C5', onBrand: '#04201D', footerBg: '#081110', footerFg: '#E9F5F2' },
+  radius: { lg: '0.75rem', xl: '1rem', '2xl': '1.25rem', '3xl': '1.75rem' },
+  shadow: { card: '0 8px 28px -14px rgba(15,118,110,0.22)', hover: '0 18px 44px -18px rgba(15,118,110,0.34)' },
+  cardBorder: null,
+  layout: { nav: 'floating', hero: 'split', card: 'flat', tiles: 'circle', footer: 'minimal', homeOrder: ['popular', 'categories', 'features', 'arrivals'] },
+}
+
+const orchid: ThemeDef = {
+  key: 'orchid',
+  name: 'Orchid',
+  tagline: 'Violet, soft, quietly luxe',
+  description: 'White pages with a lavender wash, pill buttons and rounded cards with room to breathe. For fashion and beauty brands with a calmer voice.',
+  bestFor: ['Clothing', 'Beauty', 'Accessories'],
+  categories: ['fashion', 'beauty'],
+  tier: 'premium',
+  fonts: { display: 'syne', body: 'jakarta' },
+  headingWeight: 700,
+  headingTracking: '-0.03em',
+  light: { s0: '#FFFFFF', s50: '#FAF7FF', s100: '#F3EDFC', s200: '#E4D9F5', s300: '#C9B6E8', ink: '#1A1024', ink2: '#52406B', inkMuted: '#7E6B96', brand: '#6D28D9', footerBg: '#1A1024', footerFg: '#FAF7FF' },
+  dark:  { s0: '#150F1E', s50: '#0E0A15', s100: '#211830', s200: '#33254A', s300: '#4A3768', ink: '#F4EEFC', ink2: '#C3B4D8', inkMuted: '#9385A8', brand: '#B79CFF', onBrand: '#1A0B33', footerBg: '#0E0A15', footerFg: '#F4EEFC' },
+  radius: { lg: '0.625rem', xl: '0.875rem', '2xl': '1.25rem', '3xl': '1.75rem' },
+  shadow: { card: '0 6px 22px -10px rgba(109,40,217,0.16)', hover: '0 16px 40px -16px rgba(109,40,217,0.28)' },
+  cardBorder: null,
+  layout: { nav: 'centered', hero: 'editorial', card: 'soft', tiles: 'circle', footer: 'light', homeOrder: ['popular', 'features', 'categories', 'arrivals'] },
+  css: `
+{s} :is(.btn-primary,.btn-secondary,.btn-outline){border-radius:9999px}
+`,
+}
+
+const saffron: ThemeDef = {
+  key: 'saffron',
+  name: 'Saffron',
+  tagline: 'Festive, rich, made to celebrate',
+  description: 'Ivory paper, a deep maroon accent and tight corners under a full-bleed banner. A warm, occasion-ready look for gifting and festive retail.',
+  bestFor: ['Festive & gifting', 'Sweets & hampers', 'Ethnic wear'],
+  categories: ['all-round', 'food'],
+  tier: 'free',
+  fonts: { display: 'manrope', body: 'manrope' },
+  headingWeight: 700,
+  headingTracking: '-0.02em',
+  light: { s0: '#FFFDF6', s50: '#FBF5E6', s100: '#F6EDD6', s200: '#E7D8B4', s300: '#CBB37F', ink: '#221609', ink2: '#5A4526', inkMuted: '#8A7452', brand: '#7F1D3A', footerBg: '#221609', footerFg: '#FFFDF6' },
+  dark:  { s0: '#171008', s50: '#100B06', s100: '#241A0F', s200: '#372717', s300: '#4F3922', ink: '#FBF3E2', ink2: '#D2C0A0', inkMuted: '#A08C6C', brand: '#E9B44C', onBrand: '#241503', footerBg: '#100B06', footerFg: '#FBF3E2' },
+  radius: { lg: '0.25rem', xl: '0.375rem', '2xl': '0.625rem', '3xl': '0.875rem' },
+  shadow: { card: '0 2px 10px rgba(34,22,9,0.10)', hover: '0 12px 28px -12px rgba(34,22,9,0.30)' },
+  cardBorder: '1px solid rgb(var(--color-surface-200))',
+  layout: { nav: 'bar', hero: 'immersive', card: 'market', tiles: 'rounded', footer: 'dark', homeOrder: ['popular', 'categories', 'arrivals', 'features'] },
+}
+
+const pearl: ThemeDef = {
+  key: 'pearl',
+  name: 'Pearl',
+  tagline: 'Ivory, restrained, refined',
+  description: 'A light luxury look: warm ivory ground, a rose-taupe accent, a high-contrast serif and near-square frames. Bridal, jewellery and premium gifting.',
+  bestFor: ['Bridal', 'Jewellery', 'Premium gifting'],
+  categories: ['luxury', 'fashion'],
+  tier: 'premium',
+  fonts: { display: 'cormorant', body: 'outfit' },
+  headingWeight: 600,
+  headingTracking: '0.01em',
+  light: { s0: '#FDFCF9', s50: '#F7F4EE', s100: '#F1ECE3', s200: '#E2DACD', s300: '#C6BBA8', ink: '#1C1917', ink2: '#57504A', inkMuted: '#857C72', brand: '#8A5A44', footerBg: '#1C1917', footerFg: '#FDFCF9' },
+  dark:  { s0: '#14110F', s50: '#0D0B0A', s100: '#201B18', s200: '#302823', s300: '#463A32', ink: '#F7F1E9', ink2: '#CBBEB1', inkMuted: '#9C8C7D', brand: '#D9A98C', onBrand: '#1A1008', footerBg: '#0D0B0A', footerFg: '#F7F1E9' },
+  radius: { lg: '0px', xl: '2px', '2xl': '4px', '3xl': '6px' },
+  shadow: { card: 'none', hover: '0 14px 34px -18px rgba(28,25,23,0.35)' },
+  cardBorder: null,
+  layout: { nav: 'centered', hero: 'minimal', card: 'portrait', tiles: 'square', footer: 'light', homeOrder: ['arrivals', 'popular', 'categories'] },
+  css: `
+{s} :is(h1,h2,h3,.font-display){text-transform:none}
+{s} .card{background:transparent}
+`,
+}
+
+const blaze: ThemeDef = {
+  key: 'blaze',
+  name: 'Blaze',
+  tagline: 'Black, loud, built to move',
+  description: 'Night-black surfaces with a hot amber signal colour, heavy headings and hairline-framed cards. Sneakers, streetwear and sports gear.',
+  bestFor: ['Sneakers', 'Streetwear', 'Sports gear'],
+  categories: ['fashion', 'tech'],
+  tier: 'premium',
+  fonts: { display: 'syne', body: 'spaceGrotesk' },
+  headingWeight: 800,
+  headingTracking: '-0.035em',
+  light: { s0: '#FFFFFF', s50: '#F6F6F4', s100: '#EDEDE9', s200: '#DBDBD5', s300: '#B4B4AC', ink: '#0D0D0C', ink2: '#4A4A45', inkMuted: '#7C7C74', brand: '#B45309', footerBg: '#0D0D0C', footerFg: '#FAFAF8' },
+  dark:  { s0: '#0B0B0C', s50: '#060607', s100: '#17171A', s200: '#27272B', s300: '#3E3E44', ink: '#FAFAF8', ink2: '#B4B4AE', inkMuted: '#8A8A82', brand: '#F5B942', onBrand: '#191003', footerBg: '#060607', footerFg: '#FAFAF8' },
+  radius: { lg: '0.5rem', xl: '0.75rem', '2xl': '1rem', '3xl': '1.5rem' },
+  shadow: { card: 'none', hover: '0 12px 30px -12px rgba(0,0,0,0.40)' },
+  cardBorder: '1px solid rgb(var(--color-surface-200))',
+  layout: { nav: 'floating', hero: 'immersive', card: 'spec', tiles: 'square', footer: 'dark', homeOrder: ['popular', 'categories', 'arrivals', 'features'] },
+  css: `
+{s} :is(.btn-primary,.btn-secondary,.btn-outline){text-transform:uppercase;letter-spacing:0.04em;font-weight:700;font-size:0.8125rem}
+`,
+}
+
+export const THEME_LIST: ThemeDef[] = [
+  classic, bloom, harvest, mono, pop, atelier, volt, noir,
+  cobalt, ember, tide, saffron, terra, orchid, pearl, blaze,
+]
 
 export const THEMES: Record<ThemeKey, ThemeDef> =
   Object.fromEntries(THEME_LIST.map(t => [t.key, t])) as Record<ThemeKey, ThemeDef>

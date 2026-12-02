@@ -15,6 +15,14 @@ corner radius, shadows, borders) together.
 | Atelier | **pro** | clothing, home décor  | centered | editorial | portrait |
 | Volt    | **pro** | gadgets, computers    | bar      | band      | spec     |
 | Noir    | **pro** | jewellery, watches    | centered | immersive | portrait |
+| Cobalt  | free    | electronics, office, anything | bar | split | spec |
+| Ember   | free    | café, bakery, menus   | bar      | editorial | market   |
+| Tide    | free    | wellness, skincare    | floating | split     | flat     |
+| Saffron | free    | festive, gifting      | bar      | immersive | market   |
+| Terra   | **pro** | home & furniture      | floating | band      | portrait |
+| Orchid  | **pro** | fashion, beauty       | centered | editorial | soft     |
+| Pearl   | **pro** | bridal, jewellery     | centered | minimal   | portrait |
+| Blaze   | **pro** | sneakers, streetwear  | floating | immersive | spec     |
 
 ## How it works
 
@@ -53,10 +61,13 @@ site_settings.theme_style  ──►  lib/storeTheme.ts  (once per request, from
 1. Add a key to `ThemeKey` in `lib/themes/types.ts`.
 2. Add one `ThemeDef` object in `lib/themes/registry.ts` and append it to `THEME_LIST`.
    Pick `layout` variants from the existing ones, and a `fonts` pair.
-3. New font? Add it to `lib/themes/fonts.ts` (next/font), `THEME_FONT_VAR` in
-   `lib/themes/css.ts`, and the `ThemeFontKey` union.
+3. New font? Add it to the `GOOGLE_FONTS_HREF` stylesheet URL in
+   `lib/themes/fonts.ts`, to `THEME_FONT_VAR` in `lib/themes/css.ts`, and to the
+   `ThemeFontKey` union. Also declare its family in `app/globals.css` (the
+   `--tf-*` block).
 4. Add the key to the `check` constraint in `supabase-migration-themes.sql`
-   (and run the new constraint in Supabase).
+   and in the newest migration (currently `supabase-migration-themes-v2.sql`),
+   then run that migration in Supabase.
 5. Run `npm run themes:check` — it verifies hex values, WCAG contrast
    (text 7:1 / secondary 4.5:1 / text-on-accent 4.5:1 …), scoping, safety and
    that a merchant's own color/font still win.

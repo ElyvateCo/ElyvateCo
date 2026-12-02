@@ -150,4 +150,4 @@ alter table site_settings add column if not exists theme_style text not null def
 alter table site_settings drop constraint if exists site_settings_theme_style_check;
 alter table site_settings
   add constraint site_settings_theme_style_check
-  check (theme_style in ('classic','bloom','harvest','mono','pop','atelier','volt','noir'));
+  check (theme_style in ('classic','bloom','harvest','mono','pop','atelier','volt','noir','cobalt','terra','ember','tide','orchid','saffron','pearl','blaze'));
