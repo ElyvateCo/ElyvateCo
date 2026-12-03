@@ -1337,9 +1337,11 @@
   $('svg').onclick = function () { G.saveSVG(false); };
   $('pPng').onclick = function () { G.savePNG(true); };
   $('pSvg').onclick = function () { G.saveSVG(true); };
+  var _ptTimer = null;
   $('pText').addEventListener('input', function () {
     G.state.text = this.value;
-    G.buildPoster();
+    if (_ptTimer) clearTimeout(_ptTimer);
+    _ptTimer = setTimeout(function () { G.buildPoster(); }, 120);
   });
   $('regrow').onclick = function () {
     G.state.seed = Math.floor(Math.random() * 1e6);
