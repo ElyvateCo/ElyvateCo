@@ -79,6 +79,7 @@ create table if not exists site_settings (
   logo_url             text,
   announcement_text    text,
   announcement_active  boolean default false,
+  show_new_arrivals    boolean not null default true,
   instagram_url        text,
   tiktok_url           text,
   facebook_url         text,

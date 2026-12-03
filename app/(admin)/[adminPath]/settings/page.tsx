@@ -124,7 +124,11 @@ export default function AdminSettings() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Save failed')
-      toast.success('Settings saved!')
+      if (Array.isArray(data.skipped) && data.skipped.includes('show_new_arrivals')) {
+        toast.error('Home Page section saved, but the New Arrivals switch needs the latest database migration.')
+      } else {
+        toast.success('Settings saved!')
+      }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Save failed')
     } finally {
@@ -172,6 +176,23 @@ export default function AdminSettings() {
               />
               <span className="text-sm font-medium text-ink-primary">Show announcement bar</span>
             </label>
+          </div>
+        </div>
+
+        {/* Home page sections */}
+        <div className="border-t border-surface-200 pt-6">
+          <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-4">Home Page</p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-ink-primary">New Arrivals</p>
+              <p className="text-xs text-ink-muted">
+                The product grid on your storefront home page. Turn it off to keep only the rest of the page.
+              </p>
+            </div>
+            <PayToggle
+              on={settings.show_new_arrivals !== false}
+              onChange={v => setSettings(s => ({ ...s, show_new_arrivals: v }))}
+            />
           </div>
         </div>
 

@@ -31,9 +31,18 @@ async function getCategories(storeId: string) {
 
 export default async function HomePage() {
   const store = await requireCurrentStore()
-  const [hero, products, categories, { theme, brand }] = await Promise.all([
+  const [hero, products, categories, { theme, brand, showNewArrivals }] = await Promise.all([
     getHero(store.id), getProducts(store.id), getCategories(store.id), getStoreAppearance(),
   ])
 
-  return <HomeView hero={hero} products={products} categories={categories} theme={theme} storeName={brand.name} />
+  return (
+    <HomeView
+      hero={hero}
+      products={products}
+      categories={categories}
+      theme={theme}
+      storeName={brand.name}
+      showNewArrivals={showNewArrivals}
+    />
+  )
 }

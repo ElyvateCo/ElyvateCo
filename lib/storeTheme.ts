@@ -31,6 +31,8 @@ export type StoreAppearance = {
   /** true = brand-* colors come from the theme; false = from the merchant's own color */
   accentFromTheme: boolean
   announcement: string | null
+  /** false = the merchant turned the "New Arrivals" section off */
+  showNewArrivals: boolean
   brand: StoreBrand
   /** true while the admin's live preview is showing a theme that isn't saved yet */
   isPreview: boolean
@@ -75,6 +77,8 @@ export const getStoreAppearance = cache(async (): Promise<StoreAppearance> => {
     customFontUrl: parseCssSafeUrl(s.custom_font_url),
     accentFromTheme: themePreset === 'theme',
     announcement: s.announcement_active ? str(s.announcement_text) : null,
+    // Missing column (migration not run) = on, as before.
+    showNewArrivals: s.show_new_arrivals !== false,
     brand: {
       name: str(s.store_name) ?? store?.store_name ?? 'Store',
       logoUrl: str(s.logo_url),

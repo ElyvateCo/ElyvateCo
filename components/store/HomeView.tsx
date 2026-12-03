@@ -10,12 +10,14 @@ import WardrobeRail from './WardrobeRail'
 
 // The storefront home page, laid out by the active theme. Pure (no data
 // fetching) so the same view can be rendered by the page, by tests and by previews.
-export default function HomeView({ hero, products, categories, theme, storeName }: {
+export default function HomeView({ hero, products, categories, theme, storeName, showNewArrivals = true }: {
   hero: HeroType | null
   products: Product[]
   categories: Category[]
   theme: ThemeDef
   storeName: string
+  /** Set from Admin → Settings; false hides the "New Arrivals" section */
+  showNewArrivals?: boolean
 }) {
   const featured = products.filter(p => p.is_featured)
   const popular = featured.length > 0 ? featured : products
@@ -44,6 +46,9 @@ export default function HomeView({ hero, products, categories, theme, storeName 
     ),
   }
 
+  // Sections the merchant switched off are dropped from the theme's order.
+  const homeOrder = showNewArrivals ? L.homeOrder : L.homeOrder.filter(id => id !== 'arrivals')
+
   // Only the full-screen hero is overlapped by the content sheet below it.
   const overlaps = L.hero === 'immersive'
 
@@ -60,7 +65,7 @@ export default function HomeView({ hero, products, categories, theme, storeName 
       <div className={overlaps
         ? 'relative -mt-[var(--hero-overlap,2rem)] sm:-mt-[var(--hero-overlap-sm,3rem)] bg-surface-0 rounded-t-[var(--hero-r,2rem)] sm:rounded-t-[var(--hero-r-sm,3rem)] z-10'
         : ''}>
-        {L.homeOrder.map(id => sections[id])}
+        {homeOrder.map(id => sections[id])}
       </div>
     </>
   )

@@ -132,6 +132,8 @@ export type SiteSettings = {
   logo_video_url?: string | null
   announcement_text: string | null
   announcement_active: boolean
+  /** "New Arrivals" section on the storefront home page */
+  show_new_arrivals?: boolean
   instagram_url: string | null
   tiktok_url: string | null
   facebook_url: string | null
