@@ -43,7 +43,16 @@ export async function POST(req: NextRequest) {
 
   try {
     const { url, path } = await uploadMedia(store.id, { data: await file.arrayBuffer(), type })
-    return NextResponse.json({ url, path, size: file.size, type })
+    // Merchants paste this link into settings and the storefront; it must be a
+    // full https:// URL (relative paths are rejected by the settings validator).
+    // Prefer the request origin on HTTPS (Vercel); fall back to the configured
+    // app URL so local/dev uploads still produce a usable https link.
+    const origin =
+      req.nextUrl.origin.startsWith('https://')
+        ? req.nextUrl.origin
+        : process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin
+    const absoluteUrl = url.startsWith('http') ? url : `${origin}${url}`
+    return NextResponse.json({ url: absoluteUrl, path, size: file.size, type })
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Upload failed'
     return NextResponse.json({ error: message }, { status: 500 })

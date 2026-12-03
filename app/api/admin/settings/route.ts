@@ -32,11 +32,17 @@ export async function PUT(req: NextRequest) {
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
     body.logo_url = r.value
   }
-  // The animated logo loop from the logo studio (an uploaded https URL).
+  // The animated logo loop from the logo studio (an uploaded https URL, or an
+  // internal /api/media/... proxy path in dev).
   if ('logo_video_url' in body) {
-    const r = checkLink(body.logo_video_url, 'Logo video link')
-    if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
-    body.logo_video_url = r.value
+    const v = body.logo_video_url
+    if (typeof v === 'string' && v.trim().startsWith('/api/media/')) {
+      body.logo_video_url = v.trim()
+    } else {
+      const r = checkLink(v, 'Logo video link')
+      if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
+      body.logo_video_url = r.value
+    }
   }
   if ('custom_font_url' in body) {
     const r = checkLink(body.custom_font_url, 'Font link', { cssSafe: true })

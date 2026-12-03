@@ -100,7 +100,7 @@
       </div>
       <div>
         <div class="lab">Words</div>
-        <input id="pText" spellcheck="false" value="in bloom">
+        <input id="pText" spellcheck="false" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" value="in bloom">
         <button class="btn" id="regrow" style="margin-top:10px">Regrow garden</button>
       </div>
       <div>
@@ -1316,7 +1316,19 @@
       if (G.ptype !== 'mouse') G.spawnFly(e.clientX, e.clientY);
     }
   });
-  window.addEventListener('resize', function () { G.resize(); });
+  function safeResize() {
+    // Don't reflow the canvas while an input is focused: on mobile the keyboard
+    // opening fires resize/visualViewport events, and reflowing can blur the
+    // focused field and dismiss the keyboard.
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+    G.resize();
+  }
+  window.addEventListener('resize', safeResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', safeResize);
+    window.visualViewport.addEventListener('scroll', safeResize);
+  }
 
   // buttons
   $('mType').onclick = function () { setMode('type'); };
