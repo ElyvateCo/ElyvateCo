@@ -174,7 +174,7 @@
     this.cv = $('cv'); this.pcv = $('pcv'); this.inp = $('inp');
     this.g = this.cv.getContext('2d');
     this.state = { mode: 'type', preset: 'breathe', palette: 0, text: 'in bloom', seed: 7, busy: false,
-      // 'square' = 1080×1080 poster, 'wide' = 1080×420 header logo
+      // 'square' = 480×480 poster, 'wide' = 480×187 header logo
       size: /[?&]fit=logo/.test(location.search) ? 'wide' : 'square' };
     this.letters = []; this.uid = 1; this.cache = {}; this.Sd = 0; this.St = 0; this.wrapped = false;
     this.t0 = performance.now(); this.lastKey = 0; this.rand = Math.random;
@@ -859,7 +859,7 @@
     return PRESETS[0];
   };
   Garden.prototype.posterDims = function () {
-    return this.state.size === 'wide' ? { W: 1080, H: 420 } : { W: 1080, H: 1080 };
+    return this.state.size === 'wide' ? { W: 480, H: 187 } : { W: 480, H: 480 };
   };
   Garden.prototype.buildPoster = function () {
     if (!this.g) return;
@@ -979,7 +979,7 @@
   };
   Garden.prototype.posterDraw = function (g, t) {
     var P = this.P; if (!P) return;
-    var PW = P.W || 1080, PH = P.H || 1080, pc = this.pal();
+    var PW = P.W || 480, PH = P.H || 480, pc = this.pal();
     g.setTransform(1, 0, 0, 1, 0, 0);
     this.drawBg(g, PW, PH);
     var tt = ((t % P.T) + P.T) % P.T, L = P.letters, B = this.backend(g);
@@ -1144,10 +1144,10 @@
     var mime = this.pickMime();
     if (!mime) return Promise.reject(new Error('Video export is not supported in this browser — download the PNG instead.'));
     var P = this.P || (this.buildPoster(), this.P);
-    var c = document.createElement('canvas'); c.width = P.W || 1080; c.height = P.H || 1080;
+    var c = document.createElement('canvas'); c.width = P.W || 480; c.height = P.H || 480;
     var g = c.getContext('2d');
     var stream = c.captureStream(0), track = stream.getVideoTracks()[0];
-    var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14e6 }), chunks = [];
+    var     rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2.5e6 }), chunks = [];
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
     var done = new Promise(function (r) { rec.onstop = r; });
     this.posterDraw(g, 0);
@@ -1239,7 +1239,7 @@
     var wrap = $('sizes');
     if (!wrap) return;
     wrap.innerHTML = '';
-    [['square', 'Poster', '1:1 · 1080²'], ['wide', 'Header logo', '3:1 · 1080×420']].forEach(function (s) {
+    [['square', 'Poster', '1:1 · 480²'], ['wide', 'Header logo', '2.6:1 · 480×187']].forEach(function (s) {
       var b = document.createElement('button');
       b.className = 'opt'; b.type = 'button';
       b.setAttribute('aria-pressed', String(G.state.size === s[0]));
@@ -1278,8 +1278,19 @@
   }
 
   // typing
+  // Mobile IMEs compose a character over several keystrokes; rewriting the
+  // field's value mid-composition cancels the composition and closes the
+  // keyboard. So we leave the field alone while composing and only diff/normalise
+  // once composition ends.
+  var composing = false;
   $('inp').value = SENT;
-  $('inp').addEventListener('input', function () {
+  $('inp').addEventListener('compositionstart', function () { composing = true; });
+  $('inp').addEventListener('compositionend', function () {
+    composing = false;
+    this.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  $('inp').addEventListener('input', function (e) {
+    if (composing || (e && e.isComposing)) return;
     // Phone keyboards often rewrite the whole field; diff it against the live
     // text so new letters grow and removed ones wither, instead of duplicating.
     var cur = this.value;
@@ -1330,7 +1341,7 @@
     G.recordVideo(function (p) { status.textContent = 'Recording ' + Math.round(p * 100) + '%'; })
       .then(function (r) {
         G.dl(r.blob, 'garden-loop.' + r.ext);
-        status.textContent = 'Saved ' + r.ext.toUpperCase() + ' · 1080×1080';
+        status.textContent = 'Saved ' + r.ext.toUpperCase() + ' · ' + ((G.P && G.P.W) || 480) + '×' + ((G.P && G.P.H) || 480);
       })
       .catch(function (err) { status.textContent = err.message || 'Export failed'; })
       .then(function () { G.state.busy = false; btn.disabled = false; });

@@ -120,7 +120,7 @@ export default function LogoStudio() {
           ref={frame}
           src={STUDIO_SRC}
           title="Type garden logo studio"
-          className="w-full h-[560px] sm:h-[640px] block border-0 bg-black"
+          className="w-full h-[480px] sm:h-[640px] block border-0 bg-black"
           onLoad={() => {
             setReady(false)
             if (storeName) send({ type: 'tg:setText', text: storeName })
@@ -184,7 +184,7 @@ export default function LogoStudio() {
               }}
             />
           </label>
-          <p className="text-[11px] text-ink-muted">MP4 or WebM, up to 20 MB.</p>
+          <p className="text-[11px] text-ink-muted">MP4 or WebM, up to 4 MB.</p>
         </div>
 
         <div className="bg-surface-50 rounded-2xl p-5">

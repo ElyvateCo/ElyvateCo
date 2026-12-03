@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getOwnedStore } from '@/lib/ownedStore'
-import { MAX_UPLOAD_BYTES, isAllowedMediaType, uploadStoreMedia } from '@/lib/storage'
+import { isAllowedMediaType, MEDIA_MAX_BYTES, uploadMedia } from '@/lib/media'
 
 // Uploads from the logo studio and the admin panel. The studio runs inside a
 // same-origin iframe, so the merchant's session cookie arrives normally.
@@ -30,8 +30,8 @@ export async function POST(req: NextRequest) {
   if (file.size === 0) {
     return NextResponse.json({ error: 'That file is empty' }, { status: 400 })
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    return NextResponse.json({ error: 'Files must be 20 MB or smaller' }, { status: 413 })
+  if (file.size > MEDIA_MAX_BYTES) {
+    return NextResponse.json({ error: 'Files must be 4 MB or smaller' }, { status: 413 })
   }
   const type = file.type || 'application/octet-stream'
   if (!isAllowedMediaType(type)) {
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { url, path } = await uploadStoreMedia(store.id, { data: await file.arrayBuffer(), type }, 'logo')
+    const { url, path } = await uploadMedia(store.id, { data: await file.arrayBuffer(), type })
     return NextResponse.json({ url, path, size: file.size, type })
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Upload failed'
