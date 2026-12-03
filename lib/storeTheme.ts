@@ -13,6 +13,8 @@ import type { ThemeDef } from '@/lib/themes/types'
 export type StoreBrand = {
   name: string
   logoUrl: string | null
+  /** Animated logo loop (MP4/WebM) from the logo studio */
+  logoVideoUrl: string | null
   tagline: string | null
   instagramUrl: string | null
   tiktokUrl: string | null
@@ -76,6 +78,7 @@ export const getStoreAppearance = cache(async (): Promise<StoreAppearance> => {
     brand: {
       name: str(s.store_name) ?? store?.store_name ?? 'Store',
       logoUrl: str(s.logo_url),
+      logoVideoUrl: str(s.logo_video_url),
       tagline: str((heroRes.data as { subheadline?: unknown } | null)?.subheadline),
       instagramUrl: str(s.instagram_url),
       tiktokUrl: str(s.tiktok_url),

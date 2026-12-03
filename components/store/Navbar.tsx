@@ -76,10 +76,13 @@ export default function Navbar() {
         light ? 'text-ink-primary' : 'text-white'
       }`}
     >
-      {brand.logoUrl
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={brand.logoUrl} alt={brand.name} className="h-8 w-auto max-w-[160px] object-contain" />
-        : <span className="truncate max-w-[180px]">{brand.name}</span>}
+      {brand.logoVideoUrl
+        ? <video src={brand.logoVideoUrl} aria-label={brand.name} className="h-12 w-auto max-w-[220px] object-contain"
+            autoPlay muted loop playsInline />
+        : brand.logoUrl
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={brand.logoUrl} alt={brand.name} className="h-8 w-auto max-w-[160px] object-contain" />
+          : <span className="truncate max-w-[180px]">{brand.name}</span>}
     </Link>
   )
 

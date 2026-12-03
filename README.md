@@ -67,6 +67,22 @@ Visit http://localhost:3000/admin
 | /admin/hero | Edit hero section |
 | /admin/settings | Store settings |
 
+## Logo Studio
+
+Every merchant gets a **Type Garden** at Admin → Logo studio: they type their store
+name, roses and stems grow out of the letters, and they can export a poster (PNG/SVG)
+or record the loop as an **MP4** and use it as the storefront logo.
+
+- The generator itself is `public/type-garden.html` — a single self-contained file that
+also runs on its own (open it in any browser).
+- Video/image uploads go through `POST /api/admin/media` into the public
+  `store-media` Supabase Storage bucket and return a URL.
+- The saved URL lives in `site_settings.logo_video_url`; when set, the navbar renders
+the loop instead of the text name. The same link can be pasted into Hero → background video.
+
+First-time setup: run `supabase-migration-logo-studio.sql` in Supabase (adds the
+column and creates the `store-media` bucket).
+
 ## Theme Library
 
 Merchants choose a full storefront design in **Admin → Themes** (8 themes, 3 premium).

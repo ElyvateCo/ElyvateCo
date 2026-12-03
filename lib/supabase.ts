@@ -128,6 +128,8 @@ export type SiteSettings = {
   id: string
   store_name: string
   logo_url: string | null
+  /** Generated garden loop used as the storefront logo (null = text name) */
+  logo_video_url?: string | null
   announcement_text: string | null
   announcement_active: boolean
   instagram_url: string | null

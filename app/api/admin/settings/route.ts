@@ -32,6 +32,12 @@ export async function PUT(req: NextRequest) {
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
     body.logo_url = r.value
   }
+  // The animated logo loop from the logo studio (an uploaded https URL).
+  if ('logo_video_url' in body) {
+    const r = checkLink(body.logo_video_url, 'Logo video link')
+    if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
+    body.logo_video_url = r.value
+  }
   if ('custom_font_url' in body) {
     const r = checkLink(body.custom_font_url, 'Font link', { cssSafe: true })
     if (!r.ok) return NextResponse.json({ error: r.error + ' (no spaces, quotes or brackets)' }, { status: 400 })

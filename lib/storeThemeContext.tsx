@@ -9,7 +9,7 @@ import type { StoreBrand } from '@/lib/storeTheme'
 type Value = { theme: ThemeDef; brand: StoreBrand }
 
 const DEFAULT_BRAND: StoreBrand = {
-  name: 'Store', logoUrl: null, tagline: null, instagramUrl: null, tiktokUrl: null, facebookUrl: null,
+  name: 'Store', logoUrl: null, logoVideoUrl: null, tagline: null, instagramUrl: null, tiktokUrl: null, facebookUrl: null,
 }
 
 const Ctx = createContext<Value>({ theme: getTheme('classic'), brand: DEFAULT_BRAND })
