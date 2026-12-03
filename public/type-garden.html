@@ -931,6 +931,7 @@
     this.pt0 = performance.now();
   };
   Garden.prototype.drawBg = function (g, W, H) {
+    if (!SAVE_BG) { g.clearRect(0, 0, W, H); return; }
     g.fillStyle = this.pal().bg; g.fillRect(0, 0, W, H);
   };
   Garden.prototype.bars = function (B, P, st, spread, hf) {
@@ -1134,7 +1135,9 @@
   // ---------- video ----------
   Garden.prototype.pickMime = function () {
     if (typeof MediaRecorder === 'undefined') return null;
-    var list = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    var list = SAVE_BG
+      ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']
+      : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4;codecs=avc1.42E01E', 'video/mp4'];
     for (var i = 0; i < list.length; i++) if (MediaRecorder.isTypeSupported(list[i])) return list[i];
     return null;
   };

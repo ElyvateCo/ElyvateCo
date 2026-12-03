@@ -6,7 +6,7 @@ import { Upload, Trash2, ExternalLink, Loader2 } from 'lucide-react'
 // Embeds the standalone generator (public/type-garden.html) in an iframe. The
 // page works on its own too; here it talks to us over postMessage: it records
 // the loop, uploads it to /api/admin/media and hands back the public URL.
-const STUDIO_SRC = '/type-garden.html?embed=1&fit=logo'
+const STUDIO_SRC = '/type-garden.html?embed=1&fit=logo&transparent=1'
 
 export default function LogoStudio() {
   const frame = useRef<HTMLIFrameElement>(null)
@@ -125,7 +125,7 @@ export default function LogoStudio() {
             <div className="space-y-3">
               <video
                 src={videoUrl}
-                className="w-full aspect-square rounded-xl bg-black object-contain"
+                className="w-full aspect-square rounded-xl bg-transparent object-contain"
                 autoPlay
                 muted
                 loop
