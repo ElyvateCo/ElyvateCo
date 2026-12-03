@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { Copy, Upload, Trash2, ExternalLink, Loader2 } from 'lucide-react'
+import { Upload, Trash2, ExternalLink, Loader2 } from 'lucide-react'
 
 // Embeds the standalone generator (public/type-garden.html) in an iframe. The
 // page works on its own too; here it talks to us over postMessage: it records
@@ -87,16 +87,6 @@ export default function LogoStudio() {
     }
   }
 
-  async function copyUrl() {
-    if (!videoUrl) return
-    try {
-      await navigator.clipboard.writeText(videoUrl)
-      toast.success('Link copied')
-    } catch {
-      toast.error('Could not copy — select the link and copy it manually')
-    }
-  }
-
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-6 max-w-6xl">
       <div className="bg-white rounded-2xl shadow-card overflow-hidden">
@@ -141,12 +131,6 @@ export default function LogoStudio() {
                 loop
                 playsInline
               />
-              <div className="flex gap-2">
-                <input readOnly value={videoUrl} className="input text-xs" onFocus={e => e.currentTarget.select()} />
-                <button type="button" onClick={copyUrl} className="btn-secondary press px-3 shrink-0" aria-label="Copy link">
-                  <Copy size={15} />
-                </button>
-              </div>
               <button
                 type="button"
                 onClick={() => saveLogo(null, 'Logo video removed')}
@@ -171,10 +155,10 @@ export default function LogoStudio() {
           </p>
           <label className={`btn-secondary press inline-flex items-center gap-2 text-sm cursor-pointer ${busy ? 'opacity-60' : ''}`}>
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
-            Choose video
+            Upload image or video
             <input
               type="file"
-              accept="video/mp4,video/webm"
+              accept="image/*,video/mp4,video/webm"
               className="hidden"
               disabled={busy}
               onChange={e => {
@@ -184,7 +168,7 @@ export default function LogoStudio() {
               }}
             />
           </label>
-          <p className="text-[11px] text-ink-muted">MP4 or WebM, up to 4 MB.</p>
+          <p className="text-[11px] text-ink-muted">Image or video, up to 4 MB.</p>
         </div>
 
         <div className="bg-surface-50 rounded-2xl p-5">

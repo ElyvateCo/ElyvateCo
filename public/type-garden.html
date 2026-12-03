@@ -128,7 +128,6 @@
         <div class="lab" style="margin:0">Use on your store</div>
         <button id="useLogo">Upload video &amp; use as logo</button>
         <div style="color:#8C8C8C;font-size:11px">Records the loop, uploads it, and sets it as your storefront logo.</div>
-        <div id="upUrl" style="word-break:break-all;color:#BDBDBD;font-size:11px"></div>
       </div>
     </div>
     <div id="stage"><canvas id="pcv" width="1080" height="1080"></canvas></div>
@@ -1374,7 +1373,6 @@
           .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
           .then(function (out) {
             if (!out.ok || !out.j || !out.j.url) throw new Error((out.j && out.j.error) || 'Upload failed');
-            $('upUrl').textContent = out.j.url;
             status.textContent = 'Uploaded';
             if (window.parent !== window) {
               window.parent.postMessage({ type: 'tg:uploaded', url: out.j.url, media: 'video' }, location.origin);
