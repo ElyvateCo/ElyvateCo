@@ -43,16 +43,17 @@ function Hanger({ className }: { className?: string }) {
 export default function WardrobeRail({ products }: { products: Product[] }) {
   const { addItem } = useCart()
 
-  // Featured only. Oldest on the left, newest on the right — so anything a
-  // merchant adds or stars appears at the right end of the rail.
-  const items = useMemo(
-    () =>
-      products
-        .filter(p => p.is_featured)
-        .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-        .slice(-MAX_ON_RAIL),
-    [products],
-  )
+  // Starred products first; if the merchant hasn't starred anything yet, the
+  // newest pieces hang on the rail instead — so adding a t-shirt always puts it
+  // here. Oldest on the left, newest on the right, so new stock arrives at the
+  // right end of the rail.
+  const items = useMemo(() => {
+    const featured = products.filter(p => p.is_featured)
+    return (featured.length > 0 ? featured : products)
+      .slice()
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+      .slice(-MAX_ON_RAIL)
+  }, [products])
 
   const [active, setActive] = useState<number | null>(null)
   const [unfolded, setUnfolded] = useState<Product | null>(null)
@@ -86,7 +87,7 @@ export default function WardrobeRail({ products }: { products: Product[] }) {
         <div className="flex items-end justify-between gap-4 mb-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-muted">
-              Featured pieces
+              {items.some(p => p.is_featured) ? 'Featured pieces' : 'Latest pieces'}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink-primary">
               On the rail
