@@ -6,6 +6,7 @@ import PopularProducts from './PopularProducts'
 import FeaturesBar from './FeaturesBar'
 import ProductGrid from './ProductGrid'
 import CategoryShowcase from './CategoryShowcase'
+import WardrobeRail from './WardrobeRail'
 
 // The storefront home page, laid out by the active theme. Pure (no data
 // fetching) so the same view can be rendered by the page, by tests and by previews.
@@ -22,6 +23,7 @@ export default function HomeView({ hero, products, categories, theme, storeName 
 
   // Which sections appear, and in what order, is part of the theme.
   const sections: Record<HomeSection, React.ReactNode> = {
+    rail:       <WardrobeRail key="rail" products={products} />,
     popular:    <PopularProducts key="popular" products={popular} variant={L.card} />,
     features:   <FeaturesBar key="features" />,
     categories: <CategoryShowcase key="categories" categories={categories} tiles={L.tiles} />,

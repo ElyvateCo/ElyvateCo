@@ -15,5 +15,7 @@ alter table site_settings
     -- first wave
     'classic','bloom','harvest','mono','pop','atelier','volt','noir',
     -- second wave
-    'cobalt','terra','ember','tide','orchid','saffron','pearl','blaze'
+    'cobalt','terra','ember','tide','orchid','saffron','pearl','blaze',
+    -- third wave
+    'runway'
   ));

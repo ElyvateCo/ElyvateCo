@@ -15,13 +15,14 @@ export type ThemeKey =
   | 'harvest' | 'mono' | 'noir' | 'pop'
   | 'cobalt' | 'terra' | 'ember' | 'tide'
   | 'orchid' | 'saffron' | 'pearl' | 'blaze'
+  | 'runway'
 
 export type NavVariant    = 'floating' | 'bar' | 'centered'
 export type HeroVariant   = 'immersive' | 'split' | 'editorial' | 'minimal' | 'band'
 export type CardVariant   = 'soft' | 'portrait' | 'spec' | 'market' | 'flat' | 'pop'
 export type TileVariant   = 'rounded' | 'square' | 'circle'
 export type FooterVariant = 'dark' | 'light' | 'minimal'
-export type HomeSection   = 'popular' | 'features' | 'categories' | 'arrivals'
+export type HomeSection   = 'rail' | 'popular' | 'features' | 'categories' | 'arrivals'
 
 export type ThemeFontKey =
   | 'dmSans' | 'fraunces' | 'manrope' | 'spaceGrotesk' | 'inter'

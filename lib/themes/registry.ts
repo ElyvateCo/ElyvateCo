@@ -340,9 +340,29 @@ const blaze: ThemeDef = {
 `,
 }
 
+const runway: ThemeDef = {
+  key: 'runway',
+  name: 'Runway',
+  tagline: 'The wardrobe rail, front and centre',
+  description: 'Warm paper, a sharp serif and a clothes rail of featured pieces right under the hero. Hover a garment to bring it forward, tap it to unfold the product.',
+  bestFor: ['Clothing', 'T-shirts', 'Streetwear'],
+  categories: ['fashion'],
+  tier: 'free',
+  fonts: { display: 'fraunces', body: 'inter' },
+  headingWeight: 600,
+  headingTracking: '-0.02em',
+  light: { s0: '#FFFFFF', s50: '#F7F4EF', s100: '#EFEAE3', s200: '#DFD8CE', s300: '#C2B8AB', ink: '#16130F', ink2: '#4C4438', inkMuted: '#7A7365', brand: '#8A5A3B', footerBg: '#F7F4EF', footerFg: '#16130F' },
+  dark:  { s0: '#14110E', s50: '#0C0A08', s100: '#201C17', s200: '#302A23', s300: '#4A4238', ink: '#F6F1E9', ink2: '#C6BDB0', inkMuted: '#8F8577', brand: '#D9A97A', onBrand: '#1A120A', footerBg: '#0C0A08', footerFg: '#F6F1E9' },
+  radius: { lg: '0.5rem', xl: '0.75rem', '2xl': '1rem', '3xl': '1.5rem' },
+  shadow: { card: '0 2px 14px -4px rgba(22,19,15,0.10)', hover: '0 18px 44px -18px rgba(22,19,15,0.28)' },
+  cardBorder: null,
+  layout: { nav: 'centered', hero: 'editorial', card: 'portrait', tiles: 'square', footer: 'light', homeOrder: ['rail', 'popular', 'arrivals', 'categories'] },
+}
+
 export const THEME_LIST: ThemeDef[] = [
   classic, bloom, harvest, mono, pop, atelier, volt, noir,
   cobalt, ember, tide, saffron, terra, orchid, pearl, blaze,
+  runway,
 ]
 
 export const THEMES: Record<ThemeKey, ThemeDef> =
