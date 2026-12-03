@@ -35,6 +35,24 @@ export async function sendVideo(
   return fileId
 }
 
+// sendDocument accepts any file type (WebM, images, etc.) without Telegram's
+// video-format restrictions, and still returns a permanent file_id.
+export async function sendDocument(
+  buffer: ArrayBuffer,
+  mime: string,
+  filename: string,
+): Promise<string> {
+  const form = new FormData()
+  form.append('chat_id', chatId())
+  form.append('document', new Blob([buffer], { type: mime }), filename)
+  const res = await fetch(`${API}/bot${token()}/sendDocument`, { method: 'POST', body: form })
+  const json = (await res.json()) as { ok: boolean; description?: string; result?: { document?: { file_id?: string } } }
+  if (!json.ok) throw new Error(json.description || 'Telegram upload failed')
+  const fileId = json.result?.document?.file_id
+  if (!fileId) throw new Error('Telegram did not return a file id')
+  return fileId
+}
+
 export async function getFile(
   fileId: string,
 ): Promise<{ filePath: string; mimeType: string; fileSize?: number }> {
