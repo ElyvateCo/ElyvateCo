@@ -293,7 +293,7 @@ export default function FloatingBot3D() {
       <div className="relative w-[72px] h-[72px]">
         {/* CSS fallback so the bot is always visible even if WebGL fails */}
         <div className="absolute inset-0 rounded-full bg-orange-400 flex items-center justify-center pointer-events-none" aria-hidden="true">
-          <span className="text-3xl leading-none select-none">🐱</span>
+          <span className="text-3xl leading-none select-none pointer-events-none">🐱</span>
         </div>
         <div className="absolute inset-0 rounded-full bg-brand-600/20 blur-xl pointer-events-none" aria-hidden="true" />
         <canvas
