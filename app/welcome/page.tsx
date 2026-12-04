@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import HeroArt from '@/components/landing/HeroArt'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
-import FloatingBot3D from '@/components/landing/FloatingBot3D'
+import FloatingCharacter from '@/components/landing/FloatingCharacter'
 import HowItWorks from '@/components/landing/HowItWorks'
 import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
@@ -122,8 +122,8 @@ export default async function PlatformLandingPage() {
         )}
       </section>
 
-      {/* Floating 3D guide bot (overlay) */}
-      <FloatingBot3D />
+      {/* Floating 2D character (overlay) */}
+      <FloatingCharacter />
 
       {/* ── Features ────────────────────────────────────────────── */}
       {c.features.show && (
