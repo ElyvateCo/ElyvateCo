@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import HeroArt from '@/components/landing/HeroArt'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
-import ModelShowcase from '@/components/landing/ModelShowcase'
+import ProductShowcase3D from '@/components/landing/ProductShowcase3D'
 import HowItWorks from '@/components/landing/HowItWorks'
 import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
@@ -122,8 +122,8 @@ export default async function PlatformLandingPage() {
         )}
       </section>
 
-      {/* ── Interactive 3D showcase ─────────────────────────────── */}
-      <ModelShowcase />
+      {/* ── 3D product views ─────────────────────────────────────── */}
+      <ProductShowcase3D />
 
       {/* ── Features ────────────────────────────────────────────── */}
       {c.features.show && (
