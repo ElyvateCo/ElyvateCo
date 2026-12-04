@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { HeroSection } from '@/lib/supabase'
 import { isHttpsUrl, checkLink } from '@/lib/mediaLinks'
-import { Monitor, Smartphone, Video, Upload, Loader2, Trash2 } from 'lucide-react'
+import { Monitor, Smartphone, Video, Image as ImageIcon, Upload, Loader2, Trash2 } from 'lucide-react'
 import Image from 'next/image'
 import toast from 'react-hot-toast'
 import VideoTemplatePicker from '@/components/admin/VideoTemplatePicker'
@@ -110,17 +110,13 @@ export default function AdminHero() {
               Desktop / Laptop Banner
             </label>
 
-            {isHttpsUrl(hero.bg_image) && (
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-3 bg-surface-100">
-                <Image src={hero.bg_image} alt="Desktop hero background" fill className="object-cover" />
-              </div>
-            )}
-            <input
-              className="input text-xs" placeholder="Paste image link (https://...)"
+            <MediaUploader
+              kind="image"
+              label="Background image"
               value={hero.bg_image ?? ''}
-              onChange={e => setHero(h => ({ ...h, bg_image: e.target.value }))}
+              onChange={url => setHero(h => ({ ...h, bg_image: url }))}
+              hint="Recommended: 1920×1080px or larger, landscape. Used as the poster while the video loads."
             />
-            <p className="text-xs text-ink-muted mt-1.5 mb-3">Recommended: 1920×1080px or larger, landscape</p>
 
             {/* Ready-made videos from the platform */}
             <div className="mt-4">
@@ -131,7 +127,8 @@ export default function AdminHero() {
             </div>
 
             {/* Desktop video */}
-            <VideoUploader
+            <MediaUploader
+              kind="video"
               label="Background video (optional)"
               value={hero.bg_video ?? ''}
               onChange={url => setHero(h => ({ ...h, bg_video: url }))}
@@ -146,23 +143,22 @@ export default function AdminHero() {
               Mobile Banner
             </label>
 
-            {isHttpsUrl(hero.bg_image_mobile) && (
-              <div className="relative w-full max-w-[180px] aspect-[9/16] rounded-2xl overflow-hidden mb-3 bg-surface-100">
-                <Image src={hero.bg_image_mobile} alt="Mobile hero background" fill className="object-cover" />
-              </div>
-            )}
-            <input
-              className="input text-xs" placeholder="Paste image link (https://...)"
+            <MediaUploader
+              kind="image"
+              label="Background image"
               value={hero.bg_image_mobile ?? ''}
-              onChange={e => setHero(h => ({ ...h, bg_image_mobile: e.target.value }))}
+              onChange={url => setHero(h => ({ ...h, bg_image_mobile: url }))}
+              previewClass="aspect-[9/16] max-w-[180px]"
+              hint="Recommended: 1080×1920px (9:16), subject centered. Falls back to the desktop image if not set."
             />
-            <p className="text-xs text-ink-muted mt-1.5 mb-3">Recommended: 1080×1920px (9:16), subject centered. Falls back to desktop image if not set.</p>
 
             {/* Mobile video */}
-            <VideoUploader
+            <MediaUploader
+              kind="video"
               label="Background video (optional)"
               value={hero.bg_video_mobile ?? ''}
               onChange={url => setHero(h => ({ ...h, bg_video_mobile: url }))}
+              previewClass="aspect-[9/16] max-w-[180px]"
               hint="Falls back to the desktop video if not set."
             />
           </div>
@@ -242,16 +238,20 @@ export default function AdminHero() {
   )
 }
 
-// Upload a background video straight from the phone/computer. The file goes to
-// our private Telegram channel via /api/admin/media and comes back as a link on
-// our own domain, which is what the hero <video> plays.
-function VideoUploader({ label, hint, value, onChange }: {
+// Upload a background image or video straight from the phone/computer. The file
+// goes to our private Telegram channel via /api/admin/media and comes back as a
+// link on our own domain, which is what the hero section displays. Merchants
+// never see or type a link.
+function MediaUploader({ kind, label, hint, value, onChange, previewClass = 'aspect-video' }: {
+  kind: 'image' | 'video'
   label: string
   hint?: string
   value: string
   onChange: (url: string) => void
+  previewClass?: string
 }) {
   const [busy, setBusy] = useState(false)
+  const isVideo = kind === 'video'
 
   async function upload(file: File) {
     setBusy(true)
@@ -262,7 +262,7 @@ function VideoUploader({ label, hint, value, onChange }: {
       const data = await res.json()
       if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed')
       onChange(data.url)
-      toast.success('Video uploaded — press Save Hero Section')
+      toast.success(`${isVideo ? 'Video' : 'Image'} uploaded — press Save Hero Section`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Upload failed')
     } finally {
@@ -273,23 +273,28 @@ function VideoUploader({ label, hint, value, onChange }: {
   return (
     <div className="mt-3">
       <label className="label flex items-center gap-2">
-        <Video size={14} />
+        {isVideo ? <Video size={14} /> : <ImageIcon size={14} />}
         {label}
       </label>
 
       {value && (
-        <div className="relative rounded-2xl overflow-hidden mb-3 bg-[#070a0f] aspect-video">
-          <video src={value} className="w-full h-full object-cover" muted loop playsInline autoPlay />
+        <div className={`relative rounded-2xl overflow-hidden mb-3 bg-[#070a0f] ${previewClass}`}>
+          {isVideo ? (
+            <video src={value} className="w-full h-full object-cover" muted loop playsInline autoPlay />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={value} alt="" className="w-full h-full object-cover" />
+          )}
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
         <label className={`btn-secondary press inline-flex items-center gap-2 text-sm cursor-pointer ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
-          {busy ? 'Uploading…' : value ? 'Replace video' : 'Upload video'}
+          {busy ? 'Uploading…' : value ? (isVideo ? 'Replace video' : 'Replace image') : (isVideo ? 'Upload video' : 'Upload image')}
           <input
             type="file"
-            accept="video/mp4,video/webm"
+            accept={isVideo ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp,image/svg+xml'}
             className="hidden"
             disabled={busy}
             onChange={e => {
@@ -311,7 +316,9 @@ function VideoUploader({ label, hint, value, onChange }: {
         )}
       </div>
 
-      <p className="text-xs text-ink-muted mt-1.5">MP4 or WebM, up to 4 MB. {hint}</p>
+      <p className="text-xs text-ink-muted mt-1.5">
+        {isVideo ? 'MP4 or WebM' : 'PNG, JPEG, WebP or SVG'}, up to 4 MB. {hint}
+      </p>
     </div>
   )
 }
