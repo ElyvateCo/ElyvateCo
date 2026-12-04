@@ -159,7 +159,9 @@ export default function Navbar() {
   )
 
   return (
-    <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+    <header
+      style={{ top: 'var(--announce-h, 0px)' }}
+      className={`fixed inset-x-0 z-50 transition-all duration-300 ${
       solidVariant
         ? 'store-nav bg-surface-0/95 backdrop-blur-md border-b border-surface-200'
         : light ? 'bg-surface-0/90 backdrop-blur-md shadow-sm' : 'bg-transparent'

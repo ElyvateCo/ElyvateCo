@@ -104,6 +104,10 @@
         <button class="btn" id="regrow" style="margin-top:10px">Regrow garden</button>
       </div>
       <div>
+        <div class="lab">Type</div>
+        <div class="grid2" id="flora"></div>
+      </div>
+      <div>
         <div class="lab">Motion</div>
         <div class="grid2" id="presets"></div>
       </div>
@@ -162,6 +166,15 @@
     { id: 'scatter', label: 'Scatter', sub: 'Random bloom, fade · 6s', T: 6000 },
     { id: 'visit',   label: 'Visitor', sub: 'Butterfly drops by · 7s', T: 7000 }
   ];
+  // What grows out of the letters. Every species reuses the same stem/palette
+  // engine, so it also works in the live typing view and in video export.
+  var FLORA = [
+    { id: 'rose',       label: 'Rose garden', sub: 'Vines, thorns, roses' },
+    { id: 'wildflower', label: 'Wildflower',  sub: 'Daisies on thin stems' },
+    { id: 'bonsai',     label: 'Bonsai',      sub: 'One trunk, leaf clusters' },
+    { id: 'sakura',     label: 'Sakura drift',sub: 'Branches + falling petals' },
+    { id: 'cactus',     label: 'Cactus',      sub: 'Pads, spines, tiny blooms' }
+  ];
   var SENT = String.fromCharCode(0x200b);
   var EMBED = /[?&]embed=1/.test(location.search);
   if (EMBED) document.body.classList.add('embed');
@@ -172,7 +185,7 @@
   function Garden() {
     this.cv = $('cv'); this.pcv = $('pcv'); this.inp = $('inp');
     this.g = this.cv.getContext('2d');
-    this.state = { mode: 'type', preset: 'breathe', palette: 0, text: 'in bloom', seed: 7, busy: false,
+    this.state = { mode: 'type', preset: 'breathe', palette: 0, text: 'in bloom', seed: 7, busy: false, flora: 'rose',
       // 'square' = 480×480 poster, 'wide' = 480×187 header logo
       size: /[?&]fit=logo/.test(location.search) ? 'wide' : 'square' };
     this.letters = []; this.uid = 1; this.cache = {}; this.Sd = 0; this.St = 0; this.wrapped = false;
@@ -370,20 +383,51 @@
 
   // ---------- growth ----------
   Garden.prototype.wordParams = function (ws) {
-    var r = this.rng(ws * 7 + 13), dens = 1;
-    return { roseP: 0.3 + r() * 0.3, leafy: (0.6 + r() * 0.8) * dens, dens: dens,
+    var r = this.rng(ws * 7 + 13), dens = 1, fl = this.state.flora || 'rose';
+    var p = { roseP: 0.3 + r() * 0.3, leafy: (0.6 + r() * 0.8) * dens, dens: dens,
       lean: (r() - 0.5) * 0.6, big: 0.85 + r() * 0.45, curvy: 0.8 + r() * 0.6,
       bridgeP: Math.min(0.95, (0.45 + r() * 0.35) * dens), w: 0.5 };
+    // Each species has its own habit: tall thin stems, one thick trunk, etc.
+    if (fl === 'wildflower') {
+      p.roseP = 0.95; p.leafy = 0.45 + r() * 0.35; p.big = 0.8 + r() * 0.25;
+      p.curvy = 0.4 + r() * 0.4; p.bridgeP *= 0.55;
+    } else if (fl === 'bonsai') {
+      p.roseP = 0.25; p.leafy = 1.4 + r() * 0.9; p.big = 1.05;
+      p.curvy = 0.55 + r() * 0.35; p.bridgeP *= 0.3;
+    } else if (fl === 'sakura') {
+      p.roseP = 0.85; p.leafy = 0.35 + r() * 0.3; p.big = 0.75 + r() * 0.2;
+      p.curvy = 0.9 + r() * 0.6; p.bridgeP *= 0.7;
+    } else if (fl === 'cactus') {
+      p.roseP = 0.4; p.leafy = 0; p.big = 0.9 + r() * 0.3;
+      p.curvy = 0.12; p.bridgeP *= 0.45;
+    }
+    return p;
+  };
+  Garden.prototype.pickTip = function (r, p, fl) {
+    if (fl === 'wildflower') return r() < 0.85 ? 'bloom' : r() < 0.45 ? 'leaf' : 'curl';
+    if (fl === 'bonsai') return r() < 0.55 ? 'fan' : r() < 0.4 ? 'bloom' : 'leaf';
+    if (fl === 'sakura') return r() < 0.7 ? 'bloom' : r() < 0.45 ? 'fan' : 'curl';
+    if (fl === 'cactus') return r() < 0.45 ? 'pad' : r() < 0.3 ? 'bloom' : 'curl';
+    return r() < p.roseP ? 'rose' : r() < 0.45 ? 'fan' : r() < 0.6 ? 'leaf' : 'curl';
+  };
+  Garden.prototype.bloomKind = function (r, fl) {
+    if (fl === 'cactus') return 'cactus';
+    if (fl === 'sakura') return 'sakura';
+    if (fl === 'wildflower') return r() < 0.4 ? 'daisy' : r() < 0.5 ? 'poppy' : 'spike';
+    return 'daisy';
   };
   Garden.prototype.grow = function (r, E, nid, p, o) {
-    var tip = o.tip || (r() < p.roseP ? 'rose' : r() < 0.45 ? 'fan' : r() < 0.6 ? 'leaf' : 'curl');
+    var fl = this.state.flora || 'rose';
+    var tip = o.tip || this.pickTip(r, p, fl);
+    // Callers ask for a 'rose' tip everywhere; other species swap in their own.
+    if (tip === 'rose' && fl !== 'rose') tip = fl === 'cactus' ? 'pad' : 'bloom';
     var P = o.pts || this.vine(o.base, o.dir, o.len, (0.35 + r() * 0.45) * p.curvy, 1 + r() * 1.6, r() * 6.28, (r() - 0.5) * 1.2, 40);
     if (tip === 'curl') P = this.curl(P, r() < 0.5 ? -1 : 1, 0.05 + r() * 0.05);
     var segs = this.weave(r, o.layer0 != null ? o.layer0 : (r() < 0.5 ? 0 : 1));
     var dur = Math.max(320, (o.len || 0.8) * 620);
     var thorns = [], nt = Math.floor(r() * 2.5);
     for (var i = 0; i < nt; i++) thorns.push({ u: 0.15 + r() * 0.65, s: r() < 0.5 ? -1 : 1 });
-    E.push({ t: 'stem', id: nid(), pts: P, segs: segs, d0: o.d0, dur: dur, w: o.depth ? 0.82 : 1, thorns: thorns });
+    E.push({ t: 'stem', id: nid(), pts: P, segs: segs, d0: o.d0, dur: dur, w: o.w || (o.depth ? 0.82 : 1), thorns: thorns });
     var nl = Math.floor(r() * 2.8 * p.leafy), sd = r() < 0.5 ? -1 : 1;
     for (var j = 0; j < nl; j++) {
       var u = 0.25 + r() * 0.6, qa = this.at(P, u); sd = -sd;
@@ -413,6 +457,27 @@
     } else if (tip === 'leaf') {
       E.push({ t: 'leaf', id: nid(), x: tp[0], y: tp[1], a: ta + (r() - 0.5) * 0.3,
         L: 0.16 + r() * 0.16, bend: (r() - 0.5), layer: tl, d0: td });
+    } else if (tip === 'bloom') {
+      var bR = (fl === 'cactus' ? 0.11 : 0.085) * p.big * (o.depth ? 0.8 : 1);
+      E.push({ t: 'bloom', id: nid(), kind: this.bloomKind(r, fl), x: tp[0], y: tp[1], R: bR,
+        rot: (r() - 0.5) * 1.4, petals: fl === 'sakura' ? 5 : (r() < 0.5 ? 6 : 8),
+        ph: r() * 6.28, layer: tl, d0: td });
+      if (r() < 0.22) {
+        var bo = ta + (r() < 0.5 ? 1 : -1) * (0.8 + r() * 0.5);
+        E.push({ t: 'bloom', id: nid(), kind: this.bloomKind(r, fl),
+          x: tp[0] + Math.cos(bo) * bR * 1.6, y: tp[1] + Math.sin(bo) * bR * 1.6,
+          R: bR * (0.65 + r() * 0.3), rot: (r() - 0.5) * 1.6, petals: r() < 0.5 ? 6 : 8,
+          ph: r() * 6.28, layer: tl, d0: td + 140 });
+      }
+    } else if (tip === 'pad') {
+      var pR = (0.1 + r() * 0.07) * p.big;
+      E.push({ t: 'pad', id: nid(), x: tp[0], y: tp[1], R: pR, rot: (r() - 0.5) * 0.9,
+        ph: r() * 6.28, layer: tl, d0: td });
+      if (r() < 0.45) {
+        E.push({ t: 'bloom', id: nid(), kind: 'cactus', x: tp[0], y: tp[1] - pR * 0.9,
+          R: pR * 0.55, rot: (r() - 0.5) * 0.8, petals: 6, ph: r() * 6.28,
+          layer: tl, d0: td + 220 });
+      }
     }
     if (!o.depth && r() < 0.3) {
       var uu = 0.35 + r() * 0.35, qa2 = this.at(P, uu);
@@ -430,6 +495,11 @@
     var w = this.mw(l.ch);
     function inX() { return (r() - 0.5) * w * 0.7; }
     p.w = w;
+    if ((this.state.flora || 'rose') !== 'rose') {
+      this.genFlora(l, r, E, nid, p, this.state.flora, w);
+      l.els = E; l.endEls = null; l.tend = null;
+      return;
+    }
     var nUp = 1 + (r() < 0.45 * p.dens ? 1 : 0);
     for (var i = 0; i < nUp; i++) {
       this.grow(r, E, nid, p, { base: [inX(), -r() * 0.3],
@@ -791,10 +861,169 @@
       var tl = st.face ? this.faceTurn(e, pp[0], pp[1]) : null;
       if ((st.face || st.perchOn) && !l.dead && a > 700) this.perch.push({ id: e.id, x: pp[0], y: pp[1], R: e.R * S * kk });
       this.rose(B, pp[0], pp[1], e.R * S * kk, e.rot + j[2] + rw + (tl ? tl[0] * 0.22 : 0), e, a, tl);
+    } else if (e.t === 'bloom') {
+      var ab = age - e.d0;
+      if (ab < 0 || kk <= 0.001) return;
+      var pb = wx(e.x, e.y);
+      var tb = st.face ? this.faceTurn(e, pb[0], pb[1]) : null;
+      if ((st.face || st.perchOn) && !l.dead && ab > 700) this.perch.push({ id: e.id, x: pb[0], y: pb[1], R: e.R * S * kk });
+      this.bloom(B, pb[0], pb[1], e.R * S * kk, e.rot + j[2] + rw + (tb ? tb[0] * 0.22 : 0), e, ab, e.kind);
+    } else if (e.t === 'pad') {
+      var ap = age - e.d0;
+      if (ap < 0 || kk <= 0.001) return;
+      var pwp = wx(e.x, e.y);
+      this.pad(B, pwp[0], pwp[1], e.R * S * kk, e.rot + j[2] + rw, e, ap);
     }
   };
   Garden.prototype.near = function (x, y) {
     return this.mx != null ? [this.mx, this.my] : null;
+  };
+
+  // ---------- species ----------
+  // Non-rose compositions. Each letter still owns its own little plant; only
+  // the habit (stems, thickness, where the flowers sit) changes.
+  Garden.prototype.genFlora = function (l, r, E, nid, p, fl, w) {
+    function inX() { return (r() - 0.5) * w * 0.7; }
+    var i, j, n;
+    if (fl === 'wildflower') {
+      n = 2 + (r() < 0.65 ? 1 : 0) + (r() < 0.3 ? 1 : 0);
+      for (i = 0; i < n; i++) {
+        this.grow(r, E, nid, p, {
+          base: [inX(), -r() * 0.25],
+          dir: -Math.PI / 2 + (i - (n - 1) / 2) * (0.26 + r() * 0.2) + (r() - 0.5) * 0.2,
+          len: 0.6 + r() * 0.45, d0: 40 + i * 110, tip: 'bloom'
+        });
+      }
+    } else if (fl === 'cactus') {
+      var PC = this.grow(r, E, nid, p, {
+        base: [inX() * 0.4, 0], dir: -Math.PI / 2 + (r() - 0.5) * 0.16,
+        len: 0.75 + r() * 0.35, d0: 40, tip: 'pad', w: 2.1
+      });
+      for (j = 0; j < 3; j++) {
+        var uc = 0.3 + j * 0.2, qc = this.at(PC, uc);
+        E.push({ t: 'pad', id: nid(), x: qc[0][0], y: qc[0][1],
+          R: (0.07 + r() * 0.05) * p.big, rot: (j % 2 ? 1 : -1) * 0.55 + qc[1] * 0.3,
+          ph: r() * 6.28, layer: this.layerAt(E[0].segs, uc), d0: 40 + 700 * uc });
+      }
+      if (r() < 0.6) {
+        this.grow(r, E, nid, p, {
+          base: [(r() < 0.5 ? -1 : 1) * w * 0.3, -0.25], dir: 0,
+          len: 0.12 + r() * 0.06, d0: 260, tip: 'curl', w: 1.6
+        });
+      }
+    } else if (fl === 'bonsai') {
+      var PB = this.grow(r, E, nid, p, {
+        base: [inX() * 0.5, 0.05], dir: -Math.PI / 2 + p.lean * 0.7,
+        len: 1.0 + r() * 0.35, d0: 40, tip: 'fan', w: 2.6
+      });
+      var nb = 2 + (r() < 0.5 ? 1 : 0);
+      for (j = 0; j < nb; j++) {
+        var ub = 0.4 + j * 0.2 + r() * 0.06;
+        if (ub > 0.92) break;
+        var qb = this.at(PB, ub);
+        this.grow(r, E, nid, p, {
+          base: qb[0], dir: qb[1] + (j % 2 ? 1 : -1) * (0.6 + r() * 0.45),
+          len: 0.28 + r() * 0.22, d0: 40 + 700 * ub, depth: 1,
+          tip: r() < 0.55 ? 'fan' : 'bloom', w: 1.15
+        });
+      }
+    } else {
+      // sakura — thin branches, blossoms along them, petals drift in the poster
+      n = 2 + (r() < 0.5 ? 1 : 0);
+      for (i = 0; i < n; i++) {
+        var PS = this.grow(r, E, nid, p, {
+          base: [inX() * 0.6, -r() * 0.2],
+          dir: -Math.PI / 2 + (i - (n - 1) / 2) * 0.45 + p.lean * 0.5,
+          len: 0.6 + r() * 0.4, d0: 40 + i * 120, tip: 'bloom', w: 1.1
+        });
+        for (j = 0; j < 4; j++) {
+          var us = 0.32 + r() * 0.62, qs = this.at(PS, us);
+          E.push({ t: 'bloom', id: nid(), kind: 'sakura', x: qs[0][0], y: qs[0][1],
+            R: (0.05 + r() * 0.035) * p.big, rot: (r() - 0.5) * 1.6, petals: 5,
+            ph: r() * 6.28, layer: 1, d0: 40 + i * 120 + 700 * us });
+        }
+      }
+    }
+  };
+  Garden.prototype.bloom = function (B, cx, cy, R, rot, e, a, kind) {
+    var s = this.spr(a / 1000, 7, 14);
+    if (s <= 0.001 || R < 0.5) return;
+    var col = this.cc.red, i, k;
+    var cr = Math.cos(rot), sr = Math.sin(rot);
+    function T(x, y) { return [cx + (x * cr - y * sr) * s, cy + (x * sr + y * cr) * s]; }
+    if (kind === 'spike') {
+      // lavender-like spike of small beads
+      for (k = 0; k < 7; k++) {
+        var u = k / 6, rr = R * (0.36 - 0.22 * u), yy = -R * 1.5 + u * R * 2.7, pts = [];
+        for (i = 0; i < 10; i++) { var th = i / 10 * Math.PI * 2; pts.push(T(Math.cos(th) * rr, yy + Math.sin(th) * rr)); }
+        B.fill(pts, k % 2 ? col : this.cc.line);
+      }
+      return;
+    }
+    if (kind === 'cactus') {
+      for (k = 0; k < 6; k++) {
+        var an = k / 6 * Math.PI * 2 + e.ph, pts2 = [];
+        for (i = 0; i < 12; i++) {
+          var th2 = i / 12 * Math.PI * 2, rr2 = R * (0.3 + 0.18 * Math.cos(th2));
+          pts2.push(T(Math.cos(an) * R * 0.34 + Math.cos(th2) * rr2, Math.sin(an) * R * 0.34 + Math.sin(th2) * rr2));
+        }
+        B.fill(pts2, col);
+      }
+      var ctr = [];
+      for (i = 0; i < 10; i++) { var t3 = i / 10 * Math.PI * 2; ctr.push(T(Math.cos(t3) * R * 0.2, Math.sin(t3) * R * 0.2)); }
+      B.fill(ctr, this.cc.line);
+      return;
+    }
+    // daisy / poppy / sakura — a ring of rounded petals around a small core
+    var petals = kind === 'sakura' ? 5 : (e.petals || 6);
+    var spread = kind === 'sakura' ? 1.05 : 0.92;
+    var pl = kind === 'poppy' ? 1.15 : 1;
+    for (k = 0; k < petals; k++) {
+      var ang = k / petals * Math.PI * 2 + e.ph * 0.2, pt = [];
+      for (i = 0; i < 14; i++) {
+        var th4 = i / 14 * Math.PI * 2, rr4 = R * (0.3 + 0.22 * Math.cos(th4)) * pl;
+        pt.push(T(Math.cos(ang) * R * 0.42 * spread + Math.cos(th4) * rr4,
+                  Math.sin(ang) * R * 0.42 * spread + Math.sin(th4) * rr4));
+      }
+      B.fill(pt, col);
+    }
+    var core = [];
+    for (i = 0; i < 12; i++) { var t5 = i / 12 * Math.PI * 2; core.push(T(Math.cos(t5) * R * 0.24, Math.sin(t5) * R * 0.24)); }
+    B.fill(core, this.cc.line);
+  };
+  Garden.prototype.pad = function (B, cx, cy, R, rot, e, a) {
+    var s = this.spr(a / 1000, 6, 12);
+    if (s <= 0.001 || R < 0.6) return;
+    var cr = Math.cos(rot), sr = Math.sin(rot), pts = [], i;
+    for (i = 0; i < 22; i++) {
+      var th = i / 22 * Math.PI * 2;
+      var rx = R * (0.55 + 0.06 * Math.sin(th * 3 + e.ph)) * s, ry = R * 1.15 * s;
+      var lx = Math.cos(th) * rx, ly = Math.sin(th) * ry;
+      pts.push([cx + lx * cr - ly * sr, cy + lx * sr + ly * cr]);
+    }
+    B.fill(pts, this.cc.blue);
+    if (R > 8) {
+      var dx = Math.sin(rot) * R * 0.95, dy = Math.cos(rot) * R * 0.95;
+      B.stroke([[cx - dx, cy - dy], [cx + dx, cy + dy]], this.cc.vein, Math.max(0.7, R * 0.05));
+    }
+  };
+  Garden.prototype.petals = function (B, tt, P, C) {
+    var ps = P.petals;
+    if (!ps) return;
+    var t = tt / 1000, m = Math.min(P.W, P.H);
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      var y = (p.y + t * p.sp * 0.09) % 1.08;
+      var x = p.x + Math.sin(t * p.sw + p.ph) * 0.03;
+      var px = x * P.W, py = y * P.H, r = p.s * m, rot = t * p.sw * 1.6 + p.ph;
+      var cr = Math.cos(rot), sr = Math.sin(rot), pts = [];
+      for (var k = 0; k < 9; k++) {
+        var th = k / 9 * Math.PI * 2, rr = r * (0.55 + 0.45 * Math.cos(th));
+        var lx = Math.cos(th) * rr, ly = Math.sin(th) * rr * 0.45;
+        pts.push([px + lx * cr - ly * sr, py + lx * sr + ly * cr]);
+      }
+      B.fill(pts, C.red);
+    }
   };
 
   // ---------- typing ----------
@@ -928,6 +1157,14 @@
       l.x = l.tx; l.y = l.ty;
     });
     this.P = { letters: L, S: S * k, T: pr.T, preset: pr.id, W: W, H: H };
+    if (s.flora === 'sakura') {
+      var pr3 = this.rng(s.seed * 17 + 3), pet = [];
+      for (var pi = 0; pi < 16; pi++) {
+        pet.push({ x: 0.06 + pr3() * 0.88, y: pr3(), s: 0.012 + pr3() * 0.014,
+          ph: pr3() * 6.28, sp: 0.6 + pr3() * 0.9, sw: 0.5 + pr3() * 1.2 });
+      }
+      this.P.petals = pet;
+    }
     this.pt0 = performance.now();
   };
   Garden.prototype.drawBg = function (g, W, H) {
@@ -1057,6 +1294,7 @@
       st.textAll = false;
     }
     this.render(B, tt, st);
+    if (P.petals) this.petals(B, tt, P, st.C);
     if (bars != null) this.bars(B, P, st, bars, 1);
     if (P.preset === 'reach') {
       var L2 = this._light, r = P.S * 0.09, pts = [];
@@ -1237,6 +1475,33 @@
     });
   }
 
+  function buildFloraUI() {
+    var wrap = $('flora');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    FLORA.forEach(function (f) {
+      var b = document.createElement('button');
+      b.className = 'opt'; b.type = 'button';
+      b.setAttribute('aria-pressed', String((G.state.flora || 'rose') === f.id));
+      var t = document.createElement('span'); t.textContent = f.label;
+      var s = document.createElement('small'); s.textContent = f.sub;
+      b.appendChild(t); b.appendChild(s);
+      b.onclick = function () { pickFlora(f.id); };
+      wrap.appendChild(b);
+    });
+  }
+  function pickFlora(id) {
+    G.state.flora = id;
+    buildFloraUI();
+    if (G.state.mode === 'poster') {
+      G.buildPoster();
+    } else {
+      // Regrow the letters already on screen in the new species.
+      G.letters.forEach(function (l) { if (l.ch !== ' ' && !l.dead) G.gen(l); });
+      G.fa = {};
+    }
+  }
+
   function buildSizeUI() {
     var wrap = $('sizes');
     if (!wrap) return;
@@ -1392,6 +1657,7 @@
 
   // boot
   buildPaletteUI();
+  buildFloraUI();
   buildPresetUI();
   buildSizeUI();
   document.getElementById('app').style.background = PAL[0][1];
@@ -1423,6 +1689,8 @@
       pickPalette(Math.max(0, Math.min(PAL.length - 1, d.index)));
     } else if (d.type === 'tg:setPreset' && typeof d.preset === 'string') {
       G.state.preset = d.preset; buildPresetUI(); G.buildPoster();
+    } else if (d.type === 'tg:setFlora' && typeof d.flora === 'string') {
+      pickFlora(d.flora);
     } else if (d.type === 'tg:mode' && (d.mode === 'type' || d.mode === 'poster')) {
       setMode(d.mode);
     } else if (d.type === 'tg:setSize' && (d.size === 'square' || d.size === 'wide')) {

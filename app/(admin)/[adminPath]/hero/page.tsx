@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { HeroSection } from '@/lib/supabase'
 import { isHttpsUrl, checkLink } from '@/lib/mediaLinks'
-import { Monitor, Smartphone, Video } from 'lucide-react'
+import { Monitor, Smartphone, Video, Upload, Loader2, Trash2 } from 'lucide-react'
 import Image from 'next/image'
 import toast from 'react-hot-toast'
 import VideoTemplatePicker from '@/components/admin/VideoTemplatePicker'
@@ -131,19 +131,12 @@ export default function AdminHero() {
             </div>
 
             {/* Desktop video */}
-            <label className="label flex items-center gap-2 mt-3">
-              <Video size={14} />
-              Video (optional)
-            </label>
-            <input
-              className="input text-xs" placeholder="Paste a direct video link (https://... .mp4)"
+            <VideoUploader
+              label="Background video (optional)"
               value={hero.bg_video ?? ''}
-              onChange={e => setHero(h => ({ ...h, bg_video: e.target.value }))}
+              onChange={url => setHero(h => ({ ...h, bg_video: url }))}
+              hint="If set, this video plays instead of the image above. The image above is used as a poster/fallback either way."
             />
-            <p className="text-xs text-ink-muted mt-1.5">
-              If set, this video plays instead of the image above. Use a direct video file link (.mp4 / .webm) —
-              page links like YouTube won't play here. The image above is used as a poster/fallback either way.
-            </p>
           </div>
 
           {/* Mobile Background */}
@@ -166,15 +159,11 @@ export default function AdminHero() {
             <p className="text-xs text-ink-muted mt-1.5 mb-3">Recommended: 1080×1920px (9:16), subject centered. Falls back to desktop image if not set.</p>
 
             {/* Mobile video */}
-            <label className="label flex items-center gap-2 mt-3">
-              <Video size={14} />
-              Video (optional)
-            </label>
-            <p className="text-xs text-ink-muted mb-2">Falls back to the desktop video if not set.</p>
-            <input
-              className="input text-xs" placeholder="Paste a direct video link (https://... .mp4)"
+            <VideoUploader
+              label="Background video (optional)"
               value={hero.bg_video_mobile ?? ''}
-              onChange={e => setHero(h => ({ ...h, bg_video_mobile: e.target.value }))}
+              onChange={url => setHero(h => ({ ...h, bg_video_mobile: url }))}
+              hint="Falls back to the desktop video if not set."
             />
           </div>
 
@@ -249,6 +238,80 @@ export default function AdminHero() {
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+// Upload a background video straight from the phone/computer. The file goes to
+// our private Telegram channel via /api/admin/media and comes back as a link on
+// our own domain, which is what the hero <video> plays.
+function VideoUploader({ label, hint, value, onChange }: {
+  label: string
+  hint?: string
+  value: string
+  onChange: (url: string) => void
+}) {
+  const [busy, setBusy] = useState(false)
+
+  async function upload(file: File) {
+    setBusy(true)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const res = await fetch('/api/admin/media', { method: 'POST', body: fd })
+      const data = await res.json()
+      if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed')
+      onChange(data.url)
+      toast.success('Video uploaded — press Save Hero Section')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Upload failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="mt-3">
+      <label className="label flex items-center gap-2">
+        <Video size={14} />
+        {label}
+      </label>
+
+      {value && (
+        <div className="relative rounded-2xl overflow-hidden mb-3 bg-[#070a0f] aspect-video">
+          <video src={value} className="w-full h-full object-cover" muted loop playsInline autoPlay />
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <label className={`btn-secondary press inline-flex items-center gap-2 text-sm cursor-pointer ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
+          {busy ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+          {busy ? 'Uploading…' : value ? 'Replace video' : 'Upload video'}
+          <input
+            type="file"
+            accept="video/mp4,video/webm"
+            className="hidden"
+            disabled={busy}
+            onChange={e => {
+              const f = e.target.files?.[0]
+              if (f) void upload(f)
+              e.target.value = ''
+            }}
+          />
+        </label>
+
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="text-xs text-red-600 hover:text-red-700 flex items-center gap-1.5 press"
+          >
+            <Trash2 size={13} /> Remove
+          </button>
+        )}
+      </div>
+
+      <p className="text-xs text-ink-muted mt-1.5">MP4 or WebM, up to 4 MB. {hint}</p>
     </div>
   )
 }

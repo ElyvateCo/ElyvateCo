@@ -31,7 +31,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         >
           <AnnouncementBar text={announcement} />
           <Navbar />
-          <main className="flex-1 pb-20 md:pb-0">{children}</main>
+          {/* Clears the fixed announcement bar (its height is published as a CSS var) */}
+          <main className="flex-1 pb-20 md:pb-0" style={{ paddingTop: 'var(--announce-h, 0px)' }}>{children}</main>
           <div className="hidden md:block">
             <Footer />
           </div>
