@@ -26,6 +26,7 @@ export default function FloatingBot3D() {
   const containerRef = useRef<HTMLDivElement>(null)
   const [msg, setMsg] = useState(SCROLL_MESSAGES[0].text)
   const [cursor, setCursor] = useState('grab')
+  const overrideUntilRef = useRef(0)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -51,7 +52,7 @@ export default function FloatingBot3D() {
     let moved = false
     let pointerStart = { x: 0, y: 0 }
     let dragStartPos = { x: 0, y: 0 }
-    let overrideUntil = 0
+    // overrideUntil tracked via overrideUntilRef
     let lastMsg = SCROLL_MESSAGES[0].text
     let currentProgress = 0
 
@@ -123,7 +124,7 @@ export default function FloatingBot3D() {
         // tap → random message
         const random = TAP_MESSAGES[Math.floor(Math.random() * TAP_MESSAGES.length)]
         setMessage(random)
-        overrideUntil = Date.now() + 4000
+        overrideUntilRef.current = Date.now() + 4000
       }
     }
 
@@ -255,7 +256,7 @@ export default function FloatingBot3D() {
 
         // message logic
         const now = Date.now()
-        if (now > overrideUntil) {
+        if (now > overrideUntilRef.current) {
           let idx = 0
           for (let i = 0; i < SCROLL_MESSAGES.length; i++) if (currentProgress >= SCROLL_MESSAGES[i].at) idx = i
           setMessage(SCROLL_MESSAGES[idx].text)
@@ -289,14 +290,23 @@ export default function FloatingBot3D() {
       style={{ willChange: 'transform', transform: 'translate3d(0px, 0px, 0px)', pointerEvents: 'auto', touchAction: 'none' }}
       aria-hidden="true"
     >
-      <div className="relative">
-        <div className="absolute inset-0 rounded-full bg-brand-600/20 blur-xl" aria-hidden="true" />
+      <div className="relative w-[72px] h-[72px]">
+        {/* CSS fallback so the bot is always visible even if WebGL fails */}
+        <div className="absolute inset-0 rounded-full bg-orange-400 flex items-center justify-center pointer-events-none" aria-hidden="true">
+          <span className="text-3xl leading-none select-none">🐱</span>
+        </div>
+        <div className="absolute inset-0 rounded-full bg-brand-600/20 blur-xl pointer-events-none" aria-hidden="true" />
         <canvas
           ref={canvasRef}
           width={72}
           height={72}
           className="block drop-shadow-xl cursor-grab select-none"
           style={{ cursor, touchAction: 'none' }}
+          onClick={() => {
+            const random = TAP_MESSAGES[Math.floor(Math.random() * TAP_MESSAGES.length)]
+            if (random !== msg) setMsg(random)
+            overrideUntilRef.current = Date.now() + 4000
+          }}
         />
         <div className="absolute top-1/2 right-full mr-3 -translate-y-1/2 w-44 max-w-[42vw] pointer-events-none">
           <div className="bg-white/95 backdrop-blur border border-surface-200 rounded-xl shadow-card px-3 py-2 text-xs text-ink-secondary leading-snug">
