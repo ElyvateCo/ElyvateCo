@@ -1,7 +1,10 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 
-const supabaseUrl     = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+// Fall back to placeholder values when env vars are missing so that `next build`
+// (which imports this module while collecting page data) does not throw
+// "supabaseUrl is required." Real values come from the deployment env.
+const supabaseUrl     = process.env.NEXT_PUBLIC_SUPABASE_URL     || 'https://placeholder.supabase.co'
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key'
 
 // Server-side / shared read-only client (no auth session)
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
@@ -36,7 +39,7 @@ export function supabaseBrowser(): SupabaseClient {
 
 // Server-side admin client (never expose to frontend)
 export const supabaseAdmin = () =>
-  createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder-service-role-key', {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 

@@ -3,8 +3,8 @@ import { cookies, headers } from 'next/headers'
 import { cookieDomainFor } from './cookieDomain'
 import { NextRequest, NextResponse } from 'next/server'
 
-const supabaseUrl     = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const supabaseUrl     = process.env.NEXT_PUBLIC_SUPABASE_URL     || 'https://placeholder.supabase.co'
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key'
 
 // Use inside Server Components, Route Handlers, and Server Actions.
 // Reads the merchant's session from cookies (set by supabaseMerchantBrowser
