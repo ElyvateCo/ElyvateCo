@@ -241,6 +241,9 @@ export default function FloatingBot3D() {
       window.addEventListener('scroll', onScroll, { passive: true })
       window.addEventListener('resize', onResize)
 
+      // ensure visible even before first frame
+      container.style.transform = `translate3d(${scrollTarget.x}px, ${scrollTarget.y}px, 0)`
+
       const tick = () => {
         if (disposed) return
 
@@ -275,7 +278,7 @@ export default function FloatingBot3D() {
       raf = requestAnimationFrame(tick)
     }
 
-    init()
+    init().catch((err) => { console.error('FloatingBot3D init failed:', err) })
     return cleanup
   }, [])
 
@@ -283,16 +286,17 @@ export default function FloatingBot3D() {
     <div
       ref={containerRef}
       className="fixed top-0 left-0 z-50"
-      style={{ willChange: 'transform' }}
+      style={{ willChange: 'transform', transform: 'translate3d(0px, 0px, 0px)', pointerEvents: 'auto', touchAction: 'none' }}
       aria-hidden="true"
     >
       <div className="relative">
+        <div className="absolute inset-0 rounded-full bg-brand-600/20 blur-xl" aria-hidden="true" />
         <canvas
           ref={canvasRef}
           width={72}
           height={72}
           className="block drop-shadow-xl cursor-grab select-none"
-          style={{ cursor }}
+          style={{ cursor, touchAction: 'none' }}
         />
         <div className="absolute top-1/2 right-full mr-3 -translate-y-1/2 w-44 max-w-[42vw] pointer-events-none">
           <div className="bg-white/95 backdrop-blur border border-surface-200 rounded-xl shadow-card px-3 py-2 text-xs text-ink-secondary leading-snug">
