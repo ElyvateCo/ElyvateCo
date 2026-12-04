@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import HeroArt from '@/components/landing/HeroArt'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
-import ScrollShowcase3D from '@/components/landing/ScrollShowcase3D'
+import FloatingBot3D from '@/components/landing/FloatingBot3D'
 import HowItWorks from '@/components/landing/HowItWorks'
 import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
@@ -122,8 +122,8 @@ export default async function PlatformLandingPage() {
         )}
       </section>
 
-      {/* ── Interactive 3D scroll tour ───────────────────────────── */}
-      <ScrollShowcase3D />
+      {/* Floating 3D guide bot (overlay) */}
+      <FloatingBot3D />
 
       {/* ── Features ────────────────────────────────────────────── */}
       {c.features.show && (
