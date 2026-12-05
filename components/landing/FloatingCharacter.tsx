@@ -19,7 +19,7 @@ export default function FloatingCharacter() {
         <img
           src="/mascot/mascot.webp"
           alt=""
-          width={300}
+          width={320}
           height={204}
           className="block w-[104px] md:w-[124px] h-auto"
           draggable={false}
