@@ -28,6 +28,15 @@ export default async function NotFound() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
       <div className="card p-8 w-full max-w-md text-center">
+        {/* Decorative: the mascot, looking for the missing page. */}
+        <img
+          src="/mascot/mascot-still.png"
+          alt=""
+          width={320}
+          height={204}
+          aria-hidden="true"
+          className="w-[140px] h-auto mx-auto mb-4 animate-floaty motion-reduce:animate-none"
+        />
         <p className="text-brand-600 text-sm font-medium tracking-widest uppercase mb-2">404</p>
         <h1 className="font-display text-2xl font-semibold mb-2">Page not found</h1>
         <p className="text-sm text-ink-secondary mb-6">This page doesn&apos;t exist.</p>

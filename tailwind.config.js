@@ -85,6 +85,16 @@ module.exports = {
       transitionTimingFunction: {
         spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       },
+      // Slow bob for the mascot on loading and 404 screens.
+      keyframes: {
+        floaty: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%':      { transform: 'translateY(-6px)' },
+        },
+      },
+      animation: {
+        floaty: 'floaty 2.4s ease-in-out infinite',
+      },
     },
   },
   plugins: [],

@@ -1,7 +1,6 @@
 'use client'
 import { ROOT_DOMAIN } from '@/lib/rootDomain'
 import { useEffect, useState } from 'react'
-import { Store } from 'lucide-react'
 
 const PREVIEW_COOKIE = 'elyvate_preview_store'
 
@@ -38,9 +37,15 @@ export default function StoreNotFound() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
       <div className="card p-8 w-full max-w-md text-center">
-        <div className="w-14 h-14 rounded-2xl bg-surface-100 text-ink-muted flex items-center justify-center mx-auto mb-5">
-          <Store size={26} />
-        </div>
+        {/* Decorative: the mascot, holding the box for a store that isn't here. */}
+        <img
+          src="/mascot/mascot-still.png"
+          alt=""
+          width={320}
+          height={204}
+          aria-hidden="true"
+          className="w-[148px] h-auto mx-auto mb-5 animate-floaty motion-reduce:animate-none"
+        />
         <h1 className="font-display text-2xl font-semibold mb-2">Store not found</h1>
         <p className="text-sm text-ink-secondary mb-6">
           {name

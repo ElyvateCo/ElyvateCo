@@ -6,6 +6,15 @@ export default function StorePageNotFound() {
   return (
     <div className="section-pad pt-28 pb-20">
       <div className="container-xl max-w-md mx-auto text-center">
+        {/* Decorative: the mascot, looking for the missing page. */}
+        <img
+          src="/mascot/mascot-still.png"
+          alt=""
+          width={320}
+          height={204}
+          aria-hidden="true"
+          className="w-[148px] h-auto mx-auto mb-4 animate-floaty motion-reduce:animate-none"
+        />
         <p className="text-brand-600 text-sm font-medium tracking-widest uppercase mb-2">404</p>
         <h1 className="font-display text-3xl font-semibold mb-3">Page not found</h1>
         <p className="text-ink-secondary mb-6">
