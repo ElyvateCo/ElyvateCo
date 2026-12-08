@@ -6,6 +6,7 @@ import {
   ArrowRight, Check, ChevronDown, ShieldCheck, Truck, BarChart3, Heart, type LucideIcon,
 } from 'lucide-react'
 import HeroArt from '@/components/landing/HeroArt'
+import WaterReveal from '@/components/landing/WaterReveal'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
 import FloatingCharacter from '@/components/landing/FloatingCharacter'
 import HowItWorks from '@/components/landing/HowItWorks'
@@ -80,7 +81,7 @@ export default async function PlatformLandingPage() {
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <section className="aura relative overflow-hidden section-pad pt-16 pb-20 md:pt-24 md:pb-28 bg-gradient-to-b from-brand-50/40 to-transparent">
+      <WaterReveal>
         <HeroArt />
         <div className="relative z-10 container-xl max-w-3xl text-center">
           <span className="inline-flex items-center text-xs font-medium bg-surface-0/80 backdrop-blur text-ink-secondary border border-surface-200 px-3 py-1 rounded-full mb-6 shadow-xs">
@@ -114,13 +115,15 @@ export default async function PlatformLandingPage() {
           )}
           {c.hero.note && <p className="mt-4 text-xs text-ink-muted">{c.hero.note}</p>}
         </div>
+      </WaterReveal>
 
-        {!store && (
-          <div className="relative z-10 container-xl max-w-4xl mt-14">
+      {!store && (
+        <section className="section-pad pb-16 md:pb-24">
+          <div className="container-xl max-w-4xl">
             <LiveStoreDemo rootDomain={ROOT_DOMAIN || 'elyvateco.com'} />
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Floating 2D character (overlay) */}
       <FloatingCharacter />
