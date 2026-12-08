@@ -1,19 +1,21 @@
 'use client'
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 // Scroll-driven waterfall for the /welcome hero.
 //
-// On desktop the hero is pinned for a little over one extra screen. While it
-// is pinned a sheet of water rises from the bottom edge and floods the panel,
-// the hero content sinks underneath it, then the water drains back down to a
-// thin surface the hero content rises out of. Nothing is downloaded: the water
-// is a gradient sheet plus two repeating SVG crests, so the whole effect costs
-// a few hundred bytes and animates on the compositor (the sheet is moved with
+// The hero is pinned for a little over one extra screen. While it is pinned a
+// sheet of water rises from the bottom edge and floods the panel, the hero
+// content sinks underneath it, then the water drains back down to a thin
+// surface the hero content rises out of. Nothing is downloaded: the water is a
+// gradient sheet plus two repeating SVG crests, so the whole effect costs a few
+// hundred bytes and animates on the compositor (the sheet is moved with
 // translate3d, never height, so scrolling never triggers layout).
 //
-// Phones and `prefers-reduced-motion` users get the same look with no pinning
-// and no scroll maths — a still surface that keeps its slow crest motion.
+// Phones pin too — the copy is measured on mount, and if it cannot fit one
+// screen (long admin-edited headline, tiny phone in landscape) or motion is
+// reduced, the hero stays unpinned and shows the still surface instead of
+// clipping anything.
 
 const WAVE_A =
   'M0,30 C75,12 150,48 300,30 C450,12 525,48 600,30 C675,12 750,48 900,30 C1050,12 1125,48 1200,30 L1200,60 L0,60 Z'
@@ -27,6 +29,30 @@ export default function WaterReveal({ children }: { children: ReactNode }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const waterRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const [pinned, setPinned] = useState(false)
+
+  // Only pin when the hero copy actually fits one screen, so a long headline
+  // can never get clipped by the pinned panel.
+  useEffect(() => {
+    const content = contentRef.current
+    const wrap = wrapRef.current
+    if (!content || !wrap) return
+
+    const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    const decide = () => {
+      const fits = content.scrollHeight <= window.innerHeight - 24
+      setPinned(!reduceMq.matches && fits)
+    }
+
+    decide()
+    window.addEventListener('resize', decide)
+    reduceMq.addEventListener('change', decide)
+    return () => {
+      window.removeEventListener('resize', decide)
+      reduceMq.removeEventListener('change', decide)
+    }
+  }, [])
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -34,8 +60,6 @@ export default function WaterReveal({ children }: { children: ReactNode }) {
     const content = contentRef.current
     if (!wrap || !water || !content) return
 
-    const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let pinned = false
     let raf = 0
     let target = 0
     let value = 0
@@ -70,51 +94,48 @@ export default function WaterReveal({ children }: { children: ReactNode }) {
       if (value !== target) raf = requestAnimationFrame(tick)
     }
 
+    const dist = () => wrap.offsetHeight - window.innerHeight
+
     const onScroll = () => {
-      if (!pinned) return
-      const dist = wrap.offsetHeight - window.innerHeight
-      target = clamp01(-wrap.getBoundingClientRect().top / dist)
+      const d = dist()
+      if (d < 200) return // not enough room to pin: leave it alone
+      target = clamp01(-wrap.getBoundingClientRect().top / d)
       if (!raf) raf = requestAnimationFrame(tick)
     }
 
-    const measure = () => {
-      const dist = wrap.offsetHeight - window.innerHeight
-      // Only pin when there is real distance to pin over, on a pointer-sized
-      // screen, and when motion is welcome. Otherwise show the settled surface.
-      pinned = window.innerWidth >= 768 && !reduceMq.matches && dist > 200
-      if (!pinned) {
-        if (raf) cancelAnimationFrame(raf)
-        raf = 0
-        water.style.transform = 'translate3d(0, 88%, 0)'
-        content.style.opacity = ''
-        content.style.transform = ''
-        content.style.visibility = ''
-        drawn = -1
-        return
-      }
-      value = 0
-      target = 0
-      drawn = -1
-      onScroll()
+    if (!pinned) {
+      // Still surface: a thin band of water along the bottom edge.
+      water.style.transform = 'translate3d(0, 88%, 0)'
+      content.style.opacity = ''
+      content.style.transform = ''
+      content.style.visibility = ''
+      return
     }
 
-    measure()
+    value = 0
+    target = 0
+    drawn = -1
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', measure)
-    reduceMq.addEventListener('change', measure)
+    window.addEventListener('resize', onScroll)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', measure)
-      reduceMq.removeEventListener('change', measure)
+      window.removeEventListener('resize', onScroll)
       if (raf) cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [pinned])
 
   return (
-    <div ref={wrapRef} className="relative md:h-[190svh]">
-      <div className="relative overflow-hidden md:sticky md:top-0 md:h-[100svh]">
-        <div className="aura relative overflow-hidden section-pad pt-16 pb-20 md:flex md:h-full md:items-center md:pb-24 md:pt-20 bg-gradient-to-b from-brand-50/40 to-transparent">
+    <div ref={wrapRef} className={pinned ? 'relative h-[170svh] md:h-[190svh]' : 'relative'}>
+      <div
+        className={`relative overflow-hidden ${pinned ? 'sticky top-0 h-[100svh]' : ''}`}
+      >
+        <div
+          className={`aura relative overflow-hidden section-pad bg-gradient-to-b from-brand-50/40 to-transparent ${
+            pinned ? 'flex h-full items-center justify-center pb-24 pt-20' : 'pt-16 pb-20'
+          }`}
+        >
           <div
             ref={contentRef}
             className="relative z-10 w-full will-change-[opacity,transform]"
