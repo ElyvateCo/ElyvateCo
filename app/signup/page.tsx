@@ -22,6 +22,8 @@ export default function MerchantSignupPage() {
   // A live step-by-step log, so if anything ever hangs you can SEE which step it is stuck on
   const [progress, setProgress] = useState<string[]>([])
   const [resendWait, setResendWait] = useState(0)
+  // Required by the form — the server records that the merchant accepted them.
+  const [agreed, setAgreed] = useState(false)
   const router = useRouter()
 
   // Coming from the landing page ("Type your shop name") — pre-fill the form
@@ -93,7 +95,7 @@ export default function MerchantSignupPage() {
       const signupRes = await fetchJson('/api/auth/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password, storeName: storeName.trim(), subdomain: subdomain.trim() }),
+        body: JSON.stringify({ email: email.trim(), password, storeName: storeName.trim(), subdomain: subdomain.trim(), termsAccepted: true }),
       })
       const pre = signupRes.data as { mode?: string; error?: string }
 
@@ -122,7 +124,12 @@ export default function MerchantSignupPage() {
           password,
           options: {
             emailRedirectTo: confirmRedirect(),
-            data: { store_name: storeName.trim(), subdomain: check.subdomain ?? subdomain.trim().toLowerCase() },
+            data: {
+              store_name: storeName.trim(),
+              subdomain: check.subdomain ?? subdomain.trim().toLowerCase(),
+              terms_accepted_at: new Date().toISOString(),
+              terms_version: '2026-12-08',
+            },
           },
         }), 20000, 'The sign-up service did not answer. Please try again.')
         if (error || !data.user) return fail('Step 2 (create account)', friendlyAuthError(error?.message || 'Could not create account'))
@@ -235,6 +242,24 @@ export default function MerchantSignupPage() {
             </div>
           </div>
 
+          <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-secondary cursor-pointer">
+            <input
+              type="checkbox"
+              required
+              className="mt-0.5 w-4 h-4 shrink-0 accent-brand-600"
+              checked={agreed}
+              onChange={e => setAgreed(e.target.checked)}
+            />
+            <span>
+              I agree to the{' '}
+              <a href="/terms" target="_blank" rel="noreferrer" className="text-brand-600 font-medium">Terms of Service</a>{' '}
+              and{' '}
+              <a href="/privacy" target="_blank" rel="noreferrer" className="text-brand-600 font-medium">Privacy Policy</a>,
+              and I will only sell products allowed by the{' '}
+              <a href="/acceptable-use" target="_blank" rel="noreferrer" className="text-brand-600 font-medium">Acceptable Use Policy</a>.
+            </span>
+          </label>
+
           {progress.length > 0 && (
             <div className="text-xs text-ink-muted font-mono space-y-0.5 bg-surface-50 rounded-xl px-3 py-2">
               {progress.map((line, i) => <p key={i}>{line}</p>)}
@@ -245,7 +270,7 @@ export default function MerchantSignupPage() {
             <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5 break-words">{errorMsg}</p>
           )}
 
-          <button type="submit" disabled={loading} className="btn-primary w-full flex items-center justify-center gap-2">
+          <button type="submit" disabled={loading || !agreed} className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60">
             {loading && <Loader2 size={16} className="animate-spin" />}
             {loading ? 'Creating your store...' : 'Create store'}
           </button>
@@ -272,6 +297,13 @@ export default function MerchantSignupPage() {
           Already have a store?{' '}
           <a href="/login" className="text-brand-600 font-medium">Log in</a>
         </p>
+
+        <div className="flex flex-wrap justify-center gap-4 mt-6 pt-5 border-t border-surface-200 text-xs text-ink-muted">
+          <a href="/terms" className="hover:text-ink-primary">Terms</a>
+          <a href="/privacy" className="hover:text-ink-primary">Privacy</a>
+          <a href="/refund-policy" className="hover:text-ink-primary">Refunds</a>
+          <a href="/acceptable-use" className="hover:text-ink-primary">Acceptable use</a>
+        </div>
       </div>
     </div>
   )

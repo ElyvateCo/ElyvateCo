@@ -6,6 +6,7 @@ import { getStoreAppearance } from '@/lib/storeTheme'
 import { THEME_PRESETS, DEFAULT_THEME_PRESET, isThemePresetKey, isValidHex, generateColorScale } from '@/lib/themePresets'
 import { DARK_MODE_INIT_SCRIPT } from '@/lib/useDarkMode'
 import { GOOGLE_FONTS_HREF } from '@/lib/themes/fonts'
+import { PLATFORM_URL } from '@/lib/platformHost'
 import GlobalErrorListener from '@/components/GlobalErrorListener'
 
 // One clean sans font for everything (headings and body), plus the eight
@@ -17,10 +18,27 @@ import GlobalErrorListener from '@/components/GlobalErrorListener'
 // --tf-* variables that the rest of the app already reads.
 // Bangla letters use the phone's / computer's own Bangla font automatically.
 
+// metadataBase makes every relative URL in a page's metadata absolute, which
+// Open Graph and Twitter need. The favicon and the 1200×630 share card come
+// from the app/icon.png, app/apple-icon.png and app/opengraph-image.png files,
+// so nothing here has to point at them.
 export const metadata: Metadata = {
+  metadataBase: new URL(PLATFORM_URL),
   title: 'Elyvate — Build your online store in minutes',
   description: 'Open your online store in minutes. Sell with Cash on Delivery, bKash and Nagad. Built for sellers in Bangladesh.',
-  icons: { icon: '/favicon.ico' },
+  applicationName: 'Elyvate',
+  openGraph: {
+    type: 'website',
+    siteName: 'Elyvate',
+    title: 'Elyvate — Build your online store in minutes',
+    description: 'Open your online store in minutes. Sell with Cash on Delivery, bKash and Nagad. Built for sellers in Bangladesh.',
+    url: PLATFORM_URL,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Elyvate — Build your online store in minutes',
+    description: 'Open your online store in minutes. Sell with Cash on Delivery, bKash and Nagad.',
+  },
 }
 
 // CRITICAL: without this, mobile browsers default to a ~980px desktop

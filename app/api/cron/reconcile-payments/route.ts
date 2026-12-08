@@ -92,5 +92,16 @@ export async function GET(req: NextRequest) {
       summary.skipped++
     }
   }
+  // Remember the result so /rafiixr can show what the last run did without
+  // needing the CRON_SECRET in the browser. Failure to record it is not fatal.
+  try {
+    await db.from('platform_settings').upsert(
+      { key: 'last_reconcile', value: { ...summary, at: new Date().toISOString() } },
+      { onConflict: 'key' },
+    )
+  } catch {
+    // best effort
+  }
+
   return NextResponse.json({ ok: true, ...summary })
 }

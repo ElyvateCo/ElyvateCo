@@ -3,7 +3,7 @@ import { formatPrice } from '@/lib/money'
 import { useEffect, useState, useRef } from 'react'
 import type { Product, Category } from '@/lib/supabase'
 import { isHttpsUrl, parseUrlList } from '@/lib/mediaLinks'
-import { Plus, Pencil, Trash2, X, Link2, Star, GripVertical, CheckCircle2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Link2, Star, GripVertical, CheckCircle2, Upload, Loader2 } from 'lucide-react'
 import Image from 'next/image'
 import toast from 'react-hot-toast'
 
@@ -21,6 +21,7 @@ export default function AdminProducts() {
   const [editing, setEditing]     = useState<Partial<Product>>(EMPTY)
   const [imageLinks, setImageLinks] = useState('')
   const [videoLinks, setVideoLinks] = useState('')
+  const [uploadingPhotos, setUploadingPhotos] = useState(false)
   const [newBullet, setNewBullet] = useState('')
   const bulletRef  = useRef<HTMLInputElement>(null)
   // The stock count changes whenever customers buy, so it is only sent when the merchant actually edits it here
@@ -74,7 +75,35 @@ export default function AdminProducts() {
     })
   }
 
-  // ── Photos & videos are added by LINK (no file uploads) ───────
+  // ── Photos: upload from the phone/computer, or paste a link ───
+  // The file goes to our private Telegram channel through /api/admin/media and
+  // comes back as a link on our own domain, so the merchant never types a URL.
+  async function uploadImages(files: FileList) {
+    const list = Array.from(files).slice(0, 10)
+    if (!list.length) return
+    setUploadingPhotos(true)
+    const added: string[] = []
+    try {
+      for (const file of list) {
+        const fd = new FormData()
+        fd.append('file', file)
+        const res = await fetch('/api/admin/media', { method: 'POST', body: fd })
+        const data = await res.json()
+        if (!res.ok || !data.url) throw new Error(data.error || `Could not upload ${file.name}`)
+        added.push(data.url)
+      }
+      setEditing(prev => ({
+        ...prev,
+        images: [...(prev.images ?? []), ...added.filter(u => !(prev.images ?? []).includes(u))],
+      }))
+      toast.success(added.length === 1 ? 'Photo uploaded' : `${added.length} photos uploaded`)
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Upload failed')
+    } finally {
+      setUploadingPhotos(false)
+    }
+  }
+
   function addImageLinks() {
     const urls = parseUrlList(imageLinks)
     if (!urls.length) { toast.error('Paste a full photo link starting with https://'); return }
@@ -238,16 +267,43 @@ export default function AdminProducts() {
                     </div>
                   ))}
                 </div>
-                <textarea
-                  className="input text-sm" rows={2}
-                  placeholder="Paste photo link(s) — https://..."
-                  value={imageLinks}
-                  onChange={e => setImageLinks(e.target.value)}
-                />
-                <button type="button" onClick={addImageLinks} className="btn-outline w-full mt-2 flex items-center justify-center gap-2">
-                  <Link2 size={16} /> Add photo link
-                </button>
-                <p className="text-xs text-ink-muted mt-1.5">Use a direct link that opens as just the photo. Paste several at once, one per line. The first photo is the main one.</p>
+                <label
+                  className={`btn-primary w-full flex items-center justify-center gap-2 cursor-pointer ${uploadingPhotos ? 'opacity-60 pointer-events-none' : ''}`}
+                >
+                  {uploadingPhotos ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                  {uploadingPhotos ? 'Uploading…' : 'Upload photos'}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    multiple
+                    className="hidden"
+                    disabled={uploadingPhotos}
+                    onChange={e => {
+                      const files = e.target.files
+                      if (files) void uploadImages(files)
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+                <p className="text-xs text-ink-muted mt-1.5">
+                  PNG, JPEG or WebP, up to 4 MB each. Pick several at once — the first photo is the main one.
+                </p>
+
+                <details className="mt-3">
+                  <summary className="text-xs text-ink-muted cursor-pointer hover:text-ink-primary">
+                    Or paste a photo link instead
+                  </summary>
+                  <textarea
+                    className="input text-sm mt-2" rows={2}
+                    placeholder="Paste photo link(s) — https://..."
+                    value={imageLinks}
+                    onChange={e => setImageLinks(e.target.value)}
+                  />
+                  <button type="button" onClick={addImageLinks} className="btn-outline w-full mt-2 flex items-center justify-center gap-2">
+                    <Link2 size={16} /> Add photo link
+                  </button>
+                  <p className="text-xs text-ink-muted mt-1.5">Use a direct link that opens as just the photo. Paste several at once, one per line.</p>
+                </details>
               </div>
 
               {/* Videos */}

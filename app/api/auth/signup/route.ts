@@ -23,6 +23,10 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => ({}))
+  // The browser form requires this too, but the server never trusts the form.
+  if (body.termsAccepted !== true) {
+    return NextResponse.json({ error: 'Please accept the Terms of Service and Privacy Policy' }, { status: 400 })
+  }
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
   const password = typeof body.password === 'string' ? body.password : ''
   const storeName = typeof body.storeName === 'string' ? body.storeName.replace(/[<>]/g, '').trim().slice(0, 80) : ''
@@ -50,7 +54,13 @@ export async function POST(req: NextRequest) {
     email,
     password,
     email_confirm: true,
-    user_metadata: { store_name: storeName, subdomain: sub.value },
+    user_metadata: {
+      store_name: storeName,
+      subdomain: sub.value,
+      // Proof that the merchant accepted the legal pages, and which version.
+      terms_accepted_at: new Date().toISOString(),
+      terms_version: '2026-12-08',
+    },
   })
   if (error) {
     if (/already|registered|exists/i.test(error.message)) {

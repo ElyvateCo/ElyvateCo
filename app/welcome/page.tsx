@@ -240,7 +240,11 @@ export default async function PlatformLandingPage() {
       <footer className="section-pad py-8 border-t border-surface-200">
         <div className="container-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-ink-muted">
           <span>© {new Date().getFullYear()} Elyvate. All rights reserved.</span>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap justify-center gap-5">
+            <Link href="/terms" className="hover:text-ink-primary">Terms</Link>
+            <Link href="/privacy" className="hover:text-ink-primary">Privacy</Link>
+            <Link href="/refund-policy" className="hover:text-ink-primary">Refunds</Link>
+            <Link href="/acceptable-use" className="hover:text-ink-primary">Acceptable use</Link>
             {store ? (
               <Link href="/go-admin" className="hover:text-ink-primary">Admin panel</Link>
             ) : (

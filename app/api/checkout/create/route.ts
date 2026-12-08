@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { sendAdminOrderNotification, sendCustomerConfirmation } from '@/lib/resend'
+import { logEmailFailure } from '@/lib/errorLog'
 import { getCurrentStore } from '@/lib/currentStore'
 import { getIP, limits } from '@/lib/rateLimit'
 import { hit } from '@/lib/rateLimitDb'
@@ -420,6 +421,7 @@ export async function POST(req: NextRequest) {
       ])
     } catch (emailErr) {
       console.error('Order created but email failed to send:', emailErr)
+      await logEmailFailure('new order notification', emailErr, order.store_id)
     }
 
     return respond({ id: order.id, total_price: finalTotal, payment_url: autoPaymentUrl })

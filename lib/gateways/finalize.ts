@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import { sendAdminOrderNotification, sendCustomerConfirmation } from '@/lib/resend'
+import { logEmailFailure } from '@/lib/errorLog'
 import { releaseOrderResources } from '@/lib/orderResources'
 
 // Marks an online-paid order as paid — exactly once (the status check in the
@@ -24,6 +25,7 @@ export async function markOrderPaid(orderId: string, trxId: string | null): Prom
     ])
   } catch (err) {
     console.error('Paid order emails failed:', err)
+    await logEmailFailure('paid order notification', err, order.store_id)
   }
   return true
 }
