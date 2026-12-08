@@ -4,13 +4,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 // Scroll-driven waterfall for the /welcome hero.
 //
-// The hero is pinned for a little over one extra screen. While it is pinned a
-// sheet of water rises from the bottom edge and floods the panel, the hero
-// content sinks underneath it, then the water drains back down to a thin
-// surface the hero content rises out of. Nothing is downloaded: the water is a
-// gradient sheet plus two repeating SVG crests, so the whole effect costs a few
-// hundred bytes and animates on the compositor (the sheet is moved with
-// translate3d, never height, so scrolling never triggers layout).
+// The hero is pinned for about one extra screen. While it is pinned a sheet of
+// water climbs slowly from the bottom edge and floods the panel, the hero
+// content sinks underneath it, and once the screen is full of water the pin
+// ends so the flooded hero scrolls up and away to reveal the next section.
+// Nothing is downloaded: the water is a gradient sheet plus two repeating SVG
+// crests, so the whole effect costs a few hundred bytes and animates on the
+// compositor (the sheet is moved with translate3d, never height, so scrolling
+// never triggers layout).
 //
 // Phones pin too — the copy is measured on mount, and if it cannot fit one
 // screen (long admin-edited headline, tiny phone in landscape) or motion is
@@ -25,7 +26,14 @@ const WAVE_B =
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 
-export default function WaterReveal({ children }: { children: ReactNode }) {
+export default function WaterReveal({
+  children,
+  background,
+}: {
+  children: ReactNode
+  // Decorative art painted behind the whole hero (never clipped to the copy).
+  background?: ReactNode
+}) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const waterRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -66,26 +74,24 @@ export default function WaterReveal({ children }: { children: ReactNode }) {
     let drawn = -1
 
     const paint = (p: number) => {
-      // 0 → .45: water climbs from a thin surface to a full flood.
-      // .55 → 1: it drains back to a thin surface, a bit higher than it began.
-      const rise = easeInOut(clamp01(p / 0.45))
-      const fall = easeInOut(clamp01((p - 0.55) / 0.45))
-      const level = 12 + 88 * rise - 76 * fall // 12% → 100% → 24%
+      // The water climbs from a thin surface (12%) to a full flood (100%) over
+      // almost the whole pin, so it never rushes; it never comes back down —
+      // when the pin ends the flooded hero scrolls up off the screen instead.
+      const rise = easeInOut(clamp01(p / 0.9))
+      const level = 12 + 88 * rise
       water.style.transform = `translate3d(0, ${(100 - level).toFixed(2)}%, 0)`
 
-      // The hero goes under with the water and surfaces again as it drains.
-      const sink = clamp01(p / 0.32)
-      const surface = clamp01((p - 0.6) / 0.3)
-      const opacity = p < 0.5 ? 1 - sink : surface
-      const shift = p < 0.5 ? 44 * sink : -44 * (1 - surface)
+      // The hero sinks under the rising water and stays under it.
+      const sink = easeInOut(clamp01(p / 0.5))
+      const opacity = 1 - sink
       content.style.opacity = opacity.toFixed(3)
-      content.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`
+      content.style.transform = `translate3d(0, ${(44 * sink).toFixed(1)}px, 0)`
       content.style.visibility = opacity < 0.02 ? 'hidden' : ''
     }
 
     const tick = () => {
       raf = 0
-      value += (target - value) * 0.16
+      value += (target - value) * 0.09
       if (Math.abs(target - value) < 0.001) value = target
       if (Math.abs(value - drawn) > 0.0007) {
         paint(value)
@@ -127,7 +133,7 @@ export default function WaterReveal({ children }: { children: ReactNode }) {
   }, [pinned])
 
   return (
-    <div ref={wrapRef} className={pinned ? 'relative h-[170svh] md:h-[190svh]' : 'relative'}>
+    <div ref={wrapRef} className={pinned ? 'relative h-[185svh] md:h-[200svh]' : 'relative'}>
       <div
         className={`relative overflow-hidden ${pinned ? 'sticky top-0 h-[100svh]' : ''}`}
       >
@@ -136,6 +142,8 @@ export default function WaterReveal({ children }: { children: ReactNode }) {
             pinned ? 'flex h-full items-center justify-center pb-24 pt-20' : 'pt-16 pb-20'
           }`}
         >
+          {background}
+
           <div
             ref={contentRef}
             className="relative z-10 w-full will-change-[opacity,transform]"

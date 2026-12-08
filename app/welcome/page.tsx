@@ -81,8 +81,7 @@ export default async function PlatformLandingPage() {
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <WaterReveal>
-        <HeroArt />
+      <WaterReveal background={<HeroArt />}>
         <div className="relative z-10 container-xl max-w-3xl text-center">
           <span className="inline-flex items-center text-xs font-medium bg-surface-0/80 backdrop-blur text-ink-secondary border border-surface-200 px-3 py-1 rounded-full mb-6 shadow-xs">
             {c.hero.badge}
