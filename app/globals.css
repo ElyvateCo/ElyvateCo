@@ -476,6 +476,46 @@
 .footer-chip:hover { background: rgb(128 128 128 / 0.3); }
 .footer-chip:active { transform: scale(0.94); }
 
+/* ── Landing polish ──────────────────────────────────────────────────────── */
+/* Accent word in a headline: a slow-moving brand gradient rather than a flat
+   colour, so the hero has movement even before anyone scrolls. */
+.text-gradient-brand {
+  background-image: linear-gradient(
+    100deg,
+    rgb(var(--color-brand-600)),
+    rgb(var(--color-brand-400)) 40%,
+    rgb(var(--color-brand-700)) 65%,
+    rgb(var(--color-brand-500))
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ed-gradient-x 9s ease-in-out infinite;
+  padding-bottom: 0.06em; /* keeps descenders from being clipped by the fill */
+}
+@keyframes ed-gradient-x {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+/* One-time entrance used by the hero copy. Fills backwards so the first
+   frame is invisible instead of flashing at the final position. */
+@keyframes ed-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rise-in { animation: ed-rise 800ms var(--ease-out) both; }
+
+/* Anchored sections need room for the 64px sticky header, otherwise a jump
+   link lands with the heading tucked underneath it. */
+.anchor-offset { scroll-margin-top: 5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .text-gradient-brand { animation: none; }
+  .rise-in { animation: none; }
+}
+
 /* ── Theme library (admin) ───────────────────────────────────────────────── */
 /* Native <dialog> used by the theme preview */
 dialog.theme-dialog::backdrop { background: rgb(15 15 18 / 0.6); }

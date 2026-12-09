@@ -10,6 +10,8 @@ import WaterReveal from '@/components/landing/WaterReveal'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
 import FloatingCharacter from '@/components/landing/FloatingCharacter'
 import HowItWorks from '@/components/landing/HowItWorks'
+import Reveal from '@/components/landing/Reveal'
+import ScrollProgress from '@/components/landing/ScrollProgress'
 import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
 import { loadLanding } from '@/lib/landing'
@@ -47,15 +49,27 @@ export default async function PlatformLandingPage() {
 
   return (
     <div className="min-h-screen bg-surface-0 text-ink-primary">
+      <ScrollProgress />
+
       {/* ── Top bar ─────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 bg-surface-0/90 backdrop-blur border-b border-surface-200">
         <div className="container-xl section-pad h-16 flex items-center justify-between">
           <Link href="/" className="font-display text-xl font-semibold">Elyvate</Link>
 
           <nav className="hidden md:flex items-center gap-8 text-sm text-ink-secondary">
-            <a href="#features" className="hover:text-ink-primary">Features</a>
-            <a href="#how" className="hover:text-ink-primary">How it works</a>
-            <a href="#pricing" className="hover:text-ink-primary">Pricing</a>
+            {[
+              ['#features', 'Features'],
+              ['#how', 'How it works'],
+              ['#pricing', 'Pricing'],
+            ].map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className="relative py-1 transition-colors hover:text-ink-primary after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-brand-600 after:transition-transform after:duration-300 hover:after:scale-x-100"
+              >
+                {label}
+              </a>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -83,13 +97,13 @@ export default async function PlatformLandingPage() {
       {/* ── Hero ────────────────────────────────────────────────── */}
       <WaterReveal background={<HeroArt />}>
         <div className="relative z-10 container-xl max-w-3xl text-center">
-          <span className="inline-flex items-center text-xs font-medium bg-surface-0/80 backdrop-blur text-ink-secondary border border-surface-200 px-3 py-1 rounded-full mb-6 shadow-xs">
+          <span className="rise-in inline-flex items-center text-xs font-medium bg-surface-0/80 backdrop-blur text-ink-secondary border border-surface-200 px-3 py-1 rounded-full mb-6 shadow-xs">
             {c.hero.badge}
           </span>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight">
-            {c.hero.headline} <span className="text-brand-600">{c.hero.highlight}</span>
+          <h1 className="rise-in font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight" style={{ animationDelay: '90ms' }}>
+            {c.hero.headline} <span className="text-gradient-brand">{c.hero.highlight}</span>
           </h1>
-          <p className="mt-6 text-base md:text-lg text-ink-secondary max-w-2xl mx-auto">{c.hero.subtitle}</p>
+          <p className="rise-in mt-6 text-base md:text-lg text-ink-secondary max-w-2xl mx-auto" style={{ animationDelay: '180ms' }}>{c.hero.subtitle}</p>
 
           <div className="mt-8">
             {store ? (
@@ -105,7 +119,7 @@ export default async function PlatformLandingPage() {
           </div>
 
           {c.hero.chips.length > 0 && (
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-secondary">
+            <div className="rise-in mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-secondary" style={{ animationDelay: '260ms' }}>
               <span className="text-ink-muted">Get paid with</span>
               {c.hero.chips.map(m => (
                 <span key={m} className="font-medium bg-surface-0 border border-surface-200 px-3 py-1 rounded-full shadow-xs">{m}</span>
@@ -118,9 +132,9 @@ export default async function PlatformLandingPage() {
 
       {!store && (
         <section className="section-pad pb-16 md:pb-24">
-          <div className="container-xl max-w-4xl">
+          <Reveal className="container-xl max-w-4xl">
             <LiveStoreDemo rootDomain={ROOT_DOMAIN || 'elyvateco.com'} />
-          </div>
+          </Reveal>
         </section>
       )}
 
@@ -129,29 +143,31 @@ export default async function PlatformLandingPage() {
 
       {/* ── Features ────────────────────────────────────────────── */}
       {c.features.show && (
-        <section id="features" className="section-pad py-16 md:py-20 bg-surface-50">
+        <section id="features" className="anchor-offset section-pad py-16 md:py-20 bg-surface-50">
           <div className="container-xl">
-            <div className="text-center max-w-2xl mx-auto mb-12">
+            <Reveal className="text-center max-w-2xl mx-auto mb-12">
               <h2 className="font-display text-3xl md:text-4xl font-semibold">{c.features.title}</h2>
               {c.features.subtitle && <p className="mt-3 text-ink-secondary">{c.features.subtitle}</p>}
-            </div>
+            </Reveal>
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {c.features.items.map(({ icon, title, text, badge }) => {
+              {c.features.items.map(({ icon, title, text, badge }, i) => {
                 const Icon = ICONS[icon] ?? Store
                 return (
-                  <div key={title} className="card p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
-                        <Icon size={20} />
+                  <Reveal key={title} delay={i * 70}>
+                    <div className="card group h-full p-6 transition duration-300 hover:-translate-y-1 hover:border-surface-300">
+                      <div className="mb-4 flex items-start justify-between">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 ring-1 ring-brand-100 transition-transform duration-300 group-hover:scale-105">
+                          <Icon size={20} />
+                        </div>
+                        {badge && (
+                          <span className="rounded-full bg-surface-100 px-2.5 py-1 text-[11px] font-medium text-ink-secondary">{badge}</span>
+                        )}
                       </div>
-                      {badge && (
-                        <span className="text-[11px] font-medium bg-surface-100 text-ink-secondary px-2.5 py-1 rounded-full">{badge}</span>
-                      )}
+                      <h3 className="mb-1.5 font-semibold">{title}</h3>
+                      <p className="text-sm leading-relaxed text-ink-secondary">{text}</p>
                     </div>
-                    <h3 className="font-semibold mb-1.5">{title}</h3>
-                    <p className="text-sm text-ink-secondary leading-relaxed">{text}</p>
-                  </div>
+                  </Reveal>
                 )
               })}
             </div>
@@ -161,40 +177,47 @@ export default async function PlatformLandingPage() {
 
       {/* ── How it works ────────────────────────────────────────── */}
       {c.how.show && (
-        <section id="how" className="section-pad py-16 md:py-20">
+        <section id="how" className="anchor-offset section-pad py-16 md:py-20">
           <div className="container-xl max-w-4xl">
-            <h2 className="font-display text-3xl md:text-4xl font-semibold text-center mb-12">{c.how.title}</h2>
-            <HowItWorks steps={c.how.steps.map((st, i) => ({ n: String(i + 1), ...st }))} />
+            <Reveal>
+              <h2 className="font-display text-3xl md:text-4xl font-semibold text-center mb-12">{c.how.title}</h2>
+              <HowItWorks steps={c.how.steps.map((st, i) => ({ n: String(i + 1), ...st }))} />
+            </Reveal>
           </div>
         </section>
       )}
 
       {/* ── Pricing ─────────────────────────────────────────────── */}
       {c.pricing.show && (
-        <section id="pricing" className="section-pad py-16 md:py-20 bg-surface-50">
+        <section id="pricing" className="anchor-offset section-pad py-16 md:py-20 bg-surface-50">
           <div className="container-xl max-w-5xl">
-            <div className="text-center mb-12">
+            <Reveal className="text-center mb-12">
               <h2 className="font-display text-3xl md:text-4xl font-semibold">{c.pricing.title}</h2>
               {c.pricing.subtitle && <p className="mt-3 text-ink-secondary">{c.pricing.subtitle}</p>}
-            </div>
+            </Reveal>
 
             <div className={`grid gap-5 ${c.pricing.plans.length >= 3 ? 'md:grid-cols-3' : c.pricing.plans.length === 2 ? 'md:grid-cols-2 max-w-3xl mx-auto' : 'max-w-md mx-auto'}`}>
-              {c.pricing.plans.map(plan => (
-                <div key={plan.name} className={`card p-8 ${plan.highlight ? 'ring-2 ring-brand-600' : ''}`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-semibold text-lg">{plan.name}</h3>
-                    {plan.tag && <span className="text-[11px] font-medium bg-brand-50 text-brand-700 px-2.5 py-1 rounded-full">{plan.tag}</span>}
+              {c.pricing.plans.map((plan, i) => (
+                <Reveal key={plan.name} delay={i * 80}>
+                  <div className={`card relative flex h-full flex-col p-8 transition duration-300 hover:-translate-y-1 ${plan.highlight ? 'ring-2 ring-brand-600 shadow-lift' : ''}`}>
+                    {plan.highlight && (
+                      <span className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-3xl bg-[linear-gradient(90deg,rgb(var(--color-brand-500)),rgb(var(--color-brand-300)))]" />
+                    )}
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold text-lg">{plan.name}</h3>
+                      {plan.tag && <span className="text-[11px] font-medium bg-brand-50 text-brand-700 px-2.5 py-1 rounded-full">{plan.tag}</span>}
+                    </div>
+                    <p className="font-display text-4xl font-semibold mt-2 mb-6">{plan.price}</p>
+                    <ul className="space-y-3 mb-8">
+                      {plan.features.map(f => (
+                        <li key={f} className="flex items-start gap-2.5 text-sm text-ink-secondary">
+                          <Check size={16} className="text-brand-600 mt-0.5 shrink-0" /> {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href="/signup" className={`${plan.highlight ? 'btn-primary' : 'btn-outline'} mt-auto block text-center`}>{plan.cta}</Link>
                   </div>
-                  <p className="font-display text-4xl font-semibold mt-2 mb-6">{plan.price}</p>
-                  <ul className="space-y-3 mb-8">
-                    {plan.features.map(f => (
-                      <li key={f} className="flex items-start gap-2.5 text-sm text-ink-secondary">
-                        <Check size={16} className="text-brand-600 mt-0.5 shrink-0" /> {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href="/signup" className={`${plan.highlight ? 'btn-primary' : 'btn-outline'} block text-center`}>{plan.cta}</Link>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -205,16 +228,20 @@ export default async function PlatformLandingPage() {
       {c.faq.show && (
         <section className="section-pad py-16 md:py-20">
           <div className="container-xl max-w-2xl">
-            <h2 className="font-display text-3xl md:text-4xl font-semibold text-center mb-8">{c.faq.title}</h2>
+            <Reveal className="text-center mb-8">
+              <h2 className="font-display text-3xl md:text-4xl font-semibold">{c.faq.title}</h2>
+            </Reveal>
             <div className="space-y-3">
-              {c.faq.items.map(({ q, a }) => (
-                <details key={q} className="group card p-5">
-                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold">
-                    {q}
-                    <ChevronDown size={18} className="shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
-                  </summary>
-                  <p className="mt-3 text-sm text-ink-secondary leading-relaxed">{a}</p>
-                </details>
+              {c.faq.items.map(({ q, a }, i) => (
+                <Reveal key={q} delay={i * 50}>
+                  <details className="group card p-5 transition-colors duration-300 hover:border-surface-300">
+                    <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold">
+                      {q}
+                      <ChevronDown size={18} className="shrink-0 text-ink-muted transition-transform duration-300 group-open:rotate-180" />
+                    </summary>
+                    <p className="mt-3 text-sm text-ink-secondary leading-relaxed">{a}</p>
+                  </details>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -223,7 +250,7 @@ export default async function PlatformLandingPage() {
 
       {/* ── Final call to action ────────────────────────────────── */}
       <section className="section-pad py-16 md:py-24">
-        <div className="container-xl max-w-2xl text-center">
+        <Reveal className="container-xl max-w-2xl text-center">
           <h2 className="font-display text-3xl md:text-4xl font-semibold">
             {store ? c.cta.storeTitle : c.cta.title}
           </h2>
@@ -233,7 +260,7 @@ export default async function PlatformLandingPage() {
           <Link href={primaryHref} className="btn-primary inline-flex items-center gap-2 mt-8 !px-8 !py-4">
             {primaryLabel} <ArrowRight size={16} />
           </Link>
-        </div>
+        </Reveal>
       </section>
 
       {/* ── Footer ──────────────────────────────────────────────── */}
