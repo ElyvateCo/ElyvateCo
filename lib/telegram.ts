@@ -19,6 +19,17 @@ function chatId(): string {
   return c
 }
 
+// Plain text message to the same private chat. Used for uptime alerts.
+export async function sendMessage(text: string): Promise<void> {
+  const res = await fetch(`${API}/bot${token()}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId(), text, disable_web_page_preview: true }),
+  })
+  const json = (await res.json()) as { ok: boolean; description?: string }
+  if (!json.ok) throw new Error(json.description || 'Telegram message failed')
+}
+
 export async function sendVideo(
   buffer: ArrayBuffer,
   mime: string,

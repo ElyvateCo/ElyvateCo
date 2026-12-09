@@ -25,6 +25,7 @@ const DB_CHECKS: { label: string; table: string; columns: string; fix: string }[
   { label: 'delivery_zones table',            table: 'delivery_zones',       columns: 'id, store_id, charge',                         fix: 'run supabase-migration-gateways-delivery-admin.sql' },
   { label: 'inventory + order safety columns', table: 'orders',         columns: 'idempotency_key, payment_url, stock_items, resources_released', fix: 'run supabase-migration-orders-inventory.sql' },
   { label: 'products.stock_quantity',         table: 'products',             columns: 'stock_quantity',                               fix: 'run supabase-migration-orders-inventory.sql' },
+  { label: 'uptime + page view tables',       table: 'uptime_checks',        columns: 'id, target, ok',                                fix: 'run supabase-migration-monitoring.sql' },
   { label: 'store_gateway_secrets table',     table: 'store_gateway_secrets', columns: 'id, store_id, credentials_encrypted',         fix: 'run supabase-migration-gateways-delivery-admin.sql' },
 ]
 

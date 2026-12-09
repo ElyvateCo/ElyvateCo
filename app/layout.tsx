@@ -8,6 +8,7 @@ import { DARK_MODE_INIT_SCRIPT } from '@/lib/useDarkMode'
 import { GOOGLE_FONTS_HREF } from '@/lib/themes/fonts'
 import { PLATFORM_URL } from '@/lib/platformHost'
 import GlobalErrorListener from '@/components/GlobalErrorListener'
+import AnalyticsBeacon from '@/components/AnalyticsBeacon'
 
 // One clean sans font for everything (headings and body), plus the eight
 // fonts the theme library offers — all fetched as one Google Fonts stylesheet
@@ -118,6 +119,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
         <GlobalErrorListener />
+        {/* One anonymous page view per page change — counts pages in
+            /rafiixr → Analytics. No cookies. */}
+        <AnalyticsBeacon />
         {/* Runs before React hydrates, so the correct theme (light/dark)
             applies on the very first paint — without this, the page would
             flash light-then-dark (or vice versa) as soon as JS loads. */}

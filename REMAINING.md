@@ -85,8 +85,12 @@ merchant Billing page; expiry date, plan log and renewal banner.
 
 ## Phase 6 — Operations and monitoring
 
-- ⬜ `[Both]` Uptime monitor on the apex, one store subdomain and `/api/health?key=…`, with alerts to your phone.
-- ⬜ `[You]` Decide on analytics (Vercel Analytics is cookie-free; PostHog needs the cookie notice).
+Built: `/rafiixr` → **Uptime** (platform, health check and 10 newest stores, Telegram
+phone alerts, "Check now") and **Analytics** (cookie-free page views per store and page).
+Both need `supabase-migration-monitoring.sql` on the production database.
+
+- ⬜ `[You]` Run `supabase-migration-monitoring.sql`, and add `HEALTH_KEY` if it is not set yet, so the uptime check can call `/api/health`.
+- ⬜ `[You]` Optional: free scheduler (cron-job.org) → `/api/cron/uptime?key=<HEALTH_KEY>` every 5 min, because Vercel Hobby runs cron once a day.
 - ⬜ `[Both]` Weekly Supabase export to your own storage plus a written restore procedure in the repo.
 - ⬜ `[Both]` Secrets inventory: every env var, what breaks if it is rotated, who can regenerate it.
 - ⬜ `[You]` Write the abuse policy: what you do with a store that sells prohibited goods (suspend via `status`).

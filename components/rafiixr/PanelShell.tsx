@@ -12,6 +12,8 @@ const NAV = [
   { href: '/rafiixr/landing', label: 'Landing page' },
   { href: '/rafiixr/videos', label: 'Videos' },
   { href: '/rafiixr/fraud', label: 'Fraud check' },
+  { href: '/rafiixr/analytics', label: 'Analytics' },
+  { href: '/rafiixr/uptime', label: 'Uptime' },
 ]
 
 export default function PanelShell({ email, children }: { email: string; children: React.ReactNode }) {
