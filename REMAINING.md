@@ -11,12 +11,13 @@ Status: every line below is **not done** (⬜).
 
 ## Phase 0 — Decisions to lock first
 
+Locked: no free trial (the switch exists in `rafiixr` and starts OFF), paid Pro and Business
+as fixed-length passes, merchant keeps the order money, 50 merchants in month 1.
+
 - ⬜ `[You]` **Domain:** which one? (`elyvateco.com` is assumed everywhere.)
-- ⬜ `[You]` **Revenue model:** free-forever with paid Pro/Business, or trial then paid?
-- ⬜ `[You]` **Who takes the order money:** the merchant directly, or the platform as middleman?
-- ⬜ `[You]` **Launch scope:** how many merchants in the first month?
 - ⬜ `[You]` **Support channel:** a business email plus WhatsApp or Facebook page.
 - ⬜ `[You]` **Legal identity:** your name or business name, address and phone for the Terms and Refund pages.
+- ⬜ `[You]` **Hosting cost:** Vercel Hobby is free and does serve wildcard `*.domain`, but its terms allow personal use only. A shop platform is commercial, so the legal free option is a path address (`/store/name`) until Pro ($20/mo) or the first Pro payments cover it.
 
 ## Phase 1 — Domain and infrastructure
 
@@ -36,6 +37,9 @@ Status: every line below is **not done** (⬜).
   | `PLATFORM_ADMIN_EMAILS` | your real admin email |
   | `FRAUD_API_KEY` / `FRAUD_DAILY_CAP` | only if you use the fraud checker |
   | `REQUIRE_EMAIL_CONFIRMATION` | `true` after the email phase |
+  | `UDDOKTAPAY_API_KEY` | API key from the UddoktaPay dashboard (needs `payment:checkout` and `payment:verify`) |
+  | `UDDOKTAPAY_BASE_URL` | `https://sandbox.uddoktapay.com` for tests, your own UddoktaPay address for live |
+  | `UDDOKTAPAY_WEBHOOK_SECRET` | optional; extra check on the payment webhook |
 
 - ⬜ `[You]` Supabase → Auth → URL configuration: site URL and redirect allow-list for the real domain and its subdomains.
 - ⬜ `[You]` Run all SQL migrations on the production project in order, then `supabase-audit-rls.sql`, and confirm RLS on every table.
@@ -55,10 +59,14 @@ Status: every line below is **not done** (⬜).
 
 ## Phase 3 — Money
 
-- ⬜ `[You]` Decide how merchants pay for Pro/Business: manual transfer first, then a gateway.
-- ⬜ `[Me]` Build the smallest billing piece: plan change audit log, expiry date, and a "plan expires in N days" banner.
-- ⬜ `[Both]` Decide the trial length and what happens when it ends (downgrade to Free limits, keep the data).
-- ⬜ `[Both]` Test merchant payments in one real store: COD, bKash sandbox then live, Nagad sandbox then live, and check `/api/cron/reconcile-payments`.
+Built: UddoktaPay checkout, return check and webhook; price editor in `rafiixr` → Billing;
+merchant Billing page; expiry date, plan log and renewal banner.
+
+- ⬜ `[You]` Run `supabase-migration-billing.sql` on the production database.
+- ⬜ `[You]` Create the UddoktaPay account, add your bKash/Nagad number, and make an API key.
+- ⬜ `[You]` Add `UDDOKTAPAY_API_KEY` and `UDDOKTAPAY_BASE_URL` in Vercel, then redeploy.
+- ⬜ `[Both]` Test one sandbox payment: Pro starts, the webhook logs it, the plan ends on the right date.
+- ⬜ `[Both]` Test the merchant payment loop in one real store: COD, bKash sandbox then live, Nagad sandbox then live, and check `/api/cron/reconcile-payments`.
 - ⬜ `[You]` Write the refund policy for your own subscription revenue.
 
 ## Phase 4 — Legal pages
@@ -99,6 +107,6 @@ Status: every line below is **not done** (⬜).
 
 - ⬜ Watch the error log and payment reconcile daily for the first week.
 - ⬜ Add automated tests for signup → store creation, checkout → order, and admin order fulfil.
-- ⬜ Turn on billing for Pro/Business when merchants ask for paid features.
+- ⬜ Check `rafiixr` → Billing weekly: paid count and money received.
 - ⬜ Write a subdomain policy for inactive stores and squatted names.
 - ⬜ Write a one-page "how Elyvate works" doc for merchants.

@@ -42,6 +42,8 @@ export default async function AdminLayout({
       storeUrl={storeUrl}
       storeLabel={storeLabel}
       adminPath={requested}
+      plan={store.plan}
+      planExpiresAt={store.plan_expires_at ?? null}
     >
       {children}
     </AdminShell>

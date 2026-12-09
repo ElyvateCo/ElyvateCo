@@ -16,10 +16,38 @@ type Props = {
   storeUrl: string      // where "View Store" goes
   storeLabel: string    // short address shown under the store name
   adminPath?: string    // this store's admin address (defaults to "admin")
+  plan?: 'free' | 'pro' | 'business'
+  planExpiresAt?: string | null
   children: React.ReactNode
 }
 
-export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel, adminPath = 'admin', children }: Props) {
+const PLAN_LABEL = { free: 'Free', pro: 'Pro', business: 'Business' } as const
+
+// Shown above the page only when a paid plan is close to its end date (or has
+// just ended), so a merchant is never surprised by a feature turning off.
+function PlanNotice({ plan, planExpiresAt, adminPath }: { plan: 'free' | 'pro' | 'business'; planExpiresAt: string | null; adminPath: string }) {
+  if (!planExpiresAt) return null
+  const end = new Date(planExpiresAt).getTime()
+  if (Number.isNaN(end)) return null
+  const daysLeft = Math.ceil((end - Date.now()) / 86400_000)
+  const ended = daysLeft <= 0
+  if (!ended && daysLeft > 7) return null
+
+  return (
+    <div className={`rounded-2xl border p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-sm ${ended ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+      <p>
+        {ended
+          ? `Your ${PLAN_LABEL[plan]} plan ended on ${new Date(planExpiresAt).toLocaleDateString()}. Paid features are off now.`
+          : `Your ${PLAN_LABEL[plan]} plan ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}. Renew to keep your features.`}
+      </p>
+      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-current/20 font-semibold">
+        {ended ? 'Choose a plan' : 'Renew'}
+      </a>
+    </div>
+  )
+}
+
+export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel, adminPath = 'admin', plan = 'free', planExpiresAt = null, children }: Props) {
   const router = useRouter()
   const path = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -109,6 +137,7 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
 
         <main className="flex-1 overflow-auto">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full">
+            <PlanNotice plan={plan} planExpiresAt={planExpiresAt} adminPath={adminPath} />
             {children}
           </div>
         </main>

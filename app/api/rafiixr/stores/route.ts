@@ -33,6 +33,7 @@ export async function GET() {
     plan: s.plan,
     status: s.status ?? 'active',
     trialEndsAt: s.trial_ends_at ?? null,
+    planExpiresAt: s.plan_expires_at ?? null,
     createdAt: s.created_at,
     owner: emails.get(s.owner_user_id) ?? '',
     products: pc.get(s.id) ?? 0,
@@ -52,6 +53,13 @@ export async function PATCH(req: NextRequest) {
   if (body.plan !== undefined) {
     if (!['free', 'pro', 'business'].includes(body.plan)) return NextResponse.json({ error: 'Unknown plan' }, { status: 400 })
     update.plan = body.plan
+    // A plan set by hand has no end date — it stays until changed here.
+    update.plan_expires_at = null
+  }
+  if (body.planDays !== undefined) {
+    const days = Number(body.planDays)
+    if (!Number.isInteger(days) || days < 0 || days > 3650) return NextResponse.json({ error: 'Plan days must be 0 to 3650' }, { status: 400 })
+    update.plan_expires_at = days === 0 ? null : new Date(Date.now() + days * 86400_000).toISOString()
   }
   if (body.status !== undefined) {
     if (!['active', 'suspended'].includes(body.status)) return NextResponse.json({ error: 'Unknown status' }, { status: 400 })
@@ -66,5 +74,15 @@ export async function PATCH(req: NextRequest) {
 
   const { error } = await supabaseAdmin().from('stores').update(update).eq('id', body.id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  try {
+    await supabaseAdmin().from('plan_events').insert({
+      store_id: body.id,
+      plan: String(update.plan ?? 'free'),
+      days: Number(body.planDays) || 0,
+      amount: 0,
+      kind: 'manual',
+      note: typeof body.note === 'string' ? body.note.slice(0, 200) : 'Changed by the platform owner',
+    })
+  } catch { /* the plan change is what matters */ }
   return NextResponse.json({ ok: true })
 }

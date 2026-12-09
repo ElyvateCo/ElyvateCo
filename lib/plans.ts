@@ -6,7 +6,7 @@ import { loadTrialSettings } from '@/lib/platformSettings'
 const ORDER: Record<Plan, number> = { free: 0, pro: 1, business: 2 }
 const PLAN_NAME: Record<Plan, string> = { free: 'Free', pro: 'Pro', business: 'Business' }
 
-type StoreLike = { plan?: string | null; trial_ends_at?: string | null }
+type StoreLike = { plan?: string | null; trial_ends_at?: string | null; plan_expires_at?: string | null }
 
 let cache: { at: number; rows: Feature[] } | null = null
 
@@ -30,8 +30,11 @@ export function clearFeatureCache() { cache = null }
 
 // A store with an active trial gets Pro features — but only while the master
 // free-trial switch (main admin → Plans & features) is ON.
+// A paid plan also has an end date: once it passes, the store is Free again
+// until it renews.
 export function effectivePlan(store: StoreLike, trialsOn = false): Plan {
-  const plan = (['free', 'pro', 'business'].includes(String(store.plan)) ? store.plan : 'free') as Plan
+  let plan = (['free', 'pro', 'business'].includes(String(store.plan)) ? store.plan : 'free') as Plan
+  if (plan !== 'free' && store.plan_expires_at && new Date(store.plan_expires_at).getTime() <= Date.now()) plan = 'free'
   if (trialsOn && plan === 'free' && store.trial_ends_at && new Date(store.trial_ends_at).getTime() > Date.now()) return 'pro'
   return plan
 }

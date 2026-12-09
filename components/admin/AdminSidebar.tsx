@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Package, ShoppingBag, Image as ImageIcon, Settings, Tag, Star, Mail, FolderTree, Bell, AlertTriangle, Truck, CreditCard, Users, ShieldCheck, Palette, Flower2 } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Image as ImageIcon, Settings, Tag, Star, Mail, FolderTree, Bell, AlertTriangle, Truck, CreditCard, Users, ShieldCheck, Palette, Flower2, Wallet } from 'lucide-react'
 import { useAdminPath } from './AdminPathContext'
 
 // Paths are relative to the admin address (which each merchant can rename)
@@ -23,6 +23,7 @@ const nav = [
   { rel: '/hero',          icon: ImageIcon,       label: 'Hero'        },
   { rel: '/themes',        icon: Palette,         label: 'Themes'      },
   { rel: '/logo',          icon: Flower2,         label: 'Logo studio' },
+  { rel: '/billing',       icon: Wallet,          label: 'Billing'     },
   { rel: '/settings',      icon: Settings,        label: 'Settings'    },
 ]
 

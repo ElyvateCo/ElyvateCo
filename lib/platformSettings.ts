@@ -22,3 +22,40 @@ export async function loadTrialSettings(force = false): Promise<TrialSettings> {
 }
 
 export function clearPlatformSettingsCache() { cache = null }
+
+// Prices of the paid plans, edited in /rafiixr → Billing. Paid as fixed-length
+// passes (e.g. 30 days of Pro), so every payment is a clear, single charge.
+export type PlanPrices = { pro: number; business: number; pro_days: number; business_days: number }
+
+export const DEFAULT_PRICES: PlanPrices = { pro: 499, business: 1499, pro_days: 30, business_days: 30 }
+let priceCache: { at: number; prices: PlanPrices } | null = null
+
+const money = (v: unknown, fallback: number) => {
+  const n = Number(v)
+  return Number.isFinite(n) && n >= 1 && n <= 1_000_000 ? Math.round(n * 100) / 100 : fallback
+}
+const span = (v: unknown, fallback: number) => {
+  const n = Number(v)
+  return Number.isInteger(n) && n >= 1 && n <= 3650 ? n : fallback
+}
+
+export async function loadPlanPrices(force = false): Promise<PlanPrices> {
+  if (!force && priceCache && Date.now() - priceCache.at < 15_000) return priceCache.prices
+  let prices = DEFAULT_PRICES
+  try {
+    const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'plan_prices').maybeSingle()
+    const v = data?.value as Partial<PlanPrices> | undefined
+    if (v) {
+      prices = {
+        pro: money(v.pro, DEFAULT_PRICES.pro),
+        business: money(v.business, DEFAULT_PRICES.business),
+        pro_days: span(v.pro_days, DEFAULT_PRICES.pro_days),
+        business_days: span(v.business_days, DEFAULT_PRICES.business_days),
+      }
+    }
+  } catch { /* use defaults */ }
+  priceCache = { at: Date.now(), prices }
+  return prices
+}
+
+export function clearPlanPricesCache() { priceCache = null }

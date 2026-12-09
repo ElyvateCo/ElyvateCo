@@ -11,6 +11,7 @@ export type OwnedStore = {
   custom_domain?: string | null
   plan: 'free' | 'pro' | 'business'
   trial_ends_at?: string | null
+  plan_expires_at?: string | null
   status?: 'active' | 'suspended'
   business_category?: string | null
   // undefined until the onboarding migration has been run — treat only an
