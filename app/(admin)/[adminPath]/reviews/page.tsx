@@ -43,7 +43,7 @@ export default function AdminReviews() {
         </div>
         <div className="flex gap-2">
           {(['pending', 'approved', 'all'] as const).map(f => (
-            <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${filter === f ? 'bg-brand-600 text-white' : 'bg-white text-ink-secondary hover:bg-surface-100 shadow-card'}`}>{f}</button>
+            <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${filter === f ? 'bg-brand-600 text-white' : 'bg-surface-0 text-ink-secondary hover:bg-surface-100 shadow-card'}`}>{f}</button>
           ))}
         </div>
       </div>
@@ -51,11 +51,11 @@ export default function AdminReviews() {
       {loading ? (
         <div className="flex justify-center py-16"><div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" /></div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-card p-16 text-center"><p className="text-ink-muted text-sm">No reviews here.</p></div>
+        <div className="bg-surface-0 rounded-2xl shadow-card p-16 text-center"><p className="text-ink-muted text-sm">No reviews here.</p></div>
       ) : (
         <div className="space-y-3">
           {filtered.map(r => (
-            <div key={r.id} className="bg-white rounded-2xl shadow-card p-5">
+            <div key={r.id} className="bg-surface-0 rounded-2xl shadow-card p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">

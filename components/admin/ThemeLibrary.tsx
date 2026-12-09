@@ -116,7 +116,7 @@ export default function ThemeLibrary() {
 
       {/* Current theme */}
       {state && active && (
-        <div className="bg-white rounded-2xl shadow-card p-4 sm:p-5 mb-8 flex flex-col sm:flex-row gap-4 sm:items-center">
+        <div className="bg-surface-0 rounded-2xl shadow-card p-4 sm:p-5 mb-8 flex flex-col sm:flex-row gap-4 sm:items-center">
           <div className="w-full sm:w-44 aspect-[16/11] rounded-xl overflow-hidden border border-surface-200 shrink-0">
             <ThemeSwatch theme={active} />
           </div>
@@ -140,7 +140,7 @@ export default function ThemeLibrary() {
             onClick={() => setFilter(c)}
             aria-pressed={filter === c}
             className={`press px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-              filter === c ? 'bg-ink-primary text-white' : 'bg-white text-ink-secondary hover:text-ink-primary shadow-card'
+              filter === c ? 'bg-ink-primary text-white' : 'bg-surface-0 text-ink-secondary hover:text-ink-primary shadow-card'
             }`}
           >
             {c === 'all' ? `All themes (${THEME_LIST.length})` : CATEGORY_LABELS[c]}
@@ -156,7 +156,7 @@ export default function ThemeLibrary() {
           return (
             <article
               key={t.key}
-              className="theme-rise bg-white rounded-2xl shadow-card hover:shadow-hover transition-shadow overflow-hidden flex flex-col"
+              className="theme-rise bg-surface-0 rounded-2xl shadow-card hover:shadow-hover transition-shadow overflow-hidden flex flex-col"
               style={{ '--i': i } as React.CSSProperties}
             >
               <button

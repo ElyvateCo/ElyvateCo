@@ -143,7 +143,7 @@ export default function AdminSettings() {
     <div>
       <h1 className="font-display text-2xl font-semibold mb-8">Settings</h1>
 
-      <div className="bg-white rounded-2xl shadow-card p-6 max-w-2xl space-y-6">
+      <div className="bg-surface-0 rounded-2xl shadow-card p-6 max-w-2xl space-y-6">
         {/* Store */}
         <div>
           <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-4">Store</p>

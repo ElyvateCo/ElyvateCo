@@ -63,7 +63,7 @@ export default function FraudCheck({ phone, endpoint = '/api/admin/fraud-check',
           : `${result.total} parcels · ${result.success} delivered · ${result.cancel} cancelled${result.rate !== null ? ` · ${result.rate}% success` : ''}`}
       </p>
       {rows.length > 0 && (
-        <div className="mt-2 bg-white/70 rounded-xl overflow-hidden text-xs text-ink-primary">
+        <div className="mt-2 bg-surface-0/70 rounded-xl overflow-hidden text-xs text-ink-primary">
           <div className="grid grid-cols-4 px-3 py-1.5 font-semibold text-ink-secondary"><span>Courier</span><span className="text-right">Parcels</span><span className="text-right">Delivered</span><span className="text-right">Cancelled</span></div>
           {rows.map(c => (
             <div key={c.id} className="grid grid-cols-4 px-3 py-1.5 border-t border-surface-200">

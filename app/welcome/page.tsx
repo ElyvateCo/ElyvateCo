@@ -12,6 +12,7 @@ import FloatingCharacter from '@/components/landing/FloatingCharacter'
 import HowItWorks from '@/components/landing/HowItWorks'
 import Reveal from '@/components/landing/Reveal'
 import ScrollProgress from '@/components/landing/ScrollProgress'
+import DarkModeToggle from '@/components/store/DarkModeToggle'
 import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
 import { loadLanding } from '@/lib/landing'
@@ -72,7 +73,8 @@ export default async function PlatformLandingPage() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <DarkModeToggle className="shrink-0 text-ink-secondary hover:bg-surface-100 hover:text-ink-primary" />
             {store ? (
               <>
                 <Link href={storeLink(store.subdomain)} className="text-sm font-medium px-3 py-2 text-ink-secondary hover:text-ink-primary">

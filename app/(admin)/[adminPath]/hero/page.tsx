@@ -52,7 +52,7 @@ export default function AdminHero() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Form */}
-        <div className="bg-white rounded-2xl shadow-card p-6 space-y-5">
+        <div className="bg-surface-0 rounded-2xl shadow-card p-6 space-y-5">
           <div>
             <label className="label">Headline</label>
             <input

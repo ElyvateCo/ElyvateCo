@@ -118,7 +118,7 @@ export default function AdminCoupons() {
           { label: 'Active', value: coupons.filter(c => c.is_active && !isExpired(c)).length },
           { label: 'Total Uses', value: coupons.reduce((s, c) => s + c.usage_count, 0) },
         ].map(({ label, value }) => (
-          <div key={label} className="bg-white rounded-2xl p-5 shadow-card">
+          <div key={label} className="bg-surface-0 rounded-2xl p-5 shadow-card">
             <p className="text-2xl font-bold text-ink-primary">{value}</p>
             <p className="text-xs text-ink-muted mt-0.5">{label}</p>
           </div>
@@ -126,7 +126,7 @@ export default function AdminCoupons() {
       </div>
 
       {/* Coupons list */}
-      <div className="bg-white rounded-2xl shadow-card overflow-hidden">
+      <div className="bg-surface-0 rounded-2xl shadow-card overflow-hidden">
         {loading ? (
           <div className="p-16 flex justify-center">
             <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
@@ -220,7 +220,7 @@ export default function AdminCoupons() {
       {/* Create Modal */}
       {modal && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl">
+          <div className="bg-surface-0 rounded-3xl w-full max-w-lg shadow-2xl">
             <div className="flex items-center justify-between p-6 border-b border-surface-200">
               <h2 className="font-display text-xl font-semibold">Create Coupon</h2>
               <button onClick={() => setModal(false)} className="p-2 rounded-xl hover:bg-surface-100 transition-colors">

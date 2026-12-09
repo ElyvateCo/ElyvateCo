@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Menu, X, ExternalLink, LogOut } from 'lucide-react'
 import AdminSidebar from './AdminSidebar'
-import AdminLightModeGuard from './AdminLightModeGuard'
 import { AdminPathProvider } from './AdminPathContext'
+import DarkModeToggle from '@/components/store/DarkModeToggle'
 
 // Same cookie middleware.ts uses for the ?store= preview
 const PREVIEW_COOKIE = 'elyvate_preview_store'
@@ -49,8 +49,6 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
   return (
     <AdminPathProvider value={adminPath}>
     <div className="min-h-screen bg-surface-50 lg:flex">
-      <AdminLightModeGuard />
-
       {/* Desktop sidebar */}
       <div className="hidden lg:block w-56 shrink-0">
         <div className="sticky top-0 h-screen"><AdminSidebar /></div>
@@ -98,6 +96,7 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
             <ExternalLink size={15} />
             <span className="hidden sm:inline">View store</span>
           </a>
+          <DarkModeToggle className="shrink-0 text-ink-secondary hover:bg-surface-100 hover:text-ink-primary" />
           <button
             onClick={handleLogout}
             disabled={loggingOut}

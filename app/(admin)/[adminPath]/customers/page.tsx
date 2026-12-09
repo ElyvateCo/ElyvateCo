@@ -43,13 +43,13 @@ export default function AdminCustomers() {
       {loading ? (
         <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
       ) : shown.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-card p-8 text-center text-sm text-ink-secondary">
+        <div className="bg-surface-0 rounded-2xl shadow-card p-8 text-center text-sm text-ink-secondary">
           {customers.length === 0 ? 'No customers yet. They appear here when someone signs up or places an order.' : 'No match.'}
         </div>
       ) : (
         <div className="space-y-3">
           {shown.map(c => (
-            <div key={c.key} className="bg-white rounded-2xl shadow-card p-4 flex items-start justify-between gap-4">
+            <div key={c.key} className="bg-surface-0 rounded-2xl shadow-card p-4 flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="font-semibold text-ink-primary truncate">{c.name || c.email || c.phone}</p>
                 <p className="text-xs text-ink-secondary mt-0.5 break-all">

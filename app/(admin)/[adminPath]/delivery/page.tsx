@@ -93,7 +93,7 @@ export default function AdminDelivery() {
       ) : (
         <>
           {zones.length === 0 && (
-            <div className="bg-white rounded-2xl shadow-card p-6 mb-6 text-center">
+            <div className="bg-surface-0 rounded-2xl shadow-card p-6 mb-6 text-center">
               <p className="text-sm text-ink-secondary mb-4">No delivery areas yet — delivery is currently free for every order.</p>
               <button onClick={addSuggested} disabled={busy} className="btn-primary disabled:opacity-60">Add &ldquo;Inside Dhaka&rdquo; and &ldquo;Outside Dhaka&rdquo;</button>
             </div>
@@ -103,7 +103,7 @@ export default function AdminDelivery() {
             {zones.map(z => {
               const d = drafts[z.id] ?? toDraft(z)
               return (
-                <div key={z.id} className="bg-white rounded-2xl shadow-card p-4">
+                <div key={z.id} className="bg-surface-0 rounded-2xl shadow-card p-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-3">
                       <label className="label">Area name</label>
@@ -138,7 +138,7 @@ export default function AdminDelivery() {
             })}
           </div>
 
-          <form onSubmit={handleAdd} className="bg-white rounded-2xl shadow-card p-4">
+          <form onSubmit={handleAdd} className="bg-surface-0 rounded-2xl shadow-card p-4">
             <p className="text-sm font-semibold text-ink-primary mb-3">Add a delivery area</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-3">

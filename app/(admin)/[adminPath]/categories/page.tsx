@@ -70,14 +70,14 @@ export default function AdminCategories() {
       {loading ? (
         <div className="flex justify-center py-16"><div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" /></div>
       ) : categories.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-card p-16 text-center">
+        <div className="bg-surface-0 rounded-2xl shadow-card p-16 text-center">
           <FolderTree size={32} className="text-ink-muted mx-auto mb-3" />
           <p className="text-ink-muted text-sm">No categories yet. Add your first one!</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {categories.map(c => (
-            <div key={c.id} className="bg-white rounded-2xl shadow-card overflow-hidden group relative">
+            <div key={c.id} className="bg-surface-0 rounded-2xl shadow-card overflow-hidden group relative">
               <div className="aspect-square bg-surface-100 relative">
                 {c.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -89,7 +89,7 @@ export default function AdminCategories() {
                 )}
                 <button
                   onClick={() => handleDelete(c.id, c.name)}
-                  className="absolute top-2 right-2 p-2 rounded-xl bg-white/90 backdrop-blur-sm text-red-500 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50"
+                  className="absolute top-2 right-2 p-2 rounded-xl bg-surface-0/90 backdrop-blur-sm text-red-500 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50"
                   title="Delete"
                 >
                   <Trash2 size={14} />
@@ -107,7 +107,7 @@ export default function AdminCategories() {
       {/* Create Modal */}
       {modal && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl">
+          <div className="bg-surface-0 rounded-3xl w-full max-w-md shadow-2xl">
             <div className="flex items-center justify-between p-6 border-b border-surface-200">
               <h2 className="font-display text-xl font-semibold">Add Category</h2>
               <button onClick={() => setModal(false)} className="p-2 rounded-xl hover:bg-surface-100 transition-colors">

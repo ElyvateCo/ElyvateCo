@@ -64,7 +64,7 @@ function GatewayCard({ provider, status, onChanged }: { provider: 'bkash' | 'nag
   const callbackUrl = typeof window !== 'undefined' ? `${window.location.origin}/api/payments/${provider}/callback` : ''
 
   return (
-    <div className="bg-white rounded-2xl shadow-card p-5 mb-5">
+    <div className="bg-surface-0 rounded-2xl shadow-card p-5 mb-5">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
           <h2 className="font-semibold text-lg text-ink-primary">{label} (automatic)</h2>

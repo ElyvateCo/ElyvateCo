@@ -51,7 +51,7 @@ export default async function AdminDashboard() {
 
       {suggestVideo && (
         <a href={`/${store.admin_path || 'admin'}/hero`} className="flex items-center gap-4 bg-brand-50 border border-brand-100 rounded-2xl p-4 mb-6 hover:bg-brand-100/60 transition-colors">
-          <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shrink-0"><Film size={20} className="text-brand-600" /></div>
+          <div className="w-11 h-11 rounded-xl bg-surface-0 flex items-center justify-center shrink-0"><Film size={20} className="text-brand-600" /></div>
           <div>
             <p className="font-semibold text-sm text-ink-primary">Make your store come alive</p>
             <p className="text-xs text-ink-secondary">Pick a ready-made background video for your homepage — no need to make your own.</p>
@@ -62,7 +62,7 @@ export default async function AdminDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
         {cards.map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className="bg-white rounded-2xl p-5 shadow-card">
+          <div key={label} className="bg-surface-0 rounded-2xl p-5 shadow-card">
             <div className={`w-10 h-10 ${bg} rounded-xl flex items-center justify-center mb-3`}>
               <Icon size={18} className={color} />
             </div>
@@ -73,7 +73,7 @@ export default async function AdminDashboard() {
       </div>
 
       {/* Recent orders */}
-      <div className="bg-white rounded-2xl shadow-card overflow-hidden">
+      <div className="bg-surface-0 rounded-2xl shadow-card overflow-hidden">
         <div className="p-5 border-b border-surface-200">
           <h2 className="font-semibold text-ink-primary">Recent Orders</h2>
         </div>

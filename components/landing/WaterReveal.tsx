@@ -138,8 +138,8 @@ export default function WaterReveal({
         className={`relative overflow-hidden ${pinned ? 'sticky top-0 h-[100svh]' : ''}`}
       >
         <div
-          className={`aura relative overflow-hidden section-pad bg-gradient-to-b from-brand-50/40 to-transparent ${
-            pinned ? 'flex h-full items-center justify-center pb-24 pt-20' : 'pt-16 pb-20'
+          className={`aura relative overflow-hidden section-pad bg-gradient-to-b from-brand-50/40 to-transparent dark:from-brand-900/40 ${
+            pinned ? 'flex h-full items-start md:items-center justify-center pb-24 pt-16 md:pt-20' : 'pt-16 pb-20'
           }`}
         >
           {background}

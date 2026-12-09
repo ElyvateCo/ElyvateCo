@@ -100,7 +100,7 @@ export default function ThemePreviewDialog({
       {theme && (
         <div className="theme-fade w-full h-full flex flex-col bg-surface-100">
           {/* Top bar */}
-          <div className="bg-white border-b border-surface-200 px-3 sm:px-5 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="bg-surface-0 border-b border-surface-200 px-3 sm:px-5 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex items-center gap-1 min-w-0">
               <button onClick={() => step(-1)} aria-label="Previous theme" className="press p-2 rounded-xl hover:bg-surface-100"><ChevronLeft size={18} /></button>
               <button onClick={() => step(1)} aria-label="Next theme" className="press p-2 rounded-xl hover:bg-surface-100"><ChevronRight size={18} /></button>
@@ -119,7 +119,7 @@ export default function ThemePreviewDialog({
                   key={d}
                   onClick={() => setDevice(d)}
                   aria-pressed={device === d}
-                  className={`press flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${device === d ? 'bg-white shadow-sm text-ink-primary' : 'text-ink-muted hover:text-ink-primary'}`}
+                  className={`press flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${device === d ? 'bg-surface-0 shadow-sm text-ink-primary' : 'text-ink-muted hover:text-ink-primary'}`}
                 >
                   <Icon size={15} /> <span className="hidden sm:inline">{label}</span>
                 </button>
@@ -132,14 +132,14 @@ export default function ThemePreviewDialog({
                 <button
                   onClick={() => onAccent('theme')}
                   aria-pressed={accent === 'theme'}
-                  className={`press flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${accent === 'theme' ? 'bg-white shadow-sm' : 'text-ink-muted hover:text-ink-primary'}`}
+                  className={`press flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${accent === 'theme' ? 'bg-surface-0 shadow-sm' : 'text-ink-muted hover:text-ink-primary'}`}
                 >
                   <span className="w-3.5 h-3.5 rounded-full border border-black/10" style={{ background: theme.light.brand }} /> Theme colors
                 </button>
                 <button
                   onClick={() => onAccent('keep')}
                   aria-pressed={accent === 'keep'}
-                  className={`press flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${accent === 'keep' ? 'bg-white shadow-sm' : 'text-ink-muted hover:text-ink-primary'}`}
+                  className={`press flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${accent === 'keep' ? 'bg-surface-0 shadow-sm' : 'text-ink-muted hover:text-ink-primary'}`}
                 >
                   <span className="w-3.5 h-3.5 rounded-full border border-black/10" style={{ background: ownColor.hex }} /> My color
                 </button>
@@ -171,7 +171,7 @@ export default function ThemePreviewDialog({
           <div ref={stageRef} className="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-6 overflow-hidden">
             <div
               key={device}
-              className="theme-fade relative bg-white overflow-hidden shadow-hover"
+              className="theme-fade relative bg-surface-0 overflow-hidden shadow-hover"
               style={{
                 width: size.w * scale,
                 height: size.h * scale,
@@ -187,7 +187,7 @@ export default function ThemePreviewDialog({
                 style={{ width: size.w, height: size.h, transform: `scale(${scale})`, transformOrigin: 'top left', border: 0, background: '#fff' }}
               />
               {!loaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white/80" role="status" aria-label="Loading preview">
+                <div className="absolute inset-0 flex items-center justify-center bg-surface-0/80" role="status" aria-label="Loading preview">
                   <Loader2 size={22} className="animate-spin text-ink-muted" />
                 </div>
               )}

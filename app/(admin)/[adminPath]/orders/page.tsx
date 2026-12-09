@@ -109,16 +109,16 @@ export default function AdminOrders() {
       <div className="flex gap-2 mb-6 flex-wrap">
         {(['all', ...STATUS_OPTIONS] as const).map(s => (
           <button key={s} onClick={() => setFilter(s)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors ${
-            filter === s ? 'bg-brand-600 text-white' : 'bg-white text-ink-secondary hover:bg-surface-100 shadow-card'
+            filter === s ? 'bg-brand-600 text-white' : 'bg-surface-0 text-ink-secondary hover:bg-surface-100 shadow-card'
           }`}>
             {s !== 'all' && statusIcon(s)} {s}
-            {s !== 'all' && counts[s] > 0 && <span className={`ml-1 px-1.5 py-0.5 rounded-lg text-[10px] font-bold ${filter === s ? 'bg-white/20' : 'bg-surface-200 text-ink-muted'}`}>{counts[s]}</span>}
+            {s !== 'all' && counts[s] > 0 && <span className={`ml-1 px-1.5 py-0.5 rounded-lg text-[10px] font-bold ${filter === s ? 'bg-surface-0/20' : 'bg-surface-200 text-ink-muted'}`}>{counts[s]}</span>}
           </button>
         ))}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-card p-16 text-center">
+        <div className="bg-surface-0 rounded-2xl shadow-card p-16 text-center">
           <Package size={32} className="text-surface-300 mx-auto mb-3" />
           <p className="text-ink-muted text-sm">No orders here.</p>
         </div>
@@ -131,7 +131,7 @@ export default function AdminOrders() {
             const needsFulfillment = o.order_status === 'processing' && o.payment_status === 'paid'
 
             return (
-              <div key={o.id} className={`bg-white rounded-2xl shadow-card overflow-hidden ${needsFulfillment ? 'ring-2 ring-amber-400' : ''}`}>
+              <div key={o.id} className={`bg-surface-0 rounded-2xl shadow-card overflow-hidden ${needsFulfillment ? 'ring-2 ring-amber-400' : ''}`}>
                 {/* Row */}
                 <div
                   className="flex items-center gap-4 p-5 cursor-pointer hover:bg-surface-50 transition-colors"
@@ -259,7 +259,7 @@ export default function AdminOrders() {
                           { label: 'AliExpress', url: 'https://aliexpress.com' },
                           { label: 'Zendrop', url: 'https://zendrop.com' },
                         ].map(({ label, url }) => (
-                          <a key={label} href={url} target="_blank" rel="noopener" className="flex items-center gap-1.5 text-xs px-3 py-2 bg-white rounded-xl border border-surface-300 hover:border-brand-400 hover:text-brand-600 transition-colors">
+                          <a key={label} href={url} target="_blank" rel="noopener" className="flex items-center gap-1.5 text-xs px-3 py-2 bg-surface-0 rounded-xl border border-surface-300 hover:border-brand-400 hover:text-brand-600 transition-colors">
                             <ExternalLink size={11} /> {label}
                           </a>
                         ))}
@@ -268,7 +268,7 @@ export default function AdminOrders() {
 
                     {/* Fulfillment form */}
                     {o.order_status !== 'cancelled' && o.order_status !== 'delivered' && (
-                      <div className="bg-white rounded-2xl p-5 border border-surface-200">
+                      <div className="bg-surface-0 rounded-2xl p-5 border border-surface-200">
                         <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-4">Fulfillment</p>
 
                         {/* Show existing tracking if already shipped */}
@@ -325,7 +325,7 @@ export default function AdminOrders() {
                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors border ${
                               o.payment_status === s
                                 ? s === 'paid' ? 'bg-green-100 text-green-700 border-current' : s === 'failed' ? 'bg-red-100 text-red-600 border-current' : 'bg-gray-100 text-gray-600 border-current'
-                                : 'bg-white border-surface-300 text-ink-secondary hover:border-surface-400'
+                                : 'bg-surface-0 border-surface-300 text-ink-secondary hover:border-surface-400'
                             }`}
                           >
                             {s === 'paid' && <CheckCircle2 size={12} />}
@@ -341,7 +341,7 @@ export default function AdminOrders() {
                       <div className="flex flex-wrap gap-2">
                         {STATUS_OPTIONS.map(s => (
                           <button key={s} onClick={() => updateStatus(o.id, s)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors border ${
-                            o.order_status === s ? `${statusStyle(s)} border-current` : 'bg-white border-surface-300 text-ink-secondary hover:border-surface-400'
+                            o.order_status === s ? `${statusStyle(s)} border-current` : 'bg-surface-0 border-surface-300 text-ink-secondary hover:border-surface-400'
                           }`}>
                             {statusIcon(s)} {s}
                           </button>

@@ -89,7 +89,7 @@ export default function LogoStudio() {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-6 max-w-6xl">
-      <div className="bg-white rounded-2xl shadow-card overflow-hidden">
+      <div className="bg-surface-0 rounded-2xl shadow-card overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-surface-200">
           <div className="min-w-0">
             <p className="text-sm font-medium text-ink-primary">Type garden</p>
@@ -119,7 +119,7 @@ export default function LogoStudio() {
       </div>
 
       <div className="space-y-4">
-        <div className="bg-white rounded-2xl shadow-card p-5">
+        <div className="bg-surface-0 rounded-2xl shadow-card p-5">
           <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-3">Current logo video</p>
           {videoUrl ? (
             <div className="space-y-3">
@@ -148,7 +148,7 @@ export default function LogoStudio() {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl shadow-card p-5 space-y-3">
+        <div className="bg-surface-0 rounded-2xl shadow-card p-5 space-y-3">
           <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider">Upload your own</p>
           <p className="text-xs text-ink-muted">
             Already have an MP4 or WebM? Upload it and we will host it and give you a link you can use anywhere.

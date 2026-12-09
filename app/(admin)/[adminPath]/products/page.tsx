@@ -178,7 +178,7 @@ export default function AdminProducts() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl shadow-card overflow-hidden">
+      <div className="bg-surface-0 rounded-2xl shadow-card overflow-hidden">
         {products.length === 0 ? (
           <div className="p-16 text-center">
             <p className="text-ink-muted text-sm">No products yet. Add your first product!</p>
@@ -245,8 +245,8 @@ export default function AdminProducts() {
       {/* Modal */}
       {modal && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="flex items-center justify-between p-6 border-b border-surface-200 sticky top-0 bg-white rounded-t-3xl z-10">
+          <div className="bg-surface-0 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between p-6 border-b border-surface-200 sticky top-0 bg-surface-0 rounded-t-3xl z-10">
               <h2 className="font-display text-xl font-semibold">{editing.id ? 'Edit Product' : 'Add Product'}</h2>
               <button onClick={() => setModal(false)} className="p-2 rounded-xl hover:bg-surface-100 transition-colors">
                 <X size={18} />
@@ -485,7 +485,7 @@ export default function AdminProducts() {
 
                         {/* Editable text */}
                         <input
-                          className="flex-1 text-sm border border-surface-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent bg-surface-50 hover:bg-white transition-colors"
+                          className="flex-1 text-sm border border-surface-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent bg-surface-50 hover:bg-surface-0 transition-colors"
                           value={b}
                           onChange={e => editBullet(i, e.target.value)}
                           onKeyDown={e => e.key === 'Enter' && bulletRef.current?.focus()}
@@ -505,7 +505,7 @@ export default function AdminProducts() {
 
                 {/* Add new bullet */}
                 <div className="flex gap-2">
-                  <div className="flex-1 flex items-center gap-2 border border-dashed border-brand-300 bg-brand-50/50 rounded-xl px-3 py-2 focus-within:border-brand-500 focus-within:bg-white transition-colors">
+                  <div className="flex-1 flex items-center gap-2 border border-dashed border-brand-300 bg-brand-50/50 rounded-xl px-3 py-2 focus-within:border-brand-500 focus-within:bg-surface-0 transition-colors">
                     <Plus size={14} className="text-brand-500 shrink-0" />
                     <input
                       ref={bulletRef}
