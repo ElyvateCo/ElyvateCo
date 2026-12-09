@@ -64,7 +64,6 @@ export default function LiveStoreDemo({ rootDomain }: { rootDomain: string }) {
 
       {/* controls */}
       <div className="text-center md:text-left">
-        <p className="text-xs font-semibold uppercase tracking-widest text-brand-600 mb-2">Try it live</p>
         <h2 className="font-display text-2xl md:text-3xl font-semibold mb-4">Watch your store take shape</h2>
 
         <input
