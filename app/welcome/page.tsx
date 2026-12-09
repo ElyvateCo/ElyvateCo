@@ -135,7 +135,7 @@ export default async function PlatformLandingPage() {
       {!store && (
         <section className="section-pad pb-16 md:pb-24">
           <Reveal className="container-xl max-w-4xl">
-            <LiveStoreDemo rootDomain={ROOT_DOMAIN || 'elyvateco.com'} />
+            <LiveStoreDemo rootDomain="elyvateco.com" />
           </Reveal>
         </section>
       )}

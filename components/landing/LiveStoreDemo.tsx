@@ -64,7 +64,7 @@ export default function LiveStoreDemo({ rootDomain }: { rootDomain: string }) {
 
       {/* controls */}
       <div className="text-center md:text-left">
-        <h2 className="font-display text-2xl md:text-3xl font-semibold mb-4">Watch your store take shape</h2>
+        <h2 className="font-display text-2xl md:text-3xl font-semibold mb-4 mt-8 md:mt-0">Watch your store take shape</h2>
 
         <input
           value={name} onChange={e => setName(e.target.value)} maxLength={40} aria-label="Your shop name"
