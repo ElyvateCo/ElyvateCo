@@ -13,6 +13,8 @@ export async function GET() {
 
 // The master free-trial switch: ON gives every store with an active trial Pro
 // features and starts a trial for each NEW store; OFF pauses all of it.
+// start_at / end_at define the launch window. Leave them null to keep the
+// old "days from signup" behaviour.
 export async function PUT(req: NextRequest) {
   if (!(await getPlatformAdmin())) return notFound()
   const body = await req.json().catch(() => ({}))
@@ -21,8 +23,30 @@ export async function PUT(req: NextRequest) {
   if (!Number.isInteger(days) || days < 1 || days > 365) return NextResponse.json({ error: 'Trial length must be 1 to 365 days' }, { status: 400 })
   const enabled = body.enabled === undefined ? current.enabled : body.enabled === true
 
+  let start_at = current.start_at
+  if (body.start_at !== undefined) {
+    if (body.start_at === null || body.start_at === '') start_at = null
+    else {
+      const t = Date.parse(String(body.start_at))
+      if (!Number.isFinite(t)) return NextResponse.json({ error: 'Invalid start date' }, { status: 400 })
+      start_at = new Date(t).toISOString()
+    }
+  }
+  let end_at = current.end_at
+  if (body.end_at !== undefined) {
+    if (body.end_at === null || body.end_at === '') end_at = null
+    else {
+      const t = Date.parse(String(body.end_at))
+      if (!Number.isFinite(t)) return NextResponse.json({ error: 'Invalid end date' }, { status: 400 })
+      end_at = new Date(t).toISOString()
+    }
+  }
+  if (start_at && end_at && Date.parse(start_at) >= Date.parse(end_at)) {
+    return NextResponse.json({ error: 'End date must be after start date' }, { status: 400 })
+  }
+
   const { error } = await supabaseAdmin().from('platform_settings').upsert(
-    { key: 'free_trial', value: { enabled, days }, updated_at: new Date().toISOString() },
+    { key: 'free_trial', value: { enabled, days, start_at, end_at }, updated_at: new Date().toISOString() },
     { onConflict: 'key' },
   )
   if (error) {

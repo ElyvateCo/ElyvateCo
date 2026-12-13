@@ -4,6 +4,7 @@ import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
 import { getCurrentStore } from '@/lib/currentStore'
 import { getPublicStoreUrl } from '@/lib/storeUrl'
+import { loadTrialSettings, trialWindowActive } from '@/lib/platformSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,6 +36,9 @@ export default async function AdminLayout({
   const storeUrl = getPublicStoreUrl(store.subdomain)
   const storeLabel = storeUrl.startsWith('http') ? storeUrl.replace(/^https?:\/\//, '') : `Store address: ${store.subdomain}`
 
+  const trialSettings = await loadTrialSettings()
+  const trialActive = trialSettings.enabled && trialWindowActive(trialSettings)
+
   return (
     <AdminShell
       storeName={store.store_name}
@@ -44,6 +48,8 @@ export default async function AdminLayout({
       adminPath={requested}
       plan={store.plan}
       planExpiresAt={store.plan_expires_at ?? null}
+      trialEndsAt={store.trial_ends_at ?? null}
+      trialActive={trialActive}
     >
       {children}
     </AdminShell>

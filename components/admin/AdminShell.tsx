@@ -18,6 +18,8 @@ type Props = {
   adminPath?: string    // this store's admin address (defaults to "admin")
   plan?: 'free' | 'pro' | 'business'
   planExpiresAt?: string | null
+  trialEndsAt?: string | null
+  trialActive?: boolean
   children: React.ReactNode
 }
 
@@ -47,7 +49,30 @@ function PlanNotice({ plan, planExpiresAt, adminPath }: { plan: 'free' | 'pro' |
   )
 }
 
-export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel, adminPath = 'admin', plan = 'free', planExpiresAt = null, children }: Props) {
+// Shown while the store is on a free trial, so the merchant always knows how
+// many days of Pro features are left and where to upgrade before it ends.
+function TrialNotice({ trialEndsAt, adminPath }: { trialEndsAt: string | null; adminPath: string }) {
+  if (!trialEndsAt) return null
+  const end = new Date(trialEndsAt).getTime()
+  if (Number.isNaN(end)) return null
+  const daysLeft = Math.ceil((end - Date.now()) / 86400_000)
+  if (daysLeft <= 0) return null
+  const urgent = daysLeft <= 7
+  const veryUrgent = daysLeft <= 3
+  return (
+    <div className={`rounded-2xl border p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-sm ${veryUrgent ? 'bg-red-50 border-red-200 text-red-800' : urgent ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-brand-50 border-brand-200 text-brand-900'}`}>
+      <p>
+        Free trial: <span className="font-semibold">{daysLeft} day{daysLeft === 1 ? '' : 's'} left</span> of Pro features.
+        {veryUrgent ? ' Upgrade now to avoid losing features.' : urgent ? ' Upgrade soon to keep your features.' : ' Enjoy all Pro features while it lasts.'}
+      </p>
+      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-current/20 font-semibold">
+        Upgrade to Pro
+      </a>
+    </div>
+  )
+}
+
+export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel, adminPath = 'admin', plan = 'free', planExpiresAt = null, trialEndsAt = null, trialActive = false, children }: Props) {
   const router = useRouter()
   const path = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -138,6 +163,7 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
         <main className="flex-1 overflow-auto">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full">
             <PlanNotice plan={plan} planExpiresAt={planExpiresAt} adminPath={adminPath} />
+            {trialActive && <TrialNotice trialEndsAt={trialEndsAt} adminPath={adminPath} />}
             {children}
           </div>
         </main>

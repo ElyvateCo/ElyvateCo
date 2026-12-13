@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { DEFAULT_FEATURES, type Feature, type Plan } from '@/lib/planDefaults'
-import { loadTrialSettings } from '@/lib/platformSettings'
+import { loadTrialSettings, trialWindowActive } from '@/lib/platformSettings'
 
 const ORDER: Record<Plan, number> = { free: 0, pro: 1, business: 2 }
 const PLAN_NAME: Record<Plan, string> = { free: 'Free', pro: 'Pro', business: 'Business' }
@@ -29,18 +29,20 @@ export async function loadFeatures(force = false): Promise<Feature[]> {
 export function clearFeatureCache() { cache = null }
 
 // A store with an active trial gets Pro features — but only while the master
-// free-trial switch (main admin → Plans & features) is ON.
+// free-trial switch (main admin → Plans & features) is ON and today sits
+// inside the chosen start/end window.
 // A paid plan also has an end date: once it passes, the store is Free again
 // until it renews.
-export function effectivePlan(store: StoreLike, trialsOn = false): Plan {
+export function effectivePlan(store: StoreLike, trialActive = false): Plan {
   let plan = (['free', 'pro', 'business'].includes(String(store.plan)) ? store.plan : 'free') as Plan
   if (plan !== 'free' && store.plan_expires_at && new Date(store.plan_expires_at).getTime() <= Date.now()) plan = 'free'
-  if (trialsOn && plan === 'free' && store.trial_ends_at && new Date(store.trial_ends_at).getTime() > Date.now()) return 'pro'
+  if (trialActive && plan === 'free' && store.trial_ends_at && new Date(store.trial_ends_at).getTime() > Date.now()) return 'pro'
   return plan
 }
 
 async function planOf(store: StoreLike): Promise<Plan> {
-  return effectivePlan(store, (await loadTrialSettings()).enabled)
+  const t = await loadTrialSettings()
+  return effectivePlan(store, t.enabled && trialWindowActive(t))
 }
 
 export async function getFeature(key: string): Promise<Feature | undefined> {

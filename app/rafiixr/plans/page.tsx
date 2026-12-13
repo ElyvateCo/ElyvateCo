@@ -71,29 +71,47 @@ function FeatureCard({ f, onSaved }: { f: Feature; onSaved: () => void }) {
   )
 }
 
+function toInputDate(iso: string | null): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toISOString().slice(0, 10)
+}
+
 function TrialCard() {
   const [enabled, setEnabled] = useState(false)
   const [days, setDays] = useState('14')
+  const [startAt, setStartAt] = useState('')
+  const [endAt, setEndAt] = useState('')
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     fetchJson('/api/rafiixr/settings').then(r => {
-      const t = r.data.trial as { enabled: boolean; days: number } | undefined
-      if (r.ok && t) { setEnabled(t.enabled); setDays(String(t.days)); setReady(true) }
+      const t = r.data.trial as { enabled: boolean; days: number; start_at?: string | null; end_at?: string | null } | undefined
+      if (r.ok && t) {
+        setEnabled(t.enabled); setDays(String(t.days)); setStartAt(toInputDate(t.start_at ?? null)); setEndAt(toInputDate(t.end_at ?? null)); setReady(true)
+      }
     })
   }, [])
 
   async function save(next: { enabled?: boolean; days?: string }) {
     setBusy(true)
+    const body: Record<string, unknown> = {
+      enabled: next.enabled ?? enabled,
+      days: next.days ?? days,
+      start_at: startAt === '' ? null : startAt,
+      end_at: endAt === '' ? null : endAt,
+    }
     const r = await fetchJson('/api/rafiixr/settings', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ enabled: next.enabled ?? enabled, days: next.days ?? days }),
+      body: JSON.stringify(body),
     })
     setBusy(false)
     if (!r.ok) { toast.error(String(r.data.error || 'Could not save')); return }
-    if (next.enabled !== undefined) setEnabled(next.enabled)
-    toast.success(next.enabled !== undefined ? (next.enabled ? 'Free trial is ON' : 'Free trial is OFF') : 'Trial length saved')
+    const t = r.data.trial as { enabled: boolean; days: number; start_at?: string | null; end_at?: string | null }
+    setEnabled(t.enabled); setDays(String(t.days)); setStartAt(toInputDate(t.start_at ?? null)); setEndAt(toInputDate(t.end_at ?? null))
+    toast.success(next.enabled !== undefined ? (next.enabled ? 'Free trial is ON' : 'Free trial is OFF') : 'Trial settings saved')
   }
 
   if (!ready) return null
@@ -111,12 +129,23 @@ function TrialCard() {
           {enabled ? 'Turn OFF' : 'Turn ON'}
         </button>
       </div>
-      <div className="flex items-end gap-2 mt-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
         <div>
           <label className="label">Trial length (days)</label>
-          <input className="input !w-28" type="number" min="1" max="365" value={days} onChange={e => setDays(e.target.value)} />
+          <input className="input" type="number" min="1" max="365" value={days} onChange={e => setDays(e.target.value)} />
         </div>
-        <button onClick={() => save({ days })} disabled={busy} className="btn-outline !px-4 !py-2.5 text-sm">Save</button>
+        <div>
+          <label className="label">Start date (optional)</label>
+          <input className="input" type="date" value={startAt} onChange={e => setStartAt(e.target.value)} />
+        </div>
+        <div>
+          <label className="label">End date (optional)</label>
+          <input className="input" type="date" value={endAt} onChange={e => setEndAt(e.target.value)} />
+        </div>
+      </div>
+      <div className="mt-3 flex items-center gap-2">
+        <button onClick={() => save({})} disabled={busy} className="btn-outline !px-4 !py-2.5 text-sm">Save dates</button>
+        <p className="text-[11px] text-ink-muted">Leave both empty to use "days from signup". Set both for a fixed launch window.</p>
       </div>
     </div>
   )

@@ -1,20 +1,40 @@
 import { supabaseAdmin } from '@/lib/supabase'
 
 // Platform-wide switches, edited in the main admin (/rafiixr).
-export type TrialSettings = { enabled: boolean; days: number }
+export type TrialSettings = { enabled: boolean; days: number; start_at: string | null; end_at: string | null }
 
-const DEFAULT_TRIAL: TrialSettings = { enabled: false, days: 14 }   // the trial starts OFF
+const DEFAULT_TRIAL: TrialSettings = { enabled: false, days: 14, start_at: null, end_at: null }   // the trial starts OFF
 let cache: { at: number; trial: TrialSettings } | null = null
+
+function isoOrNull(v: unknown): string | null {
+  if (typeof v !== 'string' || !v.trim()) return null
+  const t = Date.parse(v)
+  return Number.isFinite(t) ? new Date(t).toISOString() : null
+}
+
+// True only when the master switch is ON and today sits inside the chosen
+// window (or no window was chosen, which keeps the old days-only behaviour).
+export function trialWindowActive(t: TrialSettings, now = Date.now()): boolean {
+  if (!t.enabled) return false
+  if (t.start_at && Date.parse(t.start_at) > now) return false
+  if (t.end_at && Date.parse(t.end_at) <= now) return false
+  return true
+}
 
 export async function loadTrialSettings(force = false): Promise<TrialSettings> {
   if (!force && cache && Date.now() - cache.at < 15_000) return cache.trial
   let trial = DEFAULT_TRIAL
   try {
     const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'free_trial').maybeSingle()
-    const v = data?.value as { enabled?: unknown; days?: unknown } | undefined
+    const v = data?.value as { enabled?: unknown; days?: unknown; start_at?: unknown; end_at?: unknown } | undefined
     if (v) {
       const days = Number(v.days)
-      trial = { enabled: v.enabled === true, days: Number.isInteger(days) && days >= 1 && days <= 365 ? days : 14 }
+      trial = {
+        enabled: v.enabled === true,
+        days: Number.isInteger(days) && days >= 1 && days <= 365 ? days : 14,
+        start_at: isoOrNull(v.start_at),
+        end_at: isoOrNull(v.end_at),
+      }
     }
   } catch { /* use defaults */ }
   cache = { at: Date.now(), trial }

@@ -51,10 +51,18 @@ async function createStore(req: NextRequest) {
     ;({ data: store, error: storeError } = await admin.from('stores').insert(baseRow).select().single())
   }
   // A free trial is only given while the master switch (main admin → Plans & features) is ON
+  // and today sits inside the chosen start/end window. The trial then ends at the
+  // window's end date (or days from now if no window was set), so every merchant
+  // sees the same countdown.
   if (store && !storeError) {
     const trial = await loadTrialSettings()
-    if (trial.enabled) {
-      await admin.from('stores').update({ trial_ends_at: new Date(Date.now() + trial.days * 86400_000).toISOString() }).eq('id', store.id)
+    const now = Date.now()
+    const inWindow = trial.enabled
+      && (!trial.start_at || Date.parse(trial.start_at) <= now)
+      && (!trial.end_at || Date.parse(trial.end_at) > now)
+    if (inWindow) {
+      const end = trial.end_at ? Date.parse(trial.end_at) : now + trial.days * 86400_000
+      await admin.from('stores').update({ trial_ends_at: new Date(end).toISOString() }).eq('id', store.id)
     }
   }
 
