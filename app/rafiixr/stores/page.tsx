@@ -11,7 +11,7 @@ type Store = {
 
 export default function StoresPage() {
   const [stores, setStores] = useState<Store[]>([])
-  const [trial, setTrial] = useState<{ enabled: boolean; days: number }>({ enabled: false, days: 14 })
+  const [trial, setTrial] = useState<{ enabled: boolean; days: number; start_at?: string | null; end_at?: string | null }>({ enabled: false, days: 14 })
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
 
@@ -19,7 +19,7 @@ export default function StoresPage() {
     const r = await fetchJson('/api/rafiixr/stores')
     if (r.ok && Array.isArray(r.data.stores)) {
       setStores(r.data.stores as Store[])
-      setTrial(r.data.trial as { enabled: boolean; days: number })
+      setTrial(r.data.trial as { enabled: boolean; days: number; start_at?: string | null; end_at?: string | null })
     }
     setLoading(false)
   }
@@ -36,7 +36,9 @@ export default function StoresPage() {
 
   const needle = q.trim().toLowerCase()
   const shown = needle ? stores.filter(s => [s.name, s.subdomain, s.owner].some(v => v.toLowerCase().includes(needle))) : stores
-  const onTrial = (s: Store) => trial.enabled && s.plan === 'free' && s.trialEndsAt && new Date(s.trialEndsAt).getTime() > Date.now()
+  const now = Date.now()
+  const windowOpen = trial.enabled && (!trial.start_at || Date.parse(trial.start_at) <= now) && (!trial.end_at || Date.parse(trial.end_at) > now)
+  const onTrial = (s: Store) => windowOpen && s.plan === 'free' && s.trialEndsAt && new Date(s.trialEndsAt).getTime() > now
 
   return (
     <div>
@@ -44,6 +46,7 @@ export default function StoresPage() {
       <p className="text-sm text-ink-secondary mb-4">
         {stores.length} stores on Elyvate. Free trial is <span className="font-semibold">{trial.enabled ? 'ON' : 'OFF'}</span>
         {!trial.enabled && ' — trials give no Pro features. Turn it on in Plans & features.'}
+        {trial.enabled && !windowOpen && ' — but the trial window is not live right now, so new stores get no trial. Check the dates in Plans & features.'}
       </p>
 
       <div className="relative mb-4">

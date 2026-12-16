@@ -4,7 +4,6 @@ import { supabaseAdmin } from '@/lib/supabase'
 export type TrialSettings = { enabled: boolean; days: number; start_at: string | null; end_at: string | null }
 
 const DEFAULT_TRIAL: TrialSettings = { enabled: false, days: 14, start_at: null, end_at: null }   // the trial starts OFF
-let cache: { at: number; trial: TrialSettings } | null = null
 
 function isoOrNull(v: unknown): string | null {
   if (typeof v !== 'string' || !v.trim()) return null
@@ -21,8 +20,9 @@ export function trialWindowActive(t: TrialSettings, now = Date.now()): boolean {
   return true
 }
 
-export async function loadTrialSettings(force = false): Promise<TrialSettings> {
-  if (!force && cache && Date.now() - cache.at < 15_000) return cache.trial
+export async function loadTrialSettings(_force = false): Promise<TrialSettings> {
+  // Always read fresh: the owner may have just flipped the switch, and a
+  // short cache here made stores miss the trial or the Pro lock look wrong.
   let trial = DEFAULT_TRIAL
   try {
     const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'free_trial').maybeSingle()
@@ -37,32 +37,26 @@ export async function loadTrialSettings(force = false): Promise<TrialSettings> {
       }
     }
   } catch { /* use defaults */ }
-  cache = { at: Date.now(), trial }
   return trial
 }
 
-export function clearPlatformSettingsCache() {
-  cache = null
-  lockCache = null
-  paymentCache = null
-}
+// Switches are read fresh on every call, so there is nothing left to clear.
+// Kept as a function because the settings API route still calls it.
+export function clearPlatformSettingsCache() {}
 
 // ── Payments switch ────────────────────────────────────────────────────────
 // OFF (default) = paid plans are "coming soon": merchants see a friendly
 // coming-soon page and no checkout can start. ON = the normal UddoktaPay flow
 // runs (and still needs the UddoktaPay keys).
 export type PaymentSettings = { enabled: boolean }
-let paymentCache: { at: number; pay: PaymentSettings } | null = null
 
-export async function loadPaymentSettings(force = false): Promise<PaymentSettings> {
-  if (!force && paymentCache && Date.now() - paymentCache.at < 15_000) return paymentCache.pay
+export async function loadPaymentSettings(_force = false): Promise<PaymentSettings> {
   let pay: PaymentSettings = { enabled: false }
   try {
     const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'payments_open').maybeSingle()
     const v = data?.value as { enabled?: unknown } | undefined
     if (v) pay = { enabled: v.enabled === true }
   } catch { /* use defaults */ }
-  paymentCache = { at: Date.now(), pay }
   return pay
 }
 
@@ -72,17 +66,14 @@ export async function loadPaymentSettings(force = false): Promise<PaymentSetting
 // font, online payments, renamed admin address). Saved choices are kept and
 // come back as soon as the store pays. OFF keeps the old behaviour.
 export type ProLockSettings = { enabled: boolean }
-let lockCache: { at: number; lock: ProLockSettings } | null = null
 
-export async function loadProLockSettings(force = false): Promise<ProLockSettings> {
-  if (!force && lockCache && Date.now() - lockCache.at < 15_000) return lockCache.lock
+export async function loadProLockSettings(_force = false): Promise<ProLockSettings> {
   let lock: ProLockSettings = { enabled: false }
   try {
     const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'pro_lock').maybeSingle()
     const v = data?.value as { enabled?: unknown } | undefined
     if (v) lock = { enabled: v.enabled === true }
   } catch { /* use defaults */ }
-  lockCache = { at: Date.now(), lock }
   return lock
 }
 

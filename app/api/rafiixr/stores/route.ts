@@ -30,7 +30,7 @@ export async function GET() {
     id: s.id,
     name: s.store_name,
     subdomain: s.subdomain,
-    plan: s.plan,
+    plan: s.plan === 'pro' || s.plan === 'business' ? s.plan : 'free',
     status: s.status ?? 'active',
     trialEndsAt: s.trial_ends_at ?? null,
     planExpiresAt: s.plan_expires_at ?? null,

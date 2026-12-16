@@ -39,30 +39,39 @@ async function createStore(req: NextRequest) {
   }
 
   const baseRow = { owner_user_id: user.id, store_name: storeName.trim(), subdomain: cleanSubdomain }
+
+  // A free trial is given only while the master switch (main admin → Plans &
+  // features) is ON and today sits inside the chosen start/end window. The
+  // trial ends at the window's end date (or days from now if no window was
+  // set). Read the settings fresh: a cached copy in this server process must
+  // not skip a trial the owner just switched ON. Put trial_ends_at in the
+  // first insert so a new store has its trial from its very first request.
+  const trial = await loadTrialSettings(true)
+  const now = Date.now()
+  const inWindow = trial.enabled
+    && (!trial.start_at || Date.parse(trial.start_at) <= now)
+    && (!trial.end_at || Date.parse(trial.end_at) > now)
+  const trialEndsAt = inWindow
+    ? new Date(trial.end_at ? Date.parse(trial.end_at) : now + trial.days * 86400_000).toISOString()
+    : null
+  const withTrial = trialEndsAt ? { ...baseRow, trial_ends_at: trialEndsAt } : baseRow
+
   let { data: store, error: storeError } = await admin
     .from('stores')
-    .insert({ ...baseRow, admin_path: 'admin' })
+    .insert({ ...withTrial, admin_path: 'admin' })
     .select()
     .single()
 
-  // The admin_path column comes from a newer migration — if it isn't in the
-  // database yet, create the store without it rather than failing.
+  // admin_path and trial_ends_at come from newer migrations — if they aren't in
+  // the database yet, create the store without them rather than failing.
   if (storeError && /admin_path/.test(storeError.message)) {
-    ;({ data: store, error: storeError } = await admin.from('stores').insert(baseRow).select().single())
+    ;({ data: store, error: storeError } = await admin.from('stores').insert(withTrial).select().single())
   }
-  // A free trial is only given while the master switch (main admin → Plans & features) is ON
-  // and today sits inside the chosen start/end window. The trial then ends at the
-  // window's end date (or days from now if no window was set), so every merchant
-  // sees the same countdown.
-  if (store && !storeError) {
-    const trial = await loadTrialSettings()
-    const now = Date.now()
-    const inWindow = trial.enabled
-      && (!trial.start_at || Date.parse(trial.start_at) <= now)
-      && (!trial.end_at || Date.parse(trial.end_at) > now)
-    if (inWindow) {
-      const end = trial.end_at ? Date.parse(trial.end_at) : now + trial.days * 86400_000
-      await admin.from('stores').update({ trial_ends_at: new Date(end).toISOString() }).eq('id', store.id)
+  if (storeError && /trial_ends_at/.test(storeError.message)) {
+    console.error('stores.trial_ends_at is missing — run supabase-migration-platform-admin.sql')
+    ;({ data: store, error: storeError } = await admin.from('stores').insert({ ...baseRow, admin_path: 'admin' }).select().single())
+    if (storeError && /admin_path/.test(storeError.message)) {
+      ;({ data: store, error: storeError } = await admin.from('stores').insert(baseRow).select().single())
     }
   }
 

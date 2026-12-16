@@ -6,6 +6,15 @@ import { loadTrialSettings, loadProLockSettings, loadPaymentSettings, clearPlatf
 export const dynamic = 'force-dynamic'
 const notFound = () => NextResponse.json({ error: 'Not found' }, { status: 404 })
 
+// A plain date from <input type="date"> ("2026-12-16") has no time zone.
+// The start of a window means the start of that day, and the end means the
+// very end of that day, so a window that ends "today" still works today.
+function parseDateValue(v: string, endOfDay: boolean): number {
+  const s = v.trim()
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return Date.parse(`${s}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}Z`)
+  return Date.parse(s)
+}
+
 export async function GET() {
   if (!(await getPlatformAdmin())) return notFound()
   return NextResponse.json({
@@ -31,7 +40,7 @@ export async function PUT(req: NextRequest) {
   if (body.start_at !== undefined) {
     if (body.start_at === null || body.start_at === '') start_at = null
     else {
-      const t = Date.parse(String(body.start_at))
+      const t = parseDateValue(String(body.start_at), false)
       if (!Number.isFinite(t)) return NextResponse.json({ error: 'Invalid start date' }, { status: 400 })
       start_at = new Date(t).toISOString()
     }
@@ -40,7 +49,7 @@ export async function PUT(req: NextRequest) {
   if (body.end_at !== undefined) {
     if (body.end_at === null || body.end_at === '') end_at = null
     else {
-      const t = Date.parse(String(body.end_at))
+      const t = parseDateValue(String(body.end_at), true)
       if (!Number.isFinite(t)) return NextResponse.json({ error: 'Invalid end date' }, { status: 400 })
       end_at = new Date(t).toISOString()
     }
