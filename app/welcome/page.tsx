@@ -16,6 +16,7 @@ import DarkModeToggle from '@/components/store/DarkModeToggle'
 import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
 import { loadLanding } from '@/lib/landing'
+import { loadPaymentSettings } from '@/lib/platformSettings'
 import type { IconKey } from '@/lib/landingDefaults'
 
 export const dynamic = 'force-dynamic'
@@ -42,6 +43,7 @@ export default async function PlatformLandingPage() {
   const { data: { user } } = await supabaseServer().auth.getUser()
   const store = user ? await getOwnedStore() : null
   const c = await loadLanding()   // text edited in the main admin → Landing page
+  const paymentsOpen = (await loadPaymentSettings()).enabled   // false = paid plans are coming soon
 
   // Signed-in merchant: swap every "log in / sign up" prompt for direct
   // links into their own store, instead of asking them to sign up again.
@@ -197,6 +199,20 @@ export default async function PlatformLandingPage() {
               <h2 className="font-display text-3xl md:text-4xl font-semibold">{c.pricing.title}</h2>
               {c.pricing.subtitle && <p className="mt-3 text-ink-secondary">{c.pricing.subtitle}</p>}
             </Reveal>
+
+            {!paymentsOpen && (
+              <Reveal>
+                <div className="rounded-3xl border border-brand-200 bg-gradient-to-r from-brand-50 via-surface-0 to-amber-50 p-6 md:p-7 mb-9 text-center">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide bg-brand-600 text-white px-3 py-1 rounded-full">
+                    Coming soon
+                  </span>
+                  <p className="font-display text-2xl font-semibold mt-3">Every Pro feature is free during our launch</p>
+                  <p className="text-sm text-ink-secondary mt-1 max-w-xl mx-auto">
+                    Paid plans are coming soon. Create your store now and use the premium themes, background videos and more at no cost. When paid plans open, you will see the price here first.
+                  </p>
+                </div>
+              </Reveal>
+            )}
 
             <div className={`grid gap-5 ${c.pricing.plans.length >= 3 ? 'md:grid-cols-3' : c.pricing.plans.length === 2 ? 'md:grid-cols-2 max-w-3xl mx-auto' : 'max-w-md mx-auto'}`}>
               {c.pricing.plans.map((plan, i) => (

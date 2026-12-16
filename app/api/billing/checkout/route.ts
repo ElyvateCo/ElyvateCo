@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
-import { loadPlanPrices } from '@/lib/platformSettings'
+import { loadPlanPrices, loadPaymentSettings } from '@/lib/platformSettings'
 import { uddoktaConfigured, uddoktaCreateCharge, uddoktaMissingMessage } from '@/lib/billing/uddokta'
 import { getRequestOrigin } from '@/lib/requestOrigin'
 import { getIP, limits } from '@/lib/rateLimit'
@@ -24,6 +24,10 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}))
   const plan = body.plan === 'business' ? 'business' : body.plan === 'pro' ? 'pro' : null
   if (!plan) return NextResponse.json({ error: 'Choose Pro or Business' }, { status: 400 })
+  // Paid plans are switched off in the main admin → Billing (coming soon).
+  if (!(await loadPaymentSettings()).enabled) {
+    return NextResponse.json({ error: 'Paid plans are coming soon. You can use Pro for free during the launch trial.' }, { status: 503 })
+  }
   if (!uddoktaConfigured()) return NextResponse.json({ error: uddoktaMissingMessage() }, { status: 503 })
 
   const prices = await loadPlanPrices()

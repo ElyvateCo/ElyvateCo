@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { getPlatformAdmin } from '@/lib/platformAdmin'
-import { loadTrialSettings, loadProLockSettings, clearPlatformSettingsCache } from '@/lib/platformSettings'
+import { loadTrialSettings, loadProLockSettings, loadPaymentSettings, clearPlatformSettingsCache } from '@/lib/platformSettings'
 
 export const dynamic = 'force-dynamic'
 const notFound = () => NextResponse.json({ error: 'Not found' }, { status: 404 })
 
 export async function GET() {
   if (!(await getPlatformAdmin())) return notFound()
-  return NextResponse.json({ trial: await loadTrialSettings(true), lock: await loadProLockSettings(true) })
+  return NextResponse.json({
+    trial: await loadTrialSettings(true),
+    lock: await loadProLockSettings(true),
+    payments: await loadPaymentSettings(true),
+  })
 }
 
 // The master free-trial switch: ON gives every store with an active trial Pro
@@ -65,10 +69,23 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: /platform_settings/.test(lockError.message) ? 'Run supabase-migration-round3.sql first' : lockError.message }, { status: 500 })
     }
   }
+  // The payments switch (paid plans open / coming soon). Optional in the body.
+  let paymentsOpen: boolean | null = null
+  if (body.paymentsOpen !== undefined) {
+    paymentsOpen = body.paymentsOpen === true
+    const { error: payError } = await supabaseAdmin().from('platform_settings').upsert(
+      { key: 'payments_open', value: { enabled: paymentsOpen }, updated_at: new Date().toISOString() },
+      { onConflict: 'key' },
+    )
+    if (payError) {
+      return NextResponse.json({ error: /platform_settings/.test(payError.message) ? 'Run supabase-migration-round3.sql first' : payError.message }, { status: 500 })
+    }
+  }
   clearPlatformSettingsCache()
   return NextResponse.json({
     ok: true,
     trial: { enabled, days, start_at, end_at },
     lock: lockEnabled === null ? await loadProLockSettings(true) : { enabled: lockEnabled },
+    payments: paymentsOpen === null ? await loadPaymentSettings(true) : { enabled: paymentsOpen },
   })
 }

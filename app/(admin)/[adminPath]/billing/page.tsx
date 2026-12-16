@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Check, CreditCard, ShieldCheck, Clock } from 'lucide-react'
+import { Check, CreditCard, ShieldCheck, Clock, Sparkles } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { fetchJson } from '@/lib/fetchJson'
 
@@ -29,7 +29,7 @@ const PERKS: Record<'pro' | 'business', string[]> = {
 }
 
 export default function BillingPage() {
-  const [data, setData] = useState<{ plan: Plan; expiresAt: string | null; prices: Prices; configured: boolean; orders: Order[] } | null>(null)
+  const [data, setData] = useState<{ plan: Plan; expiresAt: string | null; trialEndsAt: string | null; trialActive: boolean; prices: Prices; configured: boolean; paymentsOpen: boolean; orders: Order[] } | null>(null)
   const [busy, setBusy] = useState<'pro' | 'business' | null>(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState<string | null>(null)
@@ -58,6 +58,8 @@ export default function BillingPage() {
   const planName = (p: Plan) => (p === 'business' ? 'Business' : p === 'pro' ? 'Pro' : 'Free')
   const active = data?.plan ?? 'free'
   const daysLeft = data?.expiresAt ? Math.ceil((new Date(data.expiresAt).getTime() - Date.now()) / 86400_000) : null
+  const trialDaysLeft = data?.trialEndsAt ? Math.ceil((new Date(data.trialEndsAt).getTime() - Date.now()) / 86400_000) : null
+  const comingSoon = !!data && !data.paymentsOpen
 
   return (
     <div>
@@ -103,7 +105,34 @@ export default function BillingPage() {
             )}
           </div>
 
-          {!data.configured && (
+          {comingSoon ? (
+            <div className="rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-50 via-surface-0 to-amber-50 p-6 mb-5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide bg-brand-600 text-white px-3 py-1 rounded-full">
+                <Sparkles size={12} /> Coming soon
+              </span>
+              <h2 className="font-display text-2xl font-semibold mt-3">Pro is coming soon</h2>
+              <p className="text-sm text-ink-secondary mt-1 max-w-xl">
+                Right now you can use every Pro feature <span className="font-semibold text-ink-primary">free</span> during our launch. When paid plans open, the price will appear here. No card is needed today, and nothing charges you by itself.
+              </p>
+              {data.trialActive && data.trialEndsAt && trialDaysLeft !== null && trialDaysLeft > 0 && (
+                <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 bg-surface-0 border border-brand-200 rounded-full px-3 py-1.5">
+                  <Clock size={14} /> Free Pro trial · {trialDaysLeft} day{trialDaysLeft === 1 ? '' : 's'} left · ends {day(data.trialEndsAt)}
+                </p>
+              )}
+              <div className="grid sm:grid-cols-2 gap-4 mt-5">
+                {(['pro', 'business'] as const).map(p => (
+                  <div key={p} className="bg-surface-0/80 border border-surface-200 rounded-2xl p-4">
+                    <p className="font-semibold text-sm">{planName(p)} will include</p>
+                    <ul className="space-y-1.5 text-xs text-ink-secondary mt-2">
+                      {PERKS[p].map(item => (
+                        <li key={item} className="flex items-start gap-2"><Check size={13} className="text-green-600 mt-0.5 shrink-0" />{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : !data.configured && (
             <div className="rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 p-4 text-sm mb-5">
               Online payment is not switched on yet. Ask Elyvate support to finish the payment setup.
             </div>
@@ -120,8 +149,8 @@ export default function BillingPage() {
                     <p className="font-semibold text-lg">{planName(p)}</p>
                     {current && <span className="text-[11px] font-semibold bg-green-100 text-green-700 px-2 py-1 rounded-full">Your plan</span>}
                   </div>
-                  <p className="font-display text-3xl font-semibold mt-2">{money(price)}</p>
-                  <p className="text-xs text-ink-secondary mb-3">for {days} days</p>
+                  <p className="font-display text-3xl font-semibold mt-2">{comingSoon ? 'Coming soon' : money(price)}</p>
+                  <p className="text-xs text-ink-secondary mb-3">{comingSoon ? 'Price will be announced' : `for ${days} days`}</p>
                   <ul className="space-y-2 text-sm text-ink-secondary">
                     {PERKS[p].map(item => (
                       <li key={item} className="flex items-start gap-2"><Check size={15} className="text-green-600 mt-0.5 shrink-0" />{item}</li>
@@ -129,21 +158,23 @@ export default function BillingPage() {
                   </ul>
                   <button
                     onClick={() => pay(p)}
-                    disabled={busy !== null || !data.configured}
+                    disabled={busy !== null || !data.configured || comingSoon}
                     className="btn-primary w-full mt-5 disabled:opacity-50 inline-flex items-center justify-center gap-2"
                   >
-                    <CreditCard size={16} />
-                    {busy === p ? 'Opening payment…' : current ? 'Add more days' : `Get ${planName(p)}`}
+                    {comingSoon ? <Sparkles size={16} /> : <CreditCard size={16} />}
+                    {comingSoon ? 'Coming soon' : busy === p ? 'Opening payment…' : current ? 'Add more days' : `Get ${planName(p)}`}
                   </button>
                 </div>
               )
             })}
           </div>
 
-          <p className="text-xs text-ink-secondary mt-4 flex items-start gap-2">
-            <ShieldCheck size={14} className="mt-0.5 shrink-0" />
-            Pay with bKash, Nagad or Rocket on UddoktaPay. The money goes straight to Elyvate. Your plan starts after the payment is confirmed. No card is needed and nothing renews by itself.
-          </p>
+          {!comingSoon && (
+            <p className="text-xs text-ink-secondary mt-4 flex items-start gap-2">
+              <ShieldCheck size={14} className="mt-0.5 shrink-0" />
+              Pay with bKash, Nagad or Rocket on UddoktaPay. The money goes straight to Elyvate. Your plan starts after the payment is confirmed. No card is needed and nothing renews by itself.
+            </p>
+          )}
 
           <h2 className="font-semibold mt-8 mb-3">Payment history</h2>
           {data.orders.length === 0 ? (

@@ -20,6 +20,9 @@ export default function BillingPage() {
   const [earned, setEarned] = useState(0)
   const [paidCount, setPaidCount] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [paymentsOpen, setPaymentsOpen] = useState(false)
+  const [paymentsReady, setPaymentsReady] = useState(false)
+  const [payBusy, setPayBusy] = useState(false)
 
   function load() {
     fetchJson('/api/rafiixr/billing').then(r => {
@@ -31,7 +34,27 @@ export default function BillingPage() {
       setPaidCount(Number(r.data.paidCount) || 0)
     })
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    fetchJson('/api/rafiixr/settings').then(r => {
+      const p = r.data.payments as { enabled: boolean } | undefined
+      if (r.ok && p) { setPaymentsOpen(p.enabled); setPaymentsReady(true) }
+    })
+  }, [])
+
+  async function togglePayments() {
+    setPayBusy(true)
+    const r = await fetchJson('/api/rafiixr/settings', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paymentsOpen: !paymentsOpen }),
+    })
+    setPayBusy(false)
+    if (!r.ok) { toast.error(String(r.data.error || 'Could not save')); return }
+    const p = r.data.payments as { enabled: boolean } | undefined
+    const next = p?.enabled ?? !paymentsOpen
+    setPaymentsOpen(next)
+    toast.success(next ? 'Paid plans are OPEN' : 'Paid plans are set to coming soon')
+  }
 
   async function save() {
     if (!prices) return
@@ -61,6 +84,25 @@ export default function BillingPage() {
     <div>
       <h1 className="font-display text-2xl font-semibold mb-1">Billing</h1>
       <p className="text-sm text-ink-secondary mb-5">Set the price of each paid plan and see what merchants paid.</p>
+
+      {paymentsReady && (
+        <div className={`rounded-2xl p-4 mb-5 border-2 ${paymentsOpen ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'}`}>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold">Paid plans · {paymentsOpen ? 'OPEN' : 'COMING SOON'}</p>
+              <p className="text-xs mt-1 text-ink-secondary">
+                {paymentsOpen
+                  ? 'Merchants see the plan cards and can pay. This still needs UddoktaPay to be connected below.'
+                  : 'Merchants see an attractive "Pro is coming soon" page in their Billing tab. They can use Pro free during the trial. No payment can start.'}
+              </p>
+            </div>
+            <button onClick={togglePayments} disabled={payBusy}
+              className={`shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-60 ${paymentsOpen ? 'bg-white text-red-600 border border-red-200' : 'bg-brand-600 text-white'}`}>
+              {paymentsOpen ? 'Switch to coming soon' : 'Open paid plans'}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className={`rounded-2xl p-4 mb-5 border ${configured ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'}`}>
         <p className="font-semibold text-sm flex items-center gap-2"><Wallet size={16} /> UddoktaPay is {configured ? 'connected' : 'not connected'}</p>

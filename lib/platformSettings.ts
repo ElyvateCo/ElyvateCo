@@ -44,6 +44,26 @@ export async function loadTrialSettings(force = false): Promise<TrialSettings> {
 export function clearPlatformSettingsCache() {
   cache = null
   lockCache = null
+  paymentCache = null
+}
+
+// ── Payments switch ────────────────────────────────────────────────────────
+// OFF (default) = paid plans are "coming soon": merchants see a friendly
+// coming-soon page and no checkout can start. ON = the normal UddoktaPay flow
+// runs (and still needs the UddoktaPay keys).
+export type PaymentSettings = { enabled: boolean }
+let paymentCache: { at: number; pay: PaymentSettings } | null = null
+
+export async function loadPaymentSettings(force = false): Promise<PaymentSettings> {
+  if (!force && paymentCache && Date.now() - paymentCache.at < 15_000) return paymentCache.pay
+  let pay: PaymentSettings = { enabled: false }
+  try {
+    const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'payments_open').maybeSingle()
+    const v = data?.value as { enabled?: unknown } | undefined
+    if (v) pay = { enabled: v.enabled === true }
+  } catch { /* use defaults */ }
+  paymentCache = { at: Date.now(), pay }
+  return pay
 }
 
 // ── Pro lock ───────────────────────────────────────────────────────────────
