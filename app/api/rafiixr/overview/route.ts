@@ -47,13 +47,13 @@ export async function GET() {
 
   const now = Date.now()
   const trialSettings = await loadTrialSettings()
-  const trialsOn = trialSettings.enabled && trialWindowActive(trialSettings)
+  const trialLive = trialSettings.enabled && trialWindowActive(trialSettings)
   const plans = { free: 0, pro: 0, business: 0, trial: 0, suspended: 0 }
   for (const s of planRows.data ?? []) {
     if (s.plan === 'pro') plans.pro++
     else if (s.plan === 'business') plans.business++
-    // Global trial: every store without a paid plan is on trial while it is live.
-    else if (trialsOn) plans.trial++
+    // Trial: 'all' covers every free store; 'new' uses each store's own end date.
+    else if (trialLive && (trialSettings.mode === 'all' || (s.trial_ends_at && new Date(s.trial_ends_at).getTime() > now))) plans.trial++
     else plans.free++
     if (s.status === 'suspended') plans.suspended++
   }

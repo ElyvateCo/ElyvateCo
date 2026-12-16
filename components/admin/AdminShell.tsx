@@ -73,13 +73,13 @@ function TrialNotice({ trialEndsAt, adminPath }: { trialEndsAt: string | null; a
   )
 }
 
-// Shown when the platform has locked Pro items and this store is on Free.
-// The saved design is kept, so paying turns everything back on.
+// Shown when this store is on the free version (no paid plan and no active
+// trial). The saved design is kept, so paying or a trial turns it back on.
 function ProLockedNotice({ adminPath }: { adminPath: string }) {
   return (
     <div className="rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
       <p>
-        <span className="font-semibold">Pro is locked on this store.</span> Premium themes, background video, custom font and online payments are off. Your saved design is kept. Orders and products are not affected.
+        <span className="font-semibold">This store is on the free version.</span> Premium themes, background video, custom font and online payments are off until the free trial is on or you get a paid plan. Your saved design is kept. Orders and products are not affected.
       </p>
       <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-current/20 font-semibold">
         See plans

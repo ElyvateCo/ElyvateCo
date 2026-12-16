@@ -58,8 +58,9 @@ export const getStoreAppearance = cache(async (): Promise<StoreAppearance> => {
     : [{ data: null }, { data: null }]
   const s = (settingsRes.data ?? {}) as Record<string, unknown>
 
-  // Pro lock: an unpaid store falls back to the free look. The saved theme,
-  // font and video stay in the database, so paying turns them back on.
+  // Free version (no paid plan and no active trial): the storefront falls
+  // back to the free look. The saved theme, font and video stay in the
+  // database, so paying or a trial turns them back on.
   const proLocked = store
     ? await isProLocked({ plan: store.plan, trial_ends_at: store.trial_ends_at ?? null, plan_expires_at: store.plan_expires_at ?? null })
     : false

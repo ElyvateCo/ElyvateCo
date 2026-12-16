@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { DEFAULT_FEATURES, type Feature, type Plan } from '@/lib/planDefaults'
-import { loadTrialSettings, trialWindowActive, loadProLockSettings } from '@/lib/platformSettings'
+import { loadTrialSettings, trialWindowActive, type TrialMode } from '@/lib/platformSettings'
 
 const ORDER: Record<Plan, number> = { free: 0, pro: 1, business: 2 }
 const PLAN_NAME: Record<Plan, string> = { free: 'Free', pro: 'Pro', business: 'Business' }
@@ -28,35 +28,38 @@ export async function loadFeatures(force = false): Promise<Feature[]> {
 
 export function clearFeatureCache() { cache = null }
 
-// The master free-trial switch (main admin → Plans & features) applies to
-// EVERY store: while it is ON and today sits inside the start/end window,
-// every store without a paid plan gets Pro features. When it goes OFF (or
-// the window ends), every free store loses the trial at once. Paid plans
-// also have an end date: once it passes, the store is Free again until it
-// renews.
-export function effectivePlan(store: StoreLike, trialActive = false): Plan {
+// The free-trial switch (main admin → Plans & features) has two modes:
+//   'new' = only stores created during the live window (with a future
+//           trial_ends_at) get Pro features;
+//   'all' = every store without a paid plan gets Pro features, old and new.
+// When the switch is OFF, or the window ends, no store is on trial and every
+// free store falls back to the free version. Paid plans also have an end
+// date: once it passes, the store is Free again until it renews.
+export function effectivePlan(store: StoreLike, trialActive = false, trialMode: TrialMode = 'new'): Plan {
   let plan = (['free', 'pro', 'business'].includes(String(store.plan)) ? store.plan : 'free') as Plan
   if (plan !== 'free' && store.plan_expires_at && new Date(store.plan_expires_at).getTime() <= Date.now()) plan = 'free'
-  if (trialActive && plan === 'free') return 'pro'
+  if (trialActive && plan === 'free') {
+    if (trialMode === 'all') return 'pro'
+    if (store.trial_ends_at && new Date(store.trial_ends_at).getTime() > Date.now()) return 'pro'
+  }
   return plan
 }
 
-export async function isTrialLive(): Promise<boolean> {
+async function trialNow(): Promise<{ live: boolean; mode: TrialMode; endAt: string | null }> {
   const t = await loadTrialSettings()
-  return t.enabled && trialWindowActive(t)
+  return { live: t.enabled && trialWindowActive(t), mode: t.mode, endAt: t.end_at }
 }
 
 async function planOf(store: StoreLike): Promise<Plan> {
-  return effectivePlan(store, await isTrialLive())
+  const t = await trialNow()
+  return effectivePlan(store, t.live, t.mode)
 }
 
-// True when the main admin has locked Pro items and this store has no paid
-// plan and no active trial. Stores inside a trial are Pro, so never locked.
-// Used by the storefront to fall back to the free look and by the admin to
-// show the "Pro is locked" notice.
+// True when this store is on the free version right now (no paid plan and
+// no active trial). Pro items are then off: the storefront shows the free
+// theme and no background video, and the admin shows the free-version notice.
+// Saved design choices are kept, so paying or a trial turns them back on.
 export async function isProLocked(store: StoreLike): Promise<boolean> {
-  const lock = await loadProLockSettings()
-  if (!lock.enabled) return false
   return (await planOf(store)) === 'free'
 }
 

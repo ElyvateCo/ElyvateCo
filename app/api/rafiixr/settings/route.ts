@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { getPlatformAdmin } from '@/lib/platformAdmin'
-import { loadTrialSettings, loadProLockSettings, loadPaymentSettings, clearPlatformSettingsCache } from '@/lib/platformSettings'
+import { loadTrialSettings, loadPaymentSettings, clearPlatformSettingsCache } from '@/lib/platformSettings'
 
 export const dynamic = 'force-dynamic'
 const notFound = () => NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -19,15 +19,15 @@ export async function GET() {
   if (!(await getPlatformAdmin())) return notFound()
   return NextResponse.json({
     trial: await loadTrialSettings(true),
-    lock: await loadProLockSettings(true),
     payments: await loadPaymentSettings(true),
   })
 }
 
-// The master free-trial switch: ON gives EVERY store without a paid plan Pro
-// features (old and new); OFF turns the free trial off for every store at
-// once. start_at / end_at define the launch window. Leave them null to keep
-// it on until the switch is turned OFF.
+// The free-trial switch has two modes: 'new' gives a trial only to stores
+// created during the live window; 'all' gives it to every store without a
+// paid plan (old and new). OFF turns the trial off for every store, and every
+// free store falls back to the free version. start_at / end_at define the
+// launch window. Leave them null to keep it on until the switch is turned OFF.
 export async function PUT(req: NextRequest) {
   if (!(await getPlatformAdmin())) return notFound()
   const body = await req.json().catch(() => ({}))
@@ -35,6 +35,8 @@ export async function PUT(req: NextRequest) {
   const days = body.days === undefined ? current.days : Number(body.days)
   if (!Number.isInteger(days) || days < 1 || days > 365) return NextResponse.json({ error: 'Trial length must be 1 to 365 days' }, { status: 400 })
   const enabled = body.enabled === undefined ? current.enabled : body.enabled === true
+  const mode = body.mode === undefined ? current.mode : body.mode === 'all' ? 'all' : body.mode === 'new' ? 'new' : null
+  if (mode === null) return NextResponse.json({ error: 'Trial mode must be new or all' }, { status: 400 })
 
   let start_at = current.start_at
   if (body.start_at !== undefined) {
@@ -59,24 +61,11 @@ export async function PUT(req: NextRequest) {
   }
 
   const { error } = await supabaseAdmin().from('platform_settings').upsert(
-    { key: 'free_trial', value: { enabled, days, start_at, end_at }, updated_at: new Date().toISOString() },
+    { key: 'free_trial', value: { enabled, days, start_at, end_at, mode }, updated_at: new Date().toISOString() },
     { onConflict: 'key' },
   )
   if (error) {
     return NextResponse.json({ error: /platform_settings/.test(error.message) ? 'Run supabase-migration-round3.sql first' : error.message }, { status: 500 })
-  }
-  // The Pro lock switch is optional in the body. Only touched when sent, so
-  // the trial card and the lock card can each save without the other.
-  let lockEnabled: boolean | null = null
-  if (body.proLock !== undefined) {
-    lockEnabled = body.proLock === true
-    const { error: lockError } = await supabaseAdmin().from('platform_settings').upsert(
-      { key: 'pro_lock', value: { enabled: lockEnabled }, updated_at: new Date().toISOString() },
-      { onConflict: 'key' },
-    )
-    if (lockError) {
-      return NextResponse.json({ error: /platform_settings/.test(lockError.message) ? 'Run supabase-migration-round3.sql first' : lockError.message }, { status: 500 })
-    }
   }
   // The payments switch (paid plans open / coming soon). Optional in the body.
   let paymentsOpen: boolean | null = null
@@ -93,8 +82,7 @@ export async function PUT(req: NextRequest) {
   clearPlatformSettingsCache()
   return NextResponse.json({
     ok: true,
-    trial: { enabled, days, start_at, end_at },
-    lock: lockEnabled === null ? await loadProLockSettings(true) : { enabled: lockEnabled },
+    trial: { enabled, days, start_at, end_at, mode },
     payments: paymentsOpen === null ? await loadPaymentSettings(true) : { enabled: paymentsOpen },
   })
 }

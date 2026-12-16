@@ -38,10 +38,12 @@ export default async function AdminLayout({
   const storeLabel = storeUrl.startsWith('http') ? storeUrl.replace(/^https?:\/\//, '') : `Store address: ${store.subdomain}`
 
   const trialSettings = await loadTrialSettings()
-  // The master switch is global: every store without a paid plan is on trial
-  // while it is live. A store already on a paid plan does not see a trial.
-  const trialActive = trialSettings.enabled && trialWindowActive(trialSettings) && effectivePlan(store, false) === 'free'
-  const trialEndsAt = trialSettings.end_at ?? store.trial_ends_at ?? null
+  // Trial is live only for stores in the current mode: 'all' = every store
+  // without a paid plan; 'new' = stores with their own future trial end date.
+  const trialLive = trialSettings.enabled && trialWindowActive(trialSettings)
+  const storeIsFree = effectivePlan(store, false) === 'free'
+  const trialActive = trialLive && storeIsFree && (trialSettings.mode === 'all' || (!!store.trial_ends_at && new Date(store.trial_ends_at).getTime() > Date.now()))
+  const trialEndsAt = trialSettings.mode === 'all' ? (trialSettings.end_at ?? store.trial_ends_at ?? null) : (store.trial_ends_at ?? trialSettings.end_at ?? null)
   const proLocked = await isProLocked(store)
 
   return (

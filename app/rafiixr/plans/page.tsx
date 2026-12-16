@@ -71,7 +71,8 @@ function FeatureCard({ f, onSaved }: { f: Feature; onSaved: () => void }) {
   )
 }
 
-type TrialData = { enabled: boolean; days: number; start_at?: string | null; end_at?: string | null }
+type TrialMode = 'new' | 'all'
+type TrialData = { enabled: boolean; days: number; start_at?: string | null; end_at?: string | null; mode?: TrialMode }
 
 // Show the date in the owner's own time zone, not UTC.
 function toInputDate(iso: string | null): string {
@@ -95,6 +96,7 @@ function dateInputToIso(v: string, endOfDay: boolean): string | null {
 
 function TrialCard() {
   const [enabled, setEnabled] = useState(false)
+  const [mode, setMode] = useState<TrialMode>('new')
   const [days, setDays] = useState('14')
   const [startAt, setStartAt] = useState('')
   const [endAt, setEndAt] = useState('')
@@ -104,7 +106,7 @@ function TrialCard() {
   const [busy, setBusy] = useState(false)
 
   function apply(t: TrialData) {
-    setEnabled(t.enabled); setDays(String(t.days))
+    setEnabled(t.enabled); setMode(t.mode === 'all' ? 'all' : 'new'); setDays(String(t.days))
     setStartIso(t.start_at ?? null); setEndIso(t.end_at ?? null)
     setStartAt(toInputDate(t.start_at ?? null)); setEndAt(toInputDate(t.end_at ?? null))
   }
@@ -116,10 +118,11 @@ function TrialCard() {
     })
   }, [])
 
-  async function save(next: { enabled?: boolean; days?: string }) {
+  async function save(next: { enabled?: boolean; mode?: TrialMode; days?: string }) {
     setBusy(true)
     const body: Record<string, unknown> = {
       enabled: next.enabled ?? enabled,
+      mode: next.mode ?? mode,
       days: next.days ?? days,
       start_at: dateInputToIso(startAt, false),
       end_at: dateInputToIso(endAt, true),
@@ -141,6 +144,7 @@ function TrialCard() {
   const ended = enabled && !!endIso && Date.parse(endIso) <= now
   const liveNow = enabled && !startsLater && !ended
   const fmt = (iso: string | null) => iso ? new Date(iso).toLocaleString() : ''
+  const scope = mode === 'all' ? 'all stores (old and new)' : 'new stores only'
   return (
     <div className={`rounded-2xl shadow-card p-4 mb-5 border-2 ${liveNow ? 'bg-green-50 border-green-200' : enabled ? 'bg-amber-50 border-amber-200' : 'bg-white border-surface-200'}`}>
       <div className="flex items-center justify-between gap-3">
@@ -151,10 +155,10 @@ function TrialCard() {
           </p>
           <p className="text-xs text-ink-secondary mt-0.5">
             {liveNow
-              ? 'Every store without a paid plan (old and new) gets Pro features now. Turn it OFF to end the free trial for all stores at once.'
+              ? `Free trial is for ${scope}. Every store on trial has all Pro items. Turn it OFF to end the free trial for all stores at once.`
               : enabled
                 ? 'The window is not live, so no store gets the free trial right now.'
-                : 'Every store is without a free trial. Turn it ON to give the free trial to all stores at once.'}
+                : 'Every store without a paid plan is on the free version (Pro items off). Turn it ON to start the free trial.'}
           </p>
           {startsLater && (
             <p className="text-xs font-semibold text-amber-800 mt-1">
@@ -163,14 +167,18 @@ function TrialCard() {
           )}
           {ended && (
             <p className="text-xs font-semibold text-amber-800 mt-1">
-              The window ended on {fmt(endIso)}. All stores lost the free trial. Clear the end date or pick a later one to turn it back on.
+              The window ended on {fmt(endIso)}. All free stores lost their trial and Pro items. Clear the end date or pick a later one to turn it back on.
             </p>
           )}
           {liveNow && (
-            <p className="text-xs text-green-800 mt-1">
-              {endIso
-                ? `All stores without a paid plan have Pro until ${fmt(endIso)}.`
-                : 'All stores without a paid plan have Pro until you turn this OFF.'}
+            <p className="text-xs font-semibold text-green-800 mt-1">
+              {mode === 'all'
+                ? endIso
+                  ? `All stores without a paid plan have Pro until ${fmt(endIso)}.`
+                  : 'All stores without a paid plan have Pro until you turn this OFF.'
+                : endIso
+                  ? `New stores get Pro until ${fmt(endIso)}. Old stores keep the free version.`
+                  : 'New stores get Pro until you turn this OFF. Old stores keep the free version.'}
             </p>
           )}
         </div>
@@ -180,6 +188,13 @@ function TrialCard() {
         </button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+        <div>
+          <label className="label">Trial for</label>
+          <select className="input" value={mode} onChange={e => setMode(e.target.value as TrialMode)}>
+            <option value="new">New stores only</option>
+            <option value="all">All stores (old and new)</option>
+          </select>
+        </div>
         <div>
           <label className="label">Trial length (days)</label>
           <input className="input" type="number" min="1" max="365" value={days} onChange={e => setDays(e.target.value)} />
@@ -194,57 +209,8 @@ function TrialCard() {
         </div>
       </div>
       <div className="mt-3 flex items-center gap-2">
-        <button onClick={() => save({})} disabled={busy} className="btn-outline !px-4 !py-2.5 text-sm">Save dates</button>
+        <button onClick={() => save({})} disabled={busy} className="btn-outline !px-4 !py-2.5 text-sm">Save settings</button>
         <p className="text-[11px] text-ink-muted">Leave both empty to keep the trial on until you turn it OFF. Set dates for a fixed launch window. "Days" is saved on each new store as its trial end date.</p>
-      </div>
-    </div>
-  )
-}
-
-// Locks every Pro item on stores that have no paid plan and no active trial.
-// Saved themes and settings are kept, so paying turns them back on.
-function ProLockCard() {
-  const [enabled, setEnabled] = useState(false)
-  const [ready, setReady] = useState(false)
-  const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    fetchJson('/api/rafiixr/settings').then(r => {
-      const l = r.data.lock as { enabled: boolean } | undefined
-      if (r.ok && l) { setEnabled(l.enabled); setReady(true) }
-    })
-  }, [])
-
-  async function toggle() {
-    setBusy(true)
-    const r = await fetchJson('/api/rafiixr/settings', {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ proLock: !enabled }),
-    })
-    setBusy(false)
-    if (!r.ok) { toast.error(String(r.data.error || 'Could not save')); return }
-    const l = r.data.lock as { enabled: boolean } | undefined
-    const next = l?.enabled ?? !enabled
-    setEnabled(next)
-    toast.success(next ? 'Pro lock is ON' : 'Pro lock is OFF')
-  }
-
-  if (!ready) return null
-  return (
-    <div className={`rounded-2xl shadow-card p-4 mb-5 border-2 ${enabled ? 'bg-amber-50 border-amber-200' : 'bg-white border-surface-200'}`}>
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="font-semibold">Lock Pro items for unpaid stores · {enabled ? 'ON' : 'OFF'}</p>
-          <p className="text-xs text-ink-secondary mt-0.5">
-            {enabled
-              ? 'Stores on Free (no paid plan, no active trial) show the Classic theme, no background video, no custom font and no online payments. Saved choices come back after they pay.'
-              : 'Stores keep every Pro item after a trial or paid plan ends. Turn this ON before you end the trial.'}
-          </p>
-        </div>
-        <button onClick={toggle} disabled={busy}
-          className={`shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-60 ${enabled ? 'bg-white text-red-600 border border-red-200' : 'bg-brand-600 text-white'}`}>
-          {enabled ? 'Turn OFF' : 'Turn ON'}
-        </button>
       </div>
     </div>
   )
@@ -269,7 +235,6 @@ export default function PlansPage() {
         Choose what each plan gets. Changes apply to every store within seconds. Leave a limit empty for unlimited.
       </p>
       <TrialCard />
-      <ProLockCard />
       {loading ? (
         <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
       ) : (

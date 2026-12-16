@@ -1,9 +1,12 @@
 import { supabaseAdmin } from '@/lib/supabase'
 
 // Platform-wide switches, edited in the main admin (/rafiixr).
-export type TrialSettings = { enabled: boolean; days: number; start_at: string | null; end_at: string | null }
+// Trial mode: 'new' = only stores created during the trial window get the
+// trial; 'all' = every store without a paid plan (old and new) gets it.
+export type TrialMode = 'new' | 'all'
+export type TrialSettings = { enabled: boolean; days: number; start_at: string | null; end_at: string | null; mode: TrialMode }
 
-const DEFAULT_TRIAL: TrialSettings = { enabled: false, days: 14, start_at: null, end_at: null }   // the trial starts OFF
+const DEFAULT_TRIAL: TrialSettings = { enabled: false, days: 14, start_at: null, end_at: null, mode: 'new' }   // the trial starts OFF
 
 function isoOrNull(v: unknown): string | null {
   if (typeof v !== 'string' || !v.trim()) return null
@@ -26,7 +29,7 @@ export async function loadTrialSettings(_force = false): Promise<TrialSettings> 
   let trial = DEFAULT_TRIAL
   try {
     const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'free_trial').maybeSingle()
-    const v = data?.value as { enabled?: unknown; days?: unknown; start_at?: unknown; end_at?: unknown } | undefined
+    const v = data?.value as { enabled?: unknown; days?: unknown; start_at?: unknown; end_at?: unknown; mode?: unknown } | undefined
     if (v) {
       const days = Number(v.days)
       trial = {
@@ -34,6 +37,7 @@ export async function loadTrialSettings(_force = false): Promise<TrialSettings> 
         days: Number.isInteger(days) && days >= 1 && days <= 365 ? days : 14,
         start_at: isoOrNull(v.start_at),
         end_at: isoOrNull(v.end_at),
+        mode: v.mode === 'all' ? 'all' : 'new',
       }
     }
   } catch { /* use defaults */ }
@@ -60,22 +64,11 @@ export async function loadPaymentSettings(_force = false): Promise<PaymentSettin
   return pay
 }
 
-// ── Pro lock ───────────────────────────────────────────────────────────────
-// When ON, a store with no paid plan and no active trial loses every Pro item
-// on its storefront and in its admin (premium theme, background video, custom
-// font, online payments, renamed admin address). Saved choices are kept and
-// come back as soon as the store pays. OFF keeps the old behaviour.
-export type ProLockSettings = { enabled: boolean }
-
-export async function loadProLockSettings(_force = false): Promise<ProLockSettings> {
-  let lock: ProLockSettings = { enabled: false }
-  try {
-    const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'pro_lock').maybeSingle()
-    const v = data?.value as { enabled?: unknown } | undefined
-    if (v) lock = { enabled: v.enabled === true }
-  } catch { /* use defaults */ }
-  return lock
-}
+// Pro items (premium theme, background video, custom font, online payments,
+// renamed admin address) are for Pro/Business and active-trial stores only.
+// When the trial is OFF, or the window ends, every store without a paid plan
+// falls back to the free version. Saved choices are kept and come back as
+// soon as the store pays or a trial is on.
 
 // Prices of the paid plans, edited in /rafiixr → Billing. Paid as fixed-length
 // passes (e.g. 30 days of Pro), so every payment is a clear, single charge.
