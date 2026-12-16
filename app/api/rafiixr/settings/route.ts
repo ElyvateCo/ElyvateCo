@@ -24,10 +24,10 @@ export async function GET() {
   })
 }
 
-// The master free-trial switch: ON gives every store with an active trial Pro
-// features and starts a trial for each NEW store; OFF pauses all of it.
-// start_at / end_at define the launch window. Leave them null to keep the
-// old "days from signup" behaviour.
+// The master free-trial switch: ON gives EVERY store without a paid plan Pro
+// features (old and new); OFF turns the free trial off for every store at
+// once. start_at / end_at define the launch window. Leave them null to keep
+// it on until the switch is turned OFF.
 export async function PUT(req: NextRequest) {
   if (!(await getPlatformAdmin())) return notFound()
   const body = await req.json().catch(() => ({}))

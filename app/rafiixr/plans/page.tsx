@@ -150,21 +150,27 @@ function TrialCard() {
             {enabled && (startsLater ? ' · not started yet' : ended ? ' · window ended' : ' · live now')}
           </p>
           <p className="text-xs text-ink-secondary mt-0.5">
-            {enabled ? 'Every new store starts a Pro trial, and stores with an active trial get Pro features.' : 'New stores get no trial, and trials give no Pro features.'}
+            {liveNow
+              ? 'Every store without a paid plan (old and new) gets Pro features now. Turn it OFF to end the free trial for all stores at once.'
+              : enabled
+                ? 'The window is not live, so no store gets the free trial right now.'
+                : 'Every store is without a free trial. Turn it ON to give the free trial to all stores at once.'}
           </p>
           {startsLater && (
             <p className="text-xs font-semibold text-amber-800 mt-1">
-              The window starts on {fmt(startIso)}. New stores get no trial until then.
+              The window starts on {fmt(startIso)}. No store gets the free trial until then.
             </p>
           )}
           {ended && (
             <p className="text-xs font-semibold text-amber-800 mt-1">
-              The window ended on {fmt(endIso)}. New stores get no trial and stores lose Pro when their trial date passes. Clear the end date or pick a later one.
+              The window ended on {fmt(endIso)}. All stores lost the free trial. Clear the end date or pick a later one to turn it back on.
             </p>
           )}
-          {liveNow && endIso && (
+          {liveNow && (
             <p className="text-xs text-green-800 mt-1">
-              New stores get Pro until {fmt(endIso)}.
+              {endIso
+                ? `All stores without a paid plan have Pro until ${fmt(endIso)}.`
+                : 'All stores without a paid plan have Pro until you turn this OFF.'}
             </p>
           )}
         </div>
@@ -189,7 +195,7 @@ function TrialCard() {
       </div>
       <div className="mt-3 flex items-center gap-2">
         <button onClick={() => save({})} disabled={busy} className="btn-outline !px-4 !py-2.5 text-sm">Save dates</button>
-        <p className="text-[11px] text-ink-muted">Leave both empty to use "days from signup". Set both for a fixed launch window.</p>
+        <p className="text-[11px] text-ink-muted">Leave both empty to keep the trial on until you turn it OFF. Set dates for a fixed launch window. "Days" is saved on each new store as its trial end date.</p>
       </div>
     </div>
   )

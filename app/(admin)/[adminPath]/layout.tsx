@@ -5,7 +5,7 @@ import { getOwnedStore } from '@/lib/ownedStore'
 import { getCurrentStore } from '@/lib/currentStore'
 import { getPublicStoreUrl } from '@/lib/storeUrl'
 import { loadTrialSettings, trialWindowActive } from '@/lib/platformSettings'
-import { isProLocked } from '@/lib/plans'
+import { isProLocked, effectivePlan } from '@/lib/plans'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,7 +38,10 @@ export default async function AdminLayout({
   const storeLabel = storeUrl.startsWith('http') ? storeUrl.replace(/^https?:\/\//, '') : `Store address: ${store.subdomain}`
 
   const trialSettings = await loadTrialSettings()
-  const trialActive = trialSettings.enabled && trialWindowActive(trialSettings)
+  // The master switch is global: every store without a paid plan is on trial
+  // while it is live. A store already on a paid plan does not see a trial.
+  const trialActive = trialSettings.enabled && trialWindowActive(trialSettings) && effectivePlan(store, false) === 'free'
+  const trialEndsAt = trialSettings.end_at ?? store.trial_ends_at ?? null
   const proLocked = await isProLocked(store)
 
   return (
@@ -50,7 +53,7 @@ export default async function AdminLayout({
       adminPath={requested}
       plan={store.plan}
       planExpiresAt={store.plan_expires_at ?? null}
-      trialEndsAt={store.trial_ends_at ?? null}
+      trialEndsAt={trialEndsAt}
       trialActive={trialActive}
       proLocked={proLocked}
     >

@@ -29,8 +29,10 @@ export async function GET() {
   const expiresAt = row?.plan_expires_at ?? null
   const expired = !!expiresAt && new Date(expiresAt).getTime() <= Date.now()
 
-  const trialEndsAt = row?.trial_ends_at ?? null
-  const trialActive = trial.enabled && trialWindowActive(trial) && !!trialEndsAt && new Date(trialEndsAt).getTime() > Date.now()
+  // The master trial switch is global: every free store is on Pro trial
+  // while it is live. Its end date is the window's end date (if set).
+  const trialEndsAt = trial.end_at ?? row?.trial_ends_at ?? null
+  const trialActive = trial.enabled && trialWindowActive(trial) && (expired ? 'free' : plan) === 'free'
 
   return NextResponse.json({
     plan: expired ? 'free' : plan,
