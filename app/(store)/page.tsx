@@ -31,13 +31,17 @@ async function getCategories(storeId: string) {
 
 export default async function HomePage() {
   const store = await requireCurrentStore()
-  const [hero, products, categories, { theme, brand, showNewArrivals }] = await Promise.all([
+  const [hero, products, categories, { theme, brand, showNewArrivals, proLocked }] = await Promise.all([
     getHero(store.id), getProducts(store.id), getCategories(store.id), getStoreAppearance(),
   ])
 
+  // Background video is a Pro item: while the store is locked it falls back to
+  // the hero image. The saved video links stay in the database.
+  const heroView = proLocked && hero ? { ...hero, bg_video: null, bg_video_mobile: null } : hero
+
   return (
     <HomeView
-      hero={hero}
+      hero={heroView}
       products={products}
       categories={categories}
       theme={theme}

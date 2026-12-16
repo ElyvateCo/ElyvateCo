@@ -12,6 +12,7 @@ export type CurrentStore = {
   admin_path?: string | null
   status?: string | null
   trial_ends_at?: string | null
+  plan_expires_at?: string | null
   plan: 'free' | 'pro' | 'business'
 }
 
@@ -40,7 +41,7 @@ const BASE_COLS = 'id, store_name, subdomain, custom_domain, plan'
 // the storefront keeps working instead of showing "Store not found".
 async function findStore(field: 'subdomain' | 'custom_domain', value: string): Promise<CurrentStore | null> {
   const db = supabaseAdmin()
-  const first = await db.from('stores').select(`${BASE_COLS}, admin_path, status, trial_ends_at`).eq(field, value).maybeSingle()
+  const first = await db.from('stores').select(`${BASE_COLS}, admin_path, status, trial_ends_at, plan_expires_at`).eq(field, value).maybeSingle()
   if (!first.error) return (first.data as CurrentStore | null) ?? null
   const second = await db.from('stores').select(BASE_COLS).eq(field, value).maybeSingle()
   return (second.data as CurrentStore | null) ?? null

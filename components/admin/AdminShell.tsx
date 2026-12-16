@@ -20,6 +20,7 @@ type Props = {
   planExpiresAt?: string | null
   trialEndsAt?: string | null
   trialActive?: boolean
+  proLocked?: boolean
   children: React.ReactNode
 }
 
@@ -72,7 +73,22 @@ function TrialNotice({ trialEndsAt, adminPath }: { trialEndsAt: string | null; a
   )
 }
 
-export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel, adminPath = 'admin', plan = 'free', planExpiresAt = null, trialEndsAt = null, trialActive = false, children }: Props) {
+// Shown when the platform has locked Pro items and this store is on Free.
+// The saved design is kept, so paying turns everything back on.
+function ProLockedNotice({ adminPath }: { adminPath: string }) {
+  return (
+    <div className="rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <p>
+        <span className="font-semibold">Pro is locked on this store.</span> Premium themes, background video, custom font and online payments are off. Your saved design is kept. Orders and products are not affected.
+      </p>
+      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-current/20 font-semibold">
+        See plans
+      </a>
+    </div>
+  )
+}
+
+export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel, adminPath = 'admin', plan = 'free', planExpiresAt = null, trialEndsAt = null, trialActive = false, proLocked = false, children }: Props) {
   const router = useRouter()
   const path = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -164,6 +180,7 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full">
             <PlanNotice plan={plan} planExpiresAt={planExpiresAt} adminPath={adminPath} />
             {trialActive && <TrialNotice trialEndsAt={trialEndsAt} adminPath={adminPath} />}
+            {proLocked && <ProLockedNotice adminPath={adminPath} />}
             {children}
           </div>
         </main>

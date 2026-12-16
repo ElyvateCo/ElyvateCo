@@ -3,7 +3,8 @@ import { cache } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentStore, type CurrentStore } from '@/lib/currentStore'
 import { parseCssSafeUrl } from '@/lib/mediaLinks'
-import { getTheme, isThemeKey } from '@/lib/themes/registry'
+import { getTheme, isThemeKey, DEFAULT_THEME_KEY } from '@/lib/themes/registry'
+import { isProLocked } from '@/lib/plans'
 import type { ThemeDef } from '@/lib/themes/types'
 
 // Everything the storefront needs to know about "how should this store look",
@@ -36,6 +37,8 @@ export type StoreAppearance = {
   brand: StoreBrand
   /** true while the admin's live preview is showing a theme that isn't saved yet */
   isPreview: boolean
+  /** true when the Pro lock is ON and this store is on the free plan */
+  proLocked: boolean
 }
 
 function str(v: unknown): string | null {
@@ -55,6 +58,12 @@ export const getStoreAppearance = cache(async (): Promise<StoreAppearance> => {
     : [{ data: null }, { data: null }]
   const s = (settingsRes.data ?? {}) as Record<string, unknown>
 
+  // Pro lock: an unpaid store falls back to the free look. The saved theme,
+  // font and video stay in the database, so paying turns them back on.
+  const proLocked = store
+    ? await isProLocked({ plan: store.plan, trial_ends_at: store.trial_ends_at ?? null, plan_expires_at: store.plan_expires_at ?? null })
+    : false
+
   let theme = getTheme(s.theme_style)
   let themePreset = str(s.theme_preset) ?? 'indigo'
   let isPreview = false
@@ -69,12 +78,19 @@ export const getStoreAppearance = cache(async (): Promise<StoreAppearance> => {
     if (h.get('x-theme-accent') !== 'keep') themePreset = 'theme'
   }
 
+  // Preview iframes keep showing the theme the merchant is looking at, so the
+  // premium themes stay visible in the admin as an upgrade teaser.
+  if (proLocked && !isPreview) {
+    theme = getTheme(DEFAULT_THEME_KEY)
+    themePreset = 'indigo'
+  }
+
   return {
     store,
     theme,
     themePreset,
-    customThemeHex: str(s.custom_theme_hex),
-    customFontUrl: parseCssSafeUrl(s.custom_font_url),
+    customThemeHex: proLocked && !isPreview ? null : str(s.custom_theme_hex),
+    customFontUrl: proLocked ? null : parseCssSafeUrl(s.custom_font_url),
     accentFromTheme: themePreset === 'theme',
     announcement: s.announcement_active ? str(s.announcement_text) : null,
     // Missing column (migration not run) = on, as before.
@@ -89,5 +105,6 @@ export const getStoreAppearance = cache(async (): Promise<StoreAppearance> => {
       facebookUrl: str(s.facebook_url),
     },
     isPreview,
+    proLocked,
   }
 })

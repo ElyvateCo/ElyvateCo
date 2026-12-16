@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { DEFAULT_FEATURES, type Feature, type Plan } from '@/lib/planDefaults'
-import { loadTrialSettings, trialWindowActive } from '@/lib/platformSettings'
+import { loadTrialSettings, trialWindowActive, loadProLockSettings } from '@/lib/platformSettings'
 
 const ORDER: Record<Plan, number> = { free: 0, pro: 1, business: 2 }
 const PLAN_NAME: Record<Plan, string> = { free: 'Free', pro: 'Pro', business: 'Business' }
@@ -43,6 +43,16 @@ export function effectivePlan(store: StoreLike, trialActive = false): Plan {
 async function planOf(store: StoreLike): Promise<Plan> {
   const t = await loadTrialSettings()
   return effectivePlan(store, t.enabled && trialWindowActive(t))
+}
+
+// True when the main admin has locked Pro items and this store has no paid
+// plan and no active trial. Stores inside a trial are Pro, so never locked.
+// Used by the storefront to fall back to the free look and by the admin to
+// show the "Pro is locked" notice.
+export async function isProLocked(store: StoreLike): Promise<boolean> {
+  const lock = await loadProLockSettings()
+  if (!lock.enabled) return false
+  return (await planOf(store)) === 'free'
 }
 
 export async function getFeature(key: string): Promise<Feature | undefined> {

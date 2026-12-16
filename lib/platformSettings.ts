@@ -41,7 +41,30 @@ export async function loadTrialSettings(force = false): Promise<TrialSettings> {
   return trial
 }
 
-export function clearPlatformSettingsCache() { cache = null }
+export function clearPlatformSettingsCache() {
+  cache = null
+  lockCache = null
+}
+
+// ── Pro lock ───────────────────────────────────────────────────────────────
+// When ON, a store with no paid plan and no active trial loses every Pro item
+// on its storefront and in its admin (premium theme, background video, custom
+// font, online payments, renamed admin address). Saved choices are kept and
+// come back as soon as the store pays. OFF keeps the old behaviour.
+export type ProLockSettings = { enabled: boolean }
+let lockCache: { at: number; lock: ProLockSettings } | null = null
+
+export async function loadProLockSettings(force = false): Promise<ProLockSettings> {
+  if (!force && lockCache && Date.now() - lockCache.at < 15_000) return lockCache.lock
+  let lock: ProLockSettings = { enabled: false }
+  try {
+    const { data } = await supabaseAdmin().from('platform_settings').select('value').eq('key', 'pro_lock').maybeSingle()
+    const v = data?.value as { enabled?: unknown } | undefined
+    if (v) lock = { enabled: v.enabled === true }
+  } catch { /* use defaults */ }
+  lockCache = { at: Date.now(), lock }
+  return lock
+}
 
 // Prices of the paid plans, edited in /rafiixr → Billing. Paid as fixed-length
 // passes (e.g. 30 days of Pro), so every payment is a clear, single charge.

@@ -151,6 +151,55 @@ function TrialCard() {
   )
 }
 
+// Locks every Pro item on stores that have no paid plan and no active trial.
+// Saved themes and settings are kept, so paying turns them back on.
+function ProLockCard() {
+  const [enabled, setEnabled] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    fetchJson('/api/rafiixr/settings').then(r => {
+      const l = r.data.lock as { enabled: boolean } | undefined
+      if (r.ok && l) { setEnabled(l.enabled); setReady(true) }
+    })
+  }, [])
+
+  async function toggle() {
+    setBusy(true)
+    const r = await fetchJson('/api/rafiixr/settings', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ proLock: !enabled }),
+    })
+    setBusy(false)
+    if (!r.ok) { toast.error(String(r.data.error || 'Could not save')); return }
+    const l = r.data.lock as { enabled: boolean } | undefined
+    const next = l?.enabled ?? !enabled
+    setEnabled(next)
+    toast.success(next ? 'Pro lock is ON' : 'Pro lock is OFF')
+  }
+
+  if (!ready) return null
+  return (
+    <div className={`rounded-2xl shadow-card p-4 mb-5 border-2 ${enabled ? 'bg-amber-50 border-amber-200' : 'bg-white border-surface-200'}`}>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="font-semibold">Lock Pro items for unpaid stores · {enabled ? 'ON' : 'OFF'}</p>
+          <p className="text-xs text-ink-secondary mt-0.5">
+            {enabled
+              ? 'Stores on Free (no paid plan, no active trial) show the Classic theme, no background video, no custom font and no online payments. Saved choices come back after they pay.'
+              : 'Stores keep every Pro item after a trial or paid plan ends. Turn this ON before you end the trial.'}
+          </p>
+        </div>
+        <button onClick={toggle} disabled={busy}
+          className={`shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-60 ${enabled ? 'bg-white text-red-600 border border-red-200' : 'bg-brand-600 text-white'}`}>
+          {enabled ? 'Turn OFF' : 'Turn ON'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function PlansPage() {
   const [features, setFeatures] = useState<Feature[]>([])
   const [loading, setLoading] = useState(true)
@@ -170,6 +219,7 @@ export default function PlansPage() {
         Choose what each plan gets. Changes apply to every store within seconds. Leave a limit empty for unlimited.
       </p>
       <TrialCard />
+      <ProLockCard />
       {loading ? (
         <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
       ) : (

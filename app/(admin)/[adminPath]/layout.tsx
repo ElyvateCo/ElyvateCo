@@ -5,6 +5,7 @@ import { getOwnedStore } from '@/lib/ownedStore'
 import { getCurrentStore } from '@/lib/currentStore'
 import { getPublicStoreUrl } from '@/lib/storeUrl'
 import { loadTrialSettings, trialWindowActive } from '@/lib/platformSettings'
+import { isProLocked } from '@/lib/plans'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,6 +39,7 @@ export default async function AdminLayout({
 
   const trialSettings = await loadTrialSettings()
   const trialActive = trialSettings.enabled && trialWindowActive(trialSettings)
+  const proLocked = await isProLocked(store)
 
   return (
     <AdminShell
@@ -50,6 +52,7 @@ export default async function AdminLayout({
       planExpiresAt={store.plan_expires_at ?? null}
       trialEndsAt={store.trial_ends_at ?? null}
       trialActive={trialActive}
+      proLocked={proLocked}
     >
       {children}
     </AdminShell>

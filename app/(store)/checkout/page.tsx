@@ -142,8 +142,21 @@ export default function CheckoutPage() {
           bkash_auto_enabled?: boolean; nagad_auto_enabled?: boolean
         } | null
         setCryptoEnabled(!!data?.crypto_usdt_enabled)
-        setBkashAuto(!!data?.bkash_auto_enabled)
-        setNagadAuto(!!data?.nagad_auto_enabled)
+        // Automatic bKash / Nagad is a Pro item. The store may have it saved
+        // from a trial, but the buttons only show while the plan allows it.
+        const autoOn = !!data?.bkash_auto_enabled || !!data?.nagad_auto_enabled
+        if (!autoOn) {
+          setBkashAuto(false); setNagadAuto(false)
+        } else {
+          fetch('/api/checkout/auto-payments')
+            .then(r => (r.ok ? r.json() : { autoPayments: false }))
+            .then((j: { autoPayments?: boolean }) => {
+              const ok = j.autoPayments === true
+              setBkashAuto(ok && !!data?.bkash_auto_enabled)
+              setNagadAuto(ok && !!data?.nagad_auto_enabled)
+            })
+            .catch(() => { setBkashAuto(false); setNagadAuto(false) })
+        }
         // A store that hasn't configured anything yet accepts cash on delivery
         setCodEnabled(data ? data.cod_enabled !== false : true)
         setBkash(data?.bkash_enabled && data.bkash_number ? { number: data.bkash_number, type: (data.bkash_type || 'personal') as AccountType } : null)
