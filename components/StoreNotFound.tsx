@@ -1,6 +1,7 @@
 'use client'
 import { ROOT_DOMAIN } from '@/lib/rootDomain'
 import { useEffect, useState } from 'react'
+import CubesBackdrop from '@/components/ui/cubes-backdrop'
 
 const PREVIEW_COOKIE = 'elyvate_preview_store'
 
@@ -35,8 +36,9 @@ export default function StoreNotFound() {
   }, [])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
-      <div className="card p-8 w-full max-w-md text-center">
+    <div className="relative min-h-screen flex items-center justify-center bg-[#0B0920] section-pad overflow-hidden">
+      <CubesBackdrop />
+      <div className="card relative z-10 p-8 w-full max-w-md text-center">
         {/* Decorative: the mascot, holding the box for a store that isn't here. */}
         <img
           src="/mascot/mascot-still.png"

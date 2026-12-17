@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import StoreNotFound from '@/components/StoreNotFound'
+import CubesBackdrop from '@/components/ui/cubes-backdrop'
 import { getCurrentStore } from '@/lib/currentStore'
 
 export const metadata: Metadata = {
@@ -16,8 +17,9 @@ export default async function NotFound() {
 
   if (store.status === 'suspended') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
-        <div className="card p-8 w-full max-w-md text-center">
+      <div className="relative min-h-screen flex items-center justify-center bg-[#0B0920] section-pad overflow-hidden">
+        <CubesBackdrop />
+        <div className="card relative z-10 p-8 w-full max-w-md text-center">
           <h1 className="font-display text-2xl font-semibold mb-2">This store is unavailable</h1>
           <p className="text-sm text-ink-secondary">{store.store_name} is temporarily closed. Please check back later.</p>
         </div>
@@ -26,8 +28,9 @@ export default async function NotFound() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
-      <div className="card p-8 w-full max-w-md text-center">
+    <div className="relative min-h-screen flex items-center justify-center bg-[#0B0920] section-pad overflow-hidden">
+      <CubesBackdrop />
+      <div className="card relative z-10 p-8 w-full max-w-md text-center">
         {/* Decorative: the mascot, looking for the missing page. */}
         <img
           src="/mascot/mascot-still.png"

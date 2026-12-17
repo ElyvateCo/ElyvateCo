@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
 import { ShoppingCart, Search, User, LogOut, Package, ChevronDown } from 'lucide-react'
 import NotificationBell from './NotificationBell'
+import { LiquidGlass } from '@/components/ui/liquid-glass'
 import { useCart } from '@/lib/cartStore'
 import { useAuth } from '@/lib/authContext'
 import { useStoreTheme } from '@/lib/storeThemeContext'
@@ -158,36 +159,61 @@ export default function Navbar() {
     </div>
   )
 
+  // The floating header becomes a pill of liquid glass once it has a
+  // background (scrolled, or on pages without a hero). Over a dark hero it
+  // stays transparent so white links stay readable.
+  const floatingGlass = !solidVariant && light
+  const navH = floatingGlass ? 'h-[52px]' : 'h-16'
+
+  const navContent = variant === 'centered' ? (
+    // Phones: logo left, icons right (there isn't room to center). md and up: logo truly centered.
+    <nav className={`container-xl section-pad ${navH} flex items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]`}>
+      <div className="hidden md:flex items-center gap-7">{links}</div>
+      <div className="min-w-0 md:justify-self-center">{logo}</div>
+      <div className="md:justify-self-end">{actions}</div>
+    </nav>
+  ) : variant === 'bar' ? (
+    <nav className={`container-xl section-pad ${navH} flex items-center justify-between gap-4`}>
+      <div className="flex items-center gap-10 min-w-0">
+        {logo}
+        <div className="hidden md:flex items-center gap-7">{links}</div>
+      </div>
+      {actions}
+    </nav>
+  ) : (
+    <nav className={`container-xl section-pad ${navH} flex items-center justify-between`}>
+      {logo}
+      <div className="hidden md:flex items-center gap-8">{links}</div>
+      {actions}
+    </nav>
+  )
+
   return (
     <header
       style={{ top: 'var(--announce-h, 0px)' }}
       className={`fixed inset-x-0 z-50 transition-all duration-300 ${
-      solidVariant
-        ? 'store-nav bg-surface-0/95 backdrop-blur-md border-b border-surface-200'
-        : light ? 'bg-surface-0/90 backdrop-blur-md shadow-sm' : 'bg-transparent'
+      floatingGlass
+        ? 'px-3 sm:px-4 pt-1.5'
+        : solidVariant
+          ? 'store-nav bg-surface-0/95 backdrop-blur-md border-b border-surface-200'
+          : light ? 'bg-surface-0/90 backdrop-blur-md shadow-sm' : 'bg-transparent'
     }`}>
-      {variant === 'centered' ? (
-        // Phones: logo left, icons right (there isn't room to center). md and up: logo truly centered.
-        <nav className="container-xl section-pad h-16 flex items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
-          <div className="hidden md:flex items-center gap-7">{links}</div>
-          <div className="min-w-0 md:justify-self-center">{logo}</div>
-          <div className="md:justify-self-end">{actions}</div>
-        </nav>
-      ) : variant === 'bar' ? (
-        <nav className="container-xl section-pad h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-10 min-w-0">
-            {logo}
-            <div className="hidden md:flex items-center gap-7">{links}</div>
-          </div>
-          {actions}
-        </nav>
-      ) : (
-        <nav className="container-xl section-pad h-16 flex items-center justify-between">
-          {logo}
-          <div className="hidden md:flex items-center gap-8">{links}</div>
-          {actions}
-        </nav>
-      )}
+      {floatingGlass ? (
+        <LiquidGlass
+          radius={26}
+          bevelDepth={14}
+          scale={34}
+          aberration={3}
+          frost={0.35}
+          tint={0.78}
+          tintCssVar="--color-surface-0"
+          fallbackClassName="bg-surface-0/85 backdrop-blur-xl"
+          opaqueClassName="bg-surface-0"
+          className="store-nav border border-black/[0.06] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)] dark:border-white/10"
+        >
+          {navContent}
+        </LiquidGlass>
+      ) : navContent}
     </header>
   )
 }

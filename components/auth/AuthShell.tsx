@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ROOT_DOMAIN } from '@/lib/rootDomain'
+import { LiquidGlass } from '@/components/ui/liquid-glass'
 
 // Split-screen shell shared by /login and /signup.
 //
@@ -83,8 +84,19 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
           )}
         </div>
 
-        {/* preview card */}
-        <div className="relative z-10 mt-9 w-full max-w-[400px] rounded-[20px] bg-white p-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)]">
+        {/* preview card — liquid glass over the navy panel and violet star */}
+        <LiquidGlass
+          radius={20}
+          bevelDepth={18}
+          scale={44}
+          aberration={4}
+          frost={0.3}
+          tint={0.84}
+          fallbackClassName="bg-white/90 backdrop-blur-xl"
+          opaqueClassName="bg-white"
+          className="relative z-10 mt-9 w-full max-w-[400px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)] ring-1 ring-white/30"
+          contentClassName="p-6"
+        >
           {isLogin ? (
             <>
               <p className="text-[11px] font-medium text-[#6B6880]">Today</p>
@@ -134,7 +146,7 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
               </div>
             </>
           )}
-        </div>
+        </LiquidGlass>
 
         {!isLogin && (
           <ul className="relative z-10 mt-8 space-y-3">

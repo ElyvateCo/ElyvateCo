@@ -6,6 +6,7 @@ import { Loader2, Check, ArrowLeft, ArrowRight, ExternalLink } from 'lucide-reac
 import toast from 'react-hot-toast'
 import { THEME_PRESETS } from '@/lib/themePresets'
 import { BUSINESS_CATEGORIES } from '@/lib/onboardingOptions'
+import CubesBackdrop from '@/components/ui/cubes-backdrop'
 
 export type OnboardingInitial = {
   needsStore: boolean
@@ -121,7 +122,7 @@ export default function OnboardingWizard({ initial }: { initial: OnboardingIniti
   if (step === 3) {
     const storeUrl = subdomain ? buildStoreUrl(subdomain) : null // always a string once subdomain exists
     return (
-      <Shell>
+      <Shell backdrop>
         <div className="text-center py-4">
           <div className="w-16 h-16 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-5">
             <Check size={32} />
@@ -298,11 +299,18 @@ export default function OnboardingWizard({ initial }: { initial: OnboardingIniti
   )
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, backdrop = false }: { children: React.ReactNode; backdrop?: boolean }) {
   return (
-    <div className="min-h-screen bg-surface-50 section-pad py-8 sm:py-12 flex flex-col items-center">
-      <span className="font-display text-xl font-semibold mb-6">Elyvate</span>
-      <div className="card p-6 sm:p-8 w-full max-w-md">{children}</div>
+    <div
+      className={`relative min-h-screen section-pad py-8 sm:py-12 flex flex-col items-center overflow-hidden ${
+        backdrop ? 'bg-[#0B0920]' : 'bg-surface-50'
+      }`}
+    >
+      {backdrop && <CubesBackdrop />}
+      <span className={`relative z-10 font-display text-xl font-semibold mb-6 ${backdrop ? 'text-white' : ''}`}>
+        Elyvate
+      </span>
+      <div className="relative z-10 card p-6 sm:p-8 w-full max-w-md">{children}</div>
     </div>
   )
 }

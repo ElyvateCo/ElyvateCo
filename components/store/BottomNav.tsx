@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useCart } from '@/lib/cartStore'
 import { useWishlist } from '@/lib/wishlistStore'
 import { useAuth } from '@/lib/authContext'
+import { LiquidGlass } from '@/components/ui/liquid-glass'
 
 const tabs = [
   {
@@ -136,12 +137,26 @@ export default function BottomNav() {
 
   return (
     <>
+      {/* Floating liquid-glass pill. Phones without SVG-filter support (or weak
+          phones) get the frosted version — same shape, no extra GPU work. */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-50"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="md:hidden fixed bottom-0 inset-x-0 z-50 pointer-events-none"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)' }}
       >
-        <div className="bg-surface-0/92 backdrop-blur-xl border-t border-black/[0.06] shadow-[0_-4px_24px_rgba(0,0,0,0.07)]">
-          <div className="flex items-center justify-around h-[62px] px-1">
+        <div className="px-4 pointer-events-auto">
+          <LiquidGlass
+            radius={30}
+            bevelDepth={14}
+            scale={34}
+            aberration={3}
+            frost={0.35}
+            tint={0.8}
+            tintCssVar="--color-surface-0"
+            fallbackClassName="bg-surface-0/85 backdrop-blur-xl"
+            opaqueClassName="bg-surface-0"
+            className="border border-black/[0.06] shadow-[0_10px_30px_rgba(0,0,0,0.18)] dark:border-white/10"
+          >
+          <div className="flex items-center justify-around h-[60px] px-1">
             {tabs.map((tab) => {
               const active = isActive(tab)
               const isAnimating = animating === tab.href
@@ -208,11 +223,12 @@ export default function BottomNav() {
               )
             })}
           </div>
+          </LiquidGlass>
         </div>
       </nav>
 
-      {/* Spacer so page content clears the nav bar */}
-      <div className="md:hidden h-[calc(62px+env(safe-area-inset-bottom,0px))]" />
+      {/* Spacer so page content clears the floating pill */}
+      <div className="md:hidden h-[calc(70px+env(safe-area-inset-bottom,0px))]" />
     </>
   )
 }
