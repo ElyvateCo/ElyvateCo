@@ -28,15 +28,7 @@ function FourPointStar({ className, color }: { className?: string; color: string
 
 function BrandMark() {
   return (
-    <div className="relative z-10 flex items-center gap-2.5">
-      <span
-        className="grid h-9 w-9 place-items-center rounded-xl"
-        style={{ background: `linear-gradient(140deg, #7C5CFF 0%, ${VIOLET} 100%)` }}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2 C12.7 8.4 15.6 11.3 22 12 C15.6 12.7 12.7 15.6 12 22 C11.3 15.6 8.4 12.7 2 12 C8.4 11.3 11.3 8.4 12 2 Z" fill={LIME} />
-        </svg>
-      </span>
+    <div className="relative z-10 flex items-center">
       <span className="text-[19px] font-extrabold tracking-tight text-white">Elyvate</span>
     </div>
   )
@@ -167,15 +159,7 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
       {/* ── Form side ───────────────────────────────────────────── */}
       <main className="flex min-h-[100svh] flex-col bg-white">
         <div className="flex items-center justify-between px-6 py-6 sm:px-10 lg:justify-end lg:px-12">
-          <Link href="/" className="flex items-center gap-2 text-[17px] font-extrabold tracking-tight text-[#100D24] lg:hidden">
-            <span
-              className="grid h-8 w-8 place-items-center rounded-lg"
-              style={{ background: `linear-gradient(140deg, #7C5CFF 0%, ${VIOLET} 100%)` }}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2 C12.7 8.4 15.6 11.3 22 12 C15.6 12.7 12.7 15.6 12 22 C11.3 15.6 8.4 12.7 2 12 C8.4 11.3 11.3 8.4 12 2 Z" fill={LIME} />
-              </svg>
-            </span>
+          <Link href="/" className="flex items-center text-[17px] font-extrabold tracking-tight text-[#100D24] lg:hidden">
             Elyvate
           </Link>
           <p className="text-[13.5px] text-[#6B6880]">
