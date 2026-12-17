@@ -1,7 +1,6 @@
-// One shared, medium-weight click sound made with the Web Audio API — no audio
-// file to download. It is a short soft "tock": a little triangle tone plus a
-// tiny filtered noise tick. Kept quiet enough for repeated clicking and warm
-// enough to hear on a phone speaker.
+// One shared, light click sound made with the Web Audio API — no audio file to
+// download. It is a short soft "tick": a quiet triangle tone plus a tiny
+// filtered noise tick. Kept low so repeated clicking never feels heavy.
 
 let ctx: AudioContext | null = null
 let noiseBuffer: AudioBuffer | null = null
@@ -25,7 +24,7 @@ function getContext(): AudioContext | null {
 function getNoise(ac: AudioContext): AudioBuffer | null {
   if (noiseBuffer) return noiseBuffer
   try {
-    const length = Math.floor(ac.sampleRate * 0.05)
+    const length = Math.floor(ac.sampleRate * 0.04)
     const buffer = ac.createBuffer(1, length, ac.sampleRate)
     const data = buffer.getChannelData(0)
     for (let i = 0; i < length; i++) {
@@ -45,35 +44,35 @@ export function playClickSound() {
   if (!ac) return
   const t = ac.currentTime
 
-  // Soft body tone: drops from ~680 Hz to ~260 Hz in 60 ms.
+  // Light body tone: drops from ~860 Hz to ~430 Hz in 45 ms, at low gain.
   const osc = ac.createOscillator()
   const oscGain = ac.createGain()
   osc.type = 'triangle'
-  osc.frequency.setValueAtTime(680, t)
-  osc.frequency.exponentialRampToValueAtTime(260, t + 0.06)
+  osc.frequency.setValueAtTime(860, t)
+  osc.frequency.exponentialRampToValueAtTime(430, t + 0.045)
   oscGain.gain.setValueAtTime(0.0001, t)
-  oscGain.gain.exponentialRampToValueAtTime(0.11, t + 0.004)
-  oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09)
+  oscGain.gain.exponentialRampToValueAtTime(0.045, t + 0.004)
+  oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.065)
   osc.connect(oscGain)
   oscGain.connect(ac.destination)
   osc.start(t)
-  osc.stop(t + 0.1)
+  osc.stop(t + 0.07)
 
-  // Crisp tick layer so the press reads as a click, not a beep.
+  // Small high tick so the press reads as a click, not a beep.
   const noise = getNoise(ac)
   if (!noise) return
   const src = ac.createBufferSource()
   src.buffer = noise
   const filter = ac.createBiquadFilter()
   filter.type = 'bandpass'
-  filter.frequency.setValueAtTime(1700, t)
-  filter.Q.setValueAtTime(0.9, t)
+  filter.frequency.setValueAtTime(2400, t)
+  filter.Q.setValueAtTime(1.1, t)
   const tickGain = ac.createGain()
-  tickGain.gain.setValueAtTime(0.08, t)
-  tickGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.035)
+  tickGain.gain.setValueAtTime(0.03, t)
+  tickGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.025)
   src.connect(filter)
   filter.connect(tickGain)
   tickGain.connect(ac.destination)
   src.start(t)
-  src.stop(t + 0.05)
+  src.stop(t + 0.04)
 }

@@ -6,6 +6,7 @@ import {
   ArrowRight, Check, ChevronDown, ShieldCheck, Truck, BarChart3, Heart, type LucideIcon,
 } from 'lucide-react'
 import HeroArt from '@/components/landing/HeroArt'
+import HeroClouds from '@/components/landing/HeroClouds'
 import WaterReveal from '@/components/landing/WaterReveal'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
 import FloatingCharacter from '@/components/landing/FloatingCharacter'
@@ -99,7 +100,14 @@ export default async function PlatformLandingPage() {
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <WaterReveal background={<HeroArt />}>
+      <WaterReveal
+        background={
+          <>
+            <HeroClouds />
+            <HeroArt />
+          </>
+        }
+      >
         <div className="relative z-10 container-xl max-w-3xl text-center">
           <span className="rise-in inline-flex items-center text-xs font-medium bg-surface-0/80 backdrop-blur text-ink-secondary border border-surface-200 px-3 py-1 rounded-full mb-6 shadow-xs">
             {c.hero.badge}
