@@ -27,10 +27,10 @@ type Palette = { skyTop: string; skyBottom: string; cloud: string; puff: [string
 // near-white sky disappear, so the sky is more saturated and the clouds carry a
 // cool tint that the shader's shadow pass can darken.
 const LIGHT: Palette = {
-  skyTop: '#B3C9FF',
-  skyBottom: '#F2F6FF',
-  cloud: '#DDE6FA',
-  puff: ['8c', '7d', '66'],
+  skyTop: '#9ABBFF',
+  skyBottom: '#EAF1FF',
+  cloud: '#D2DEFA',
+  puff: ['85', '76', '60'],
 }
 
 const DARK: Palette = {
@@ -41,8 +41,10 @@ const DARK: Palette = {
 }
 
 const QUALITY = {
-  high: { count: 6, speed: 1, maxPixelRatio: 1 },
-  mid: { count: 2, speed: 0.8, maxPixelRatio: 0.55 },
+  // Clouds are soft, so shading slightly fewer pixels looks the same and
+  // keeps the frame time low while scrolling.
+  high: { count: 6, speed: 1, maxPixelRatio: 0.85 },
+  mid: { count: 2, speed: 0.8, maxPixelRatio: 0.5 },
 }
 
 export default function HeroClouds({ className }: { className?: string }) {
