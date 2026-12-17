@@ -2,12 +2,15 @@
 import { fetchJson } from '@/lib/fetchJson'
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Mail, Lock, Loader2, Eye, EyeOff, ArrowRight } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { supabaseMerchantBrowser } from '@/lib/supabase-merchant'
 import toast from 'react-hot-toast'
 import AuthShell from '@/components/auth/AuthShell'
 
 export const dynamic = 'force-dynamic'
+
+const FIELD =
+  'w-full rounded-[14px] border-2 border-[#DCDAE6] bg-white px-4 py-3.5 text-[15px] text-[#100D24] placeholder:text-[#9C99AE] outline-none transition focus:border-[#5B33F5] focus:ring-4 focus:ring-[#5B33F5]/15'
 
 function LoginForm() {
   const [email, setEmail]       = useState('')
@@ -63,49 +66,44 @@ function LoginForm() {
   }
 
   return (
-    <AuthShell>
+    <AuthShell variant="login">
       <div className="mb-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">Merchant login</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Welcome back</h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-          Log in to manage your store, products and orders.
-        </p>
+        <h1 className="text-[38px] font-black leading-[1.05] tracking-[-0.035em] text-[#100D24] sm:text-[42px]">
+          Log in to your store
+        </h1>
+        <p className="mt-2.5 text-[15px] text-[#6B6880]">Enter your details to open your dashboard.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="label" htmlFor="login-email">Email</label>
-          <div className="relative">
-            <Mail size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-            <input
-              id="login-email"
-              required
-              type="email"
-              autoComplete="email"
-              className="input pl-11"
-              placeholder="you@email.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              autoFocus
-            />
-          </div>
+          <label className="mb-2 block text-[13.5px] font-bold text-[#100D24]" htmlFor="login-email">Email</label>
+          <input
+            id="login-email"
+            required
+            type="email"
+            autoComplete="email"
+            className={FIELD}
+            placeholder="you@email.com"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            autoFocus
+          />
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-baseline justify-between gap-3">
-            <label className="label !mb-0" htmlFor="login-password">Password</label>
-            <a href="/forgot-password" className="text-xs font-medium text-brand-600 hover:text-brand-700">
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <label className="text-[13.5px] font-bold text-[#100D24]" htmlFor="login-password">Password</label>
+            <a href="/forgot-password" className="text-[13px] font-bold text-[#5B33F5] hover:text-[#4A28D8]">
               Forgot password?
             </a>
           </div>
           <div className="relative">
-            <Lock size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
               id="login-password"
               required
               type={show ? 'text' : 'password'}
               autoComplete="current-password"
-              className="input pl-11 pr-12"
+              className={`${FIELD} pr-16`}
               placeholder="••••••••"
               value={password}
               onChange={e => setPassword(e.target.value)}
@@ -114,9 +112,9 @@ function LoginForm() {
               type="button"
               onClick={() => setShow(s => !s)}
               aria-label={show ? 'Hide password' : 'Show password'}
-              className="press absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-muted hover:bg-surface-100 hover:text-ink-secondary"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-bold text-[#100D24] hover:text-[#5B33F5]"
             >
-              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+              {show ? 'Hide' : 'Show'}
             </button>
           </div>
         </div>
@@ -127,25 +125,32 @@ function LoginForm() {
           </p>
         )}
 
-        <button type="submit" disabled={loading} className="btn-primary w-full !py-3.5">
-          {loading ? <Loader2 size={16} className="animate-spin" /> : null}
+        <button
+          type="submit"
+          disabled={loading}
+          className="flex w-full items-center justify-center gap-2 rounded-[14px] px-6 py-4 text-[15px] font-bold text-white transition duration-150 active:scale-[0.985] disabled:opacity-60"
+          style={{
+            background: 'linear-gradient(180deg, #7052F8 0%, #5B33F5 100%)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 20px -8px rgba(91,51,245,0.7)',
+          }}
+        >
+          {loading ? <Loader2 size={17} className="animate-spin" /> : null}
           {loading ? 'Logging in…' : 'Log in'}
-          {!loading && <ArrowRight size={16} />}
         </button>
       </form>
 
       <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-surface-200" />
-        <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">or</span>
-        <div className="h-px flex-1 bg-surface-200" />
+        <div className="h-px flex-1 bg-[#E8E6F0]" />
+        <span className="text-[12px] text-[#6B6880]">or</span>
+        <div className="h-px flex-1 bg-[#E8E6F0]" />
       </div>
 
       <button
         type="button"
         onClick={handleGoogle}
-        className="press flex w-full items-center justify-center gap-2.5 rounded-2xl border border-surface-200 bg-surface-0 py-3 text-sm font-medium shadow-xs transition hover:border-surface-300 hover:bg-surface-50"
+        className="flex w-full items-center justify-center gap-3 rounded-[14px] border-2 border-[#DCDAE6] bg-white py-3.5 text-[15px] font-bold text-[#100D24] transition hover:bg-[#FAF9FF] active:scale-[0.985]"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
           <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
@@ -153,16 +158,6 @@ function LoginForm() {
         </svg>
         Continue with Google
       </button>
-
-      <p className="mt-8 text-center text-sm text-ink-secondary">
-        Don&apos;t have a store yet?{' '}
-        <a href="/signup" className="font-medium text-brand-600 hover:text-brand-700">Sign up free</a>
-      </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-surface-200 pt-5 text-xs text-ink-muted">
-        <a href="/terms" className="hover:text-ink-primary">Terms</a>
-        <a href="/privacy" className="hover:text-ink-primary">Privacy</a>
-        <a href="/refund-policy" className="hover:text-ink-primary">Refunds</a>
-      </div>
     </AuthShell>
   )
 }
@@ -170,8 +165,8 @@ function LoginForm() {
 export default function MerchantLoginPage() {
   return (
     <Suspense fallback={
-      <div className="flex min-h-[100svh] items-center justify-center bg-surface-50">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
+      <div className="flex min-h-[100svh] items-center justify-center bg-white">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#5B33F5] border-t-transparent" />
       </div>
     }>
       <LoginForm />

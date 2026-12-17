@@ -3,12 +3,15 @@ import { fetchJson, withTimeout } from '@/lib/fetchJson'
 import { ROOT_DOMAIN as REAL_ROOT_DOMAIN } from '@/lib/rootDomain'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Mail, Lock, Store, Loader2, Eye, EyeOff, ArrowRight, Check, Globe, Sparkles } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { supabaseMerchantBrowser } from '@/lib/supabase-merchant'
 import toast from 'react-hot-toast'
 import AuthShell from '@/components/auth/AuthShell'
 
 const ROOT_DOMAIN = REAL_ROOT_DOMAIN || 'elyvateco.com'
+
+const FIELD =
+  'w-full rounded-[14px] border-2 border-[#DCDAE6] bg-white px-4 py-3.5 text-[15px] text-[#100D24] placeholder:text-[#9C99AE] outline-none transition focus:border-[#5B33F5] focus:ring-4 focus:ring-[#5B33F5]/15'
 
 const slugify = (v: string) =>
   v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)
@@ -22,10 +25,10 @@ function passwordScore(pw: string): number {
   return score
 }
 const STRENGTH = [
-  { label: 'Too short', bar: 'bg-surface-300', text: 'text-ink-muted' },
-  { label: 'Weak',      bar: 'bg-red-400',     text: 'text-red-600' },
-  { label: 'Fair',      bar: 'bg-amber-400',   text: 'text-amber-600' },
-  { label: 'Good',      bar: 'bg-brand-400',   text: 'text-brand-600' },
+  { label: 'Too short', bar: 'bg-[#DCDAE6]', text: 'text-[#6B6880]' },
+  { label: 'Weak',      bar: 'bg-red-400',  text: 'text-red-600' },
+  { label: 'Fair',      bar: 'bg-amber-400', text: 'text-amber-600' },
+  { label: 'Good',      bar: 'bg-[#7C5CFF]', text: 'text-[#5B33F5]' },
   { label: 'Strong',    bar: 'bg-emerald-500', text: 'text-emerald-600' },
 ]
 
@@ -200,22 +203,29 @@ export default function MerchantSignupPage() {
 
   if (awaitingEmail) {
     return (
-      <AuthShell>
+      <AuthShell variant="signup">
         <div className="text-center">
-          <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
-            <Mail size={28} />
+          <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-[18px] bg-[#F1EEFF] text-[#5B33F5]">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <path d="m3.5 7 8.5 6 8.5-6" />
+            </svg>
           </div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">Check your inbox</h1>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-secondary">
+          <h1 className="text-[34px] font-black leading-[1.08] tracking-[-0.035em] text-[#100D24]">Check your inbox</h1>
+          <p className="mx-auto mt-3 max-w-sm text-[14.5px] leading-relaxed text-[#6B6880]">
             We sent a confirmation link to{' '}
-            <span className="font-medium text-ink-primary">{email}</span>. Open it to finish
-            creating <span className="font-medium text-ink-primary">{storeName}</span>.
+            <span className="font-bold text-[#100D24]">{email}</span>. Open it to finish
+            creating <span className="font-bold text-[#100D24]">{storeName}</span>.
             Check your spam folder too.
           </p>
-          <button onClick={resendEmail} disabled={resendWait > 0} className="btn-secondary mt-7 w-full !py-3.5 disabled:opacity-60">
+          <button
+            onClick={resendEmail}
+            disabled={resendWait > 0}
+            className="mt-7 flex w-full items-center justify-center rounded-[14px] border-2 border-[#DCDAE6] bg-white py-3.5 text-[15px] font-bold text-[#100D24] transition hover:bg-[#FAF9FF] disabled:opacity-60"
+          >
             {resendWait > 0 ? `Send again in ${resendWait}s` : 'Send the email again'}
           </button>
-          <a href="/login" className="mt-5 block text-sm text-ink-muted hover:text-brand-600">
+          <a href="/login" className="mt-5 block text-[13.5px] font-bold text-[#5B33F5] hover:text-[#4A28D8]">
             Already confirmed? Log in
           </a>
         </div>
@@ -227,91 +237,73 @@ export default function MerchantSignupPage() {
   const meter = score >= 0 ? STRENGTH[password.length < 8 ? 0 : score] : null
 
   return (
-    <AuthShell>
+    <AuthShell variant="signup">
       <div className="mb-7">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">Get started</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Start your store</h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-          Free to create. Your storefront goes live in minutes.
-        </p>
+        <h1 className="text-[38px] font-black leading-[1.05] tracking-[-0.035em] text-[#100D24] sm:text-[42px]">
+          Start your store
+        </h1>
+        <p className="mt-2.5 text-[15px] text-[#6B6880]">Free to create. Your storefront goes live in minutes.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="label" htmlFor="store-name">Store name</label>
-          <div className="relative">
-            <Store size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-            <input
-              id="store-name"
-              required
-              className="input pl-11"
-              placeholder="My Shop"
-              value={storeName}
-              onChange={e => {
-                const v = e.target.value
-                setStoreName(v)
-                if (!slugEdited) setSubdomain(slugify(v))
-              }}
-              autoComplete="organization"
-            />
-          </div>
+          <label className="mb-2 block text-[13.5px] font-bold text-[#100D24]" htmlFor="store-name">Store name</label>
+          <input
+            id="store-name"
+            required
+            className={FIELD}
+            placeholder="Rahim Fashion"
+            value={storeName}
+            onChange={e => {
+              const v = e.target.value
+              setStoreName(v)
+              if (!slugEdited) setSubdomain(slugify(v))
+            }}
+            autoComplete="organization"
+          />
         </div>
 
         <div>
-          <label className="label" htmlFor="store-slug">Store address</label>
-          <div className="flex items-stretch overflow-hidden rounded-2xl border border-surface-300 bg-surface-0 shadow-xs transition focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_var(--ring)]">
-            <span className="grid place-items-center pl-4 pr-1 text-ink-muted"><Globe size={16} /></span>
+          <label className="mb-2 block text-[13.5px] font-bold text-[#100D24]" htmlFor="store-slug">Store address</label>
+          <div className="flex items-center rounded-[14px] border-2 border-[#DCDAE6] bg-white px-4 transition focus-within:border-[#5B33F5] focus-within:ring-4 focus-within:ring-[#5B33F5]/15">
             <input
               id="store-slug"
               required
-              className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-ink-primary outline-none placeholder:text-ink-muted"
-              placeholder="myshop"
+              className="min-w-0 flex-1 bg-transparent py-3.5 text-[15px] text-[#100D24] outline-none placeholder:text-[#9C99AE]"
+              placeholder="your-store"
               value={subdomain}
               onChange={e => { setSlugEdited(true); setSubdomain(slugify(e.target.value)) }}
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
             />
-            <span className="flex max-w-[48%] items-center border-l border-surface-200 bg-surface-50 px-3 text-xs font-medium text-ink-muted">
-              <span className="truncate">.{ROOT_DOMAIN}</span>
-            </span>
-          </div>
-          {subdomain && (
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted">
-              <Sparkles size={12} className="text-brand-500" />
-              Your store will live at{' '}
-              <span className="font-medium text-ink-secondary">{subdomain}.{ROOT_DOMAIN}</span>
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="label" htmlFor="signup-email">Email</label>
-          <div className="relative">
-            <Mail size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-            <input
-              id="signup-email"
-              required
-              type="email"
-              autoComplete="email"
-              className="input pl-11"
-              placeholder="you@email.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-            />
+            <span className="shrink-0 text-[14px] text-[#9C99AE]">.{ROOT_DOMAIN}</span>
           </div>
         </div>
 
         <div>
-          <label className="label" htmlFor="signup-password">Password</label>
+          <label className="mb-2 block text-[13.5px] font-bold text-[#100D24]" htmlFor="signup-email">Email</label>
+          <input
+            id="signup-email"
+            required
+            type="email"
+            autoComplete="email"
+            className={FIELD}
+            placeholder="you@example.com"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-[13.5px] font-bold text-[#100D24]" htmlFor="signup-password">Password</label>
           <div className="relative">
-            <Lock size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
               id="signup-password"
               required
               type={show ? 'text' : 'password'}
               autoComplete="new-password"
-              className="input pl-11 pr-12"
+              className={`${FIELD} pr-16`}
               placeholder="At least 8 characters"
               minLength={8}
               value={password}
@@ -321,9 +313,9 @@ export default function MerchantSignupPage() {
               type="button"
               onClick={() => setShow(s => !s)}
               aria-label={show ? 'Hide password' : 'Show password'}
-              className="press absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-muted hover:bg-surface-100 hover:text-ink-secondary"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-bold text-[#100D24] hover:text-[#5B33F5]"
             >
-              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+              {show ? 'Hide' : 'Show'}
             </button>
           </div>
           {meter && (
@@ -333,36 +325,36 @@ export default function MerchantSignupPage() {
                   <span
                     key={i}
                     className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-                      i < (password.length < 8 ? 0 : score) ? meter.bar : 'bg-surface-200'
+                      i < (password.length < 8 ? 0 : score) ? meter.bar : 'bg-[#E8E6F0]'
                     }`}
                   />
                 ))}
               </div>
-              <span className={`text-[11px] font-medium ${meter.text}`}>{meter.label}</span>
+              <span className={`text-[11px] font-bold ${meter.text}`}>{meter.label}</span>
             </div>
           )}
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-surface-100/60 p-3 text-xs leading-relaxed text-ink-secondary ring-1 ring-surface-200">
+        <label className="flex cursor-pointer items-start gap-2.5 pt-1 text-[12.5px] leading-relaxed text-[#6B6880]">
           <input
             type="checkbox"
             required
-            className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-2 border-[#DCDAE6] accent-[#5B33F5]"
             checked={agreed}
             onChange={e => setAgreed(e.target.checked)}
           />
           <span>
             I agree to the{' '}
-            <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-brand-600">Terms of Service</a>{' '}
+            <a href="/terms" target="_blank" rel="noreferrer" className="font-bold text-[#100D24] underline underline-offset-2">Terms of Service</a>{' '}
             and{' '}
-            <a href="/privacy" target="_blank" rel="noreferrer" className="font-medium text-brand-600">Privacy Policy</a>,
+            <a href="/privacy" target="_blank" rel="noreferrer" className="font-bold text-[#100D24] underline underline-offset-2">Privacy Policy</a>,
             and I will only sell products allowed by the{' '}
-            <a href="/acceptable-use" target="_blank" rel="noreferrer" className="font-medium text-brand-600">Acceptable Use Policy</a>.
+            <a href="/acceptable-use" target="_blank" rel="noreferrer" className="font-bold text-[#100D24] underline underline-offset-2">Acceptable Use Policy</a>.
           </span>
         </label>
 
         {progress.length > 0 && (
-          <div className="space-y-0.5 rounded-xl bg-surface-100 px-3 py-2 font-mono text-[11px] text-ink-muted">
+          <div className="space-y-0.5 rounded-xl bg-[#F6F5FB] px-3 py-2 font-mono text-[11px] text-[#6B6880]">
             {progress.map((line, i) => <p key={i}>{line}</p>)}
           </div>
         )}
@@ -371,25 +363,32 @@ export default function MerchantSignupPage() {
           <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 break-words">{errorMsg}</p>
         )}
 
-        <button type="submit" disabled={loading || !agreed} className="btn-primary w-full !py-3.5 disabled:opacity-60">
-          {loading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+        <button
+          type="submit"
+          disabled={loading || !agreed}
+          className="flex w-full items-center justify-center gap-2 rounded-[14px] px-6 py-4 text-[15px] font-bold text-white transition duration-150 active:scale-[0.985] disabled:opacity-60"
+          style={{
+            background: 'linear-gradient(180deg, #7052F8 0%, #5B33F5 100%)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 20px -8px rgba(91,51,245,0.7)',
+          }}
+        >
+          {loading ? <Loader2 size={17} className="animate-spin" /> : null}
           {loading ? 'Creating your store…' : 'Create my store'}
-          {!loading && <ArrowRight size={16} />}
         </button>
       </form>
 
       <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-surface-200" />
-        <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">or</span>
-        <div className="h-px flex-1 bg-surface-200" />
+        <div className="h-px flex-1 bg-[#E8E6F0]" />
+        <span className="text-[12px] text-[#6B6880]">or</span>
+        <div className="h-px flex-1 bg-[#E8E6F0]" />
       </div>
 
       <button
         type="button"
         onClick={handleGoogle}
-        className="press flex w-full items-center justify-center gap-2.5 rounded-2xl border border-surface-200 bg-surface-0 py-3 text-sm font-medium shadow-xs transition hover:border-surface-300 hover:bg-surface-50"
+        className="flex w-full items-center justify-center gap-3 rounded-[14px] border-2 border-[#DCDAE6] bg-white py-3.5 text-[15px] font-bold text-[#100D24] transition hover:bg-[#FAF9FF] active:scale-[0.985]"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
           <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
@@ -397,18 +396,6 @@ export default function MerchantSignupPage() {
         </svg>
         Continue with Google
       </button>
-
-      <p className="mt-8 text-center text-sm text-ink-secondary">
-        Already have a store?{' '}
-        <a href="/login" className="font-medium text-brand-600 hover:text-brand-700">Log in</a>
-      </p>
-
-      <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-surface-200 pt-5 text-xs text-ink-muted">
-        <a href="/terms" className="hover:text-ink-primary">Terms</a>
-        <a href="/privacy" className="hover:text-ink-primary">Privacy</a>
-        <a href="/refund-policy" className="hover:text-ink-primary">Refunds</a>
-        <a href="/acceptable-use" className="hover:text-ink-primary">Acceptable use</a>
-      </div>
     </AuthShell>
   )
 }
