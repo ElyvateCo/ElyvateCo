@@ -120,6 +120,7 @@ function TrialCard() {
 
   async function save(next: { enabled?: boolean; mode?: TrialMode; days?: string }) {
     setBusy(true)
+    const modeBefore = mode
     const body: Record<string, unknown> = {
       enabled: next.enabled ?? enabled,
       mode: next.mode ?? mode,
@@ -135,7 +136,14 @@ function TrialCard() {
     if (!r.ok) { toast.error(String(r.data.error || 'Could not save')); return }
     const t = r.data.trial as TrialData
     apply(t)
-    toast.success(next.enabled !== undefined ? (next.enabled ? 'Free trial is ON' : 'Free trial is OFF') : 'Trial settings saved')
+    const modeChanged = next.mode !== undefined && next.mode !== modeBefore
+    toast.success(
+      next.enabled !== undefined
+        ? next.enabled ? 'Free trial is ON' : 'Free trial is OFF'
+        : modeChanged
+          ? next.mode === 'all' ? 'Free trial now applies to all stores' : 'Free trial now applies to new stores only'
+          : 'Trial settings saved',
+    )
   }
 
   if (!ready) return null
@@ -190,7 +198,11 @@ function TrialCard() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
         <div>
           <label className="label">Trial for</label>
-          <select className="input" value={mode} onChange={e => setMode(e.target.value as TrialMode)}>
+          <select className="input" value={mode} disabled={busy} onChange={e => {
+            const next = e.target.value as TrialMode
+            setMode(next)
+            void save({ mode: next }) // apply at once — no separate save click needed
+          }}>
             <option value="new">New stores only</option>
             <option value="all">All stores (old and new)</option>
           </select>
@@ -210,7 +222,7 @@ function TrialCard() {
       </div>
       <div className="mt-3 flex items-center gap-2">
         <button onClick={() => save({})} disabled={busy} className="btn-outline !px-4 !py-2.5 text-sm">Save settings</button>
-        <p className="text-[11px] text-ink-muted">Leave both empty to keep the trial on until you turn it OFF. Set dates for a fixed launch window. "Days" is saved on each new store as its trial end date.</p>
+        <p className="text-[11px] text-ink-muted">"Trial for" applies as soon as you pick it. Leave both dates empty to keep the trial on until you turn it OFF. "Days" is saved on each new store as its trial end date.</p>
       </div>
     </div>
   )

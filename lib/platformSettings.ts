@@ -6,7 +6,10 @@ import { supabaseAdmin } from '@/lib/supabase'
 export type TrialMode = 'new' | 'all'
 export type TrialSettings = { enabled: boolean; days: number; start_at: string | null; end_at: string | null; mode: TrialMode }
 
-const DEFAULT_TRIAL: TrialSettings = { enabled: false, days: 14, start_at: null, end_at: null, mode: 'new' }   // the trial starts OFF
+// Before the two modes existed the switch always meant "all stores". A saved
+// row without a mode keeps that meaning, so turning the trial ON never
+// silently skips old stores. Choosing "new stores only" saves mode: 'new'.
+const DEFAULT_TRIAL: TrialSettings = { enabled: false, days: 14, start_at: null, end_at: null, mode: 'all' }   // the trial starts OFF
 
 function isoOrNull(v: unknown): string | null {
   if (typeof v !== 'string' || !v.trim()) return null
@@ -37,7 +40,7 @@ export async function loadTrialSettings(_force = false): Promise<TrialSettings> 
         days: Number.isInteger(days) && days >= 1 && days <= 365 ? days : 14,
         start_at: isoOrNull(v.start_at),
         end_at: isoOrNull(v.end_at),
-        mode: v.mode === 'all' ? 'all' : 'new',
+        mode: String(v.mode).toLowerCase() === 'new' ? 'new' : 'all',
       }
     }
   } catch { /* use defaults */ }
