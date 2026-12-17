@@ -23,11 +23,14 @@ const CloudShader = dynamic(
 
 type Palette = { skyTop: string; skyBottom: string; cloud: string; puff: [string, string, string] }
 
+// Light mode: a deeper blue sky and soft blue-white clouds. White clouds on a
+// near-white sky disappear, so the sky is more saturated and the clouds carry a
+// cool tint that the shader's shadow pass can darken.
 const LIGHT: Palette = {
-  skyTop: '#DCE6FF',
-  skyBottom: '#F8FAFF',
-  cloud: '#FFFFFF',
-  puff: ['e6', 'd9', 'b3'],
+  skyTop: '#B3C9FF',
+  skyBottom: '#F2F6FF',
+  cloud: '#DDE6FA',
+  puff: ['8c', '7d', '66'],
 }
 
 const DARK: Palette = {
