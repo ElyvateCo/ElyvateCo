@@ -8,21 +8,40 @@ export default function HeroArt() {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // Touch screens have no hover pointer, and the parallax would only add
+    // work while scrolling, so it stays off on phones and with reduced motion.
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return
     const root = ref.current
     const area = root?.parentElement
     if (!root || !area) return
     let raf = 0
+    let rect = area.getBoundingClientRect()
+    let lastX = 0
+    let lastY = 0
+    const measure = () => { rect = area.getBoundingClientRect() }
     const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf)
+      if (raf) return
       raf = requestAnimationFrame(() => {
-        const r = area.getBoundingClientRect()
-        root.style.setProperty('--mx', String((e.clientX - r.left) / r.width - 0.5))
-        root.style.setProperty('--my', String((e.clientY - r.top) / r.height - 0.5))
+        raf = 0
+        if (rect.width === 0 || rect.height === 0) return
+        const x = (e.clientX - rect.left) / rect.width - 0.5
+        const y = (e.clientY - rect.top) / rect.height - 0.5
+        if (Math.abs(x - lastX) < 0.004 && Math.abs(y - lastY) < 0.004) return
+        lastX = x
+        lastY = y
+        root.style.setProperty('--mx', String(x))
+        root.style.setProperty('--my', String(y))
       })
     }
-    area.addEventListener('pointermove', onMove)
-    return () => { area.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf) }
+    area.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('resize', measure, { passive: true })
+    window.addEventListener('scroll', measure, { passive: true })
+    return () => {
+      area.removeEventListener('pointermove', onMove)
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure)
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [])
 
   // depth = how far the shape travels with the pointer

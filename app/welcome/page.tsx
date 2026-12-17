@@ -56,7 +56,7 @@ export default async function PlatformLandingPage() {
       <ScrollProgress />
 
       {/* ── Top bar ─────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 bg-surface-0/90 backdrop-blur border-b border-surface-200">
+      <header className="sticky top-0 z-30 bg-surface-0/95 sm:bg-surface-0/90 sm:backdrop-blur border-b border-surface-200">
         <div className="container-xl section-pad h-16 flex items-center justify-between">
           <Link href="/" className="font-display text-xl font-semibold">Elyvate</Link>
 

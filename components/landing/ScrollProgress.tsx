@@ -12,23 +12,34 @@ export default function ScrollProgress() {
     const bar = barRef.current
     if (!bar) return
     let raf = 0
+    // Page height is measured on load and resize only, so scrolling never
+    // forces a layout read. The bar is then moved with a compositor transform.
+    const measure = () => {
+      const doc = document.documentElement
+      max = Math.max(0, doc.scrollHeight - window.innerHeight)
+    }
+    let max = 0
+    let last = ''
     const update = () => {
       raf = 0
-      const doc = document.documentElement
-      const max = doc.scrollHeight - window.innerHeight
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      const key = p.toFixed(4)
+      if (key === last) return
+      last = key
       bar.style.transform = `scaleX(${p})`
       bar.style.opacity = p > 0.01 ? '1' : '0'
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
     }
+    const onResize = () => { measure(); onScroll() }
+    measure()
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', onResize, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       if (raf) cancelAnimationFrame(raf)
     }
   }, [])

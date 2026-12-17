@@ -142,7 +142,9 @@ export default function AdminShell({ storeName, subdomain, storeUrl, storeLabel,
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top bar: always visible — store name, View Store, Log out */}
-        <header className="sticky top-0 z-30 h-16 bg-surface-0/80 backdrop-blur-xl border-b border-surface-200 px-3 sm:px-6 flex items-center gap-2 sm:gap-3">
+        {/* No backdrop blur on phones: the sticky bar would blur page content
+            under it on every scroll frame. Solid tint there, glass on larger screens. */}
+        <header className="sticky top-0 z-30 h-16 bg-surface-0/95 sm:bg-surface-0/80 sm:backdrop-blur-xl border-b border-surface-200 px-3 sm:px-6 flex items-center gap-2 sm:gap-3">
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"

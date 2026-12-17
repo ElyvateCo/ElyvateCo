@@ -33,10 +33,19 @@ export default function Navbar() {
   const alwaysSolid = SOLID_PAGES.some(p => pathname.startsWith(p))
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    onScroll()
+    // One check per frame, and only when the 20px line is actually crossed,
+    // so scrolling never re-renders the header for nothing.
+    let raf = 0
+    let last = window.scrollY > 20
+    setScrolled(last)
+    const check = () => {
+      raf = 0
+      const next = window.scrollY > 20
+      if (next !== last) { last = next; setScrolled(next) }
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check) }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [])
 
   useEffect(() => {
