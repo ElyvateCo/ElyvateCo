@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/deviceTier";
 
@@ -771,7 +770,8 @@ function createPerspectiveScene(
   });
 
   const count = gridSize * gridSize;
-  const geometry = new RoundedBoxGeometry(CUBE_WIDTH, CUBE_HEIGHT, CUBE_WIDTH, 2, 0.12);
+  // Sharp-edged box: every corner is a clean right angle.
+  const geometry = new THREE.BoxGeometry(CUBE_WIDTH, CUBE_HEIGHT, CUBE_WIDTH);
   const offsetAttribute = new THREE.InstancedBufferAttribute(
     new Float32Array(count * 2),
     2,

@@ -307,7 +307,7 @@ function Shell({ children, backdrop = false }: { children: React.ReactNode; back
       }`}
     >
       {backdrop && <CubesBackdrop />}
-      <span className={`relative z-10 font-display text-xl font-semibold mb-6 ${backdrop ? 'text-white' : ''}`}>
+      <span className={`relative z-10 font-display text-xl font-semibold mb-6 ${backdrop ? 'text-ink-primary' : ''}`}>
         Elyvate
       </span>
       <div className="relative z-10 card p-6 sm:p-8 w-full max-w-md">{children}</div>

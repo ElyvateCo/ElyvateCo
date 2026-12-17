@@ -9,6 +9,7 @@ import { GOOGLE_FONTS_HREF } from '@/lib/themes/fonts'
 import { PLATFORM_URL } from '@/lib/platformHost'
 import GlobalErrorListener from '@/components/GlobalErrorListener'
 import AnalyticsBeacon from '@/components/AnalyticsBeacon'
+import ClickSoundListener from '@/components/ClickSoundListener'
 
 // One clean sans font for everything (headings and body), plus the eight
 // fonts the theme library offers — all fetched as one Google Fonts stylesheet
@@ -119,6 +120,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
         <GlobalErrorListener />
+        {/* Soft click sound on every button press across the site. */}
+        <ClickSoundListener />
         {/* One anonymous page view per page change — counts pages in
             /rafiixr → Analytics. No cookies. */}
         <AnalyticsBeacon />
