@@ -58,7 +58,7 @@ export default function JellyMorphAgent({ active = 4, size = 220, autoCycle = tr
 
       // morph toward target shape
       const fd = state.target - state.morph
-      if (Math.abs(fd) > 0.001) state.morph += fd * Math.min(1, dt * 4)
+      if (Math.abs(fd) > 0.001) state.morph += fd * Math.min(1, dt * 8)
       else state.morph = state.target
 
       // Auto-cycle through the role shapes when idle.

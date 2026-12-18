@@ -678,6 +678,7 @@ export default function JellyHero() {
       formPos: 4,
       formTarget: 4,
       formMoving: false,
+      lastInteract: 0,
       pieces: Array.from(
         { length: PIECES },
         (): Piece => ({
@@ -939,6 +940,13 @@ export default function JellyHero() {
         s.formMoving = false
       }
 
+      // Auto-cycle through role forms when idle, so the jelly morphs on its own.
+      if (!s.pull && !s.drag && !s.formMoving && s.t - s.lastInteract > 4.5) {
+        s.formTarget = (s.formTarget + 1) % FORMS
+        s.lastInteract = s.t
+        setFormIdx(s.formTarget)
+      }
+
       // core springs toward its home; it leans toward a pulled tip
       let homeX = 0
       let homeY = 0.03 + Math.sin(s.t * 0.9) * 0.045
@@ -1164,6 +1172,7 @@ export default function JellyHero() {
       ptr.seen = state.t
       ptr.vx = 0
       ptr.vy = 0
+      state.lastInteract = state.t
 
       const pi = hitPiece(w.x, w.y)
       if (pi >= 0) {
@@ -1231,6 +1240,7 @@ export default function JellyHero() {
         const quick = state.t - pull.started < 0.42 && pull.moved < 0.14
         if (quick) {
           // tap: hop, then change to the next role form
+          state.lastInteract = state.t
           c.vy += 2.8
           state.wob += 0.15
           state.wobV -= 2.2
