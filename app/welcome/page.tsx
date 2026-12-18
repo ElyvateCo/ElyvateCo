@@ -6,7 +6,6 @@ import {
   ArrowRight, Check, ChevronDown, ShieldCheck, Truck, BarChart3, Heart, type LucideIcon,
 } from 'lucide-react'
 import HeroArt from '@/components/landing/HeroArt'
-import JellyHero from '@/components/landing/JellyHero'
 import HeroClouds from '@/components/landing/HeroClouds'
 import WaterReveal from '@/components/landing/WaterReveal'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
@@ -17,6 +16,7 @@ import FloatingJellyAgent from '@/components/landing/FloatingJellyAgent'
 import Reveal from '@/components/landing/Reveal'
 import ScrollProgress from '@/components/landing/ScrollProgress'
 import JellyIntro from '@/components/landing/JellyIntro'
+import JellyHero from '@/components/landing/JellyHero'
 import JellyNavLinks from '@/components/landing/JellyNavLinks'
 import DarkModeToggle from '@/components/store/DarkModeToggle'
 import { supabaseServer } from '@/lib/supabase-server'
@@ -118,10 +118,7 @@ export default async function PlatformLandingPage() {
           </h1>
           <p className="rise-in mt-4 sm:mt-6 text-base md:text-lg text-ink-secondary max-w-2xl mx-auto" style={{ animationDelay: '180ms' }}>{c.hero.subtitle}</p>
 
-          {/* spacer keeps room for the transforming jelly agent */}
           <JellyHero />
-
-          <div className="h-[150px] sm:h-[200px]" aria-hidden="true" />
 
           {store && (
             <div className="mt-8">

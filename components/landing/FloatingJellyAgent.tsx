@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import JellyHero from './JellyHero'
+import JellyMorphAgent from './JellyMorphAgent'
 
-// Maps a section id to the jelly shape and label shown by the agent.
+// Maps a section id to the jelly shape and label shown by the floating agent.
 const INFO_BY_ID: Record<string, { shape: number; label: string }> = {
   features: { shape: 0, label: 'Shopkeeper' },
   how: { shape: 1, label: 'Rider' },
@@ -20,23 +20,19 @@ export default function FloatingJellyAgent() {
   const [active, setActive] = useState(-1) // -1 = top of page
   const [sections, setSections] = useState<SectionInfo[]>([])
   const [progress, setProgress] = useState(0)
+  const [size, setSize] = useState(96)
   const [show, setShow] = useState(false)
-  const [p, setP] = useState(0) // 0 = hero/top (large, centered), 1 = side guide
-  const [pos, setPos] = useState(() => {
-    if (typeof window === 'undefined') return { x: 0, y: 0 }
-    return { x: window.innerWidth / 2, y: window.innerHeight * 0.42 }
-  })
-  const [size, setSize] = useState(210)
   const ratiosRef = useRef<Map<HTMLElement, number>>(new Map())
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const isMobile = window.innerWidth < 768
+    setSize(window.innerWidth < 768 ? 64 : 96)
 
     // Show after the intro curtain finishes (or immediately if already seen).
     let seen = false
     try { seen = !!sessionStorage.getItem('elyvate_jelly_intro') } catch { /* ignore */ }
-    const showTimer = window.setTimeout(() => setShow(true), 0)
+    const delay = seen ? 0 : 4900
+    const showTimer = window.setTimeout(() => setShow(true), delay)
 
     // Collect the page sections in document order.
     const els = Array.from(document.querySelectorAll('section')) as HTMLElement[]
@@ -67,48 +63,21 @@ export default function FloatingJellyAgent() {
     )
     els.forEach((el) => obs.observe(el))
 
-    const update = () => {
+    const onScroll = () => {
       const h = document.documentElement.scrollHeight - window.innerHeight
       setProgress(h > 0 ? window.scrollY / h : 0)
-
-      // Scroll progress from "hero/top" (0) to "scrolled/side" (1).
-      const heroThreshold = Math.max(1, window.innerHeight * 0.55)
-      const raw = window.scrollY / heroThreshold
-      const clamped = Math.max(0, Math.min(1, raw))
-      // ease in-out
-      const eased = clamped < 0.5
-        ? 2 * clamped * clamped
-        : 1 - Math.pow(-2 * clamped + 2, 2) / 2
-      setP(eased)
-
-      const vw = window.innerWidth
-      const vh = window.innerHeight
-      const mobile = vw < 768
-      // hero anchor: centered, slightly above vertical middle
-      const heroX = vw / 2
-      const heroY = vh * 0.42
-      // side anchor: right side, vertical middle
-      const sideX = vw - (mobile ? 44 : 72)
-      const sideY = vh / 2
-      setPos({
-        x: heroX + (sideX - heroX) * eased,
-        y: heroY + (sideY - heroY) * eased,
-      })
-
-      const heroSize = mobile ? 150 : 210
-      const sideSize = mobile ? 64 : 96
-      setSize(Math.round(heroSize + (sideSize - heroSize) * eased))
     }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
 
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    update()
+    const onResize = () => setSize(window.innerWidth < 768 ? 64 : 96)
+    window.addEventListener('resize', onResize)
 
     return () => {
       window.clearTimeout(showTimer)
       obs.disconnect()
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
     }
   }, [])
 
@@ -133,24 +102,14 @@ export default function FloatingJellyAgent() {
 
   if (!show) return null
 
-  const sideMode = p > 0.35
-  if (!sideMode) return null
-
   return (
     <div
-      className="fixed z-40 flex flex-col items-center gap-2 pointer-events-auto"
+      className="fixed z-40 flex flex-col items-center gap-2 left-3 bottom-24 md:left-auto md:right-6 md:top-1/2 md:bottom-auto md:-translate-y-1/2 md:gap-3 pointer-events-auto"
       aria-label="Jelly guide"
-      style={{
-        left: pos.x,
-        top: pos.y,
-        width: size,
-        transform: 'translate(-50%, -50%)',
-        opacity: show ? 1 : 0,
-        transition: 'opacity 600ms ease',
-      }}
+      style={{ opacity: show ? 1 : 0, transition: 'opacity 600ms ease' }}
     >
-      {/* section dots (desktop, side mode) */}
-      {sideMode && sections.length > 1 && (
+      {/* section dots (desktop) */}
+      {sections.length > 1 && (
         <div className="hidden md:flex flex-col items-center gap-2 mb-1">
           {sections.map((s, i) => (
             <button
@@ -167,12 +126,10 @@ export default function FloatingJellyAgent() {
       )}
 
       {/* agent */}
-      <div
+      <button
+        onClick={scrollToNext}
         className="relative group rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-        role="button"
-        tabIndex={0}
-        aria-label={`Current section: ${label}. Tap the jelly to go to the next section.`}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scrollToNext() } }}
+        aria-label={`Current section: ${label}. Click to go to the next section.`}
       >
         <span
           aria-hidden="true"
@@ -180,18 +137,16 @@ export default function FloatingJellyAgent() {
           style={{ background: 'radial-gradient(circle, rgb(var(--color-brand-500)) 0%, transparent 70%)' }}
         />
         <span className="relative block drop-shadow-md">
-          {sideMode && <JellyHero size={size} formIndex={shape} onTap={scrollToNext} compact alwaysOn />}
+          <JellyMorphAgent active={shape} size={size} />
+        </span>
+      </button>
+
+      {/* label bubble (desktop) */}
+      <div className="hidden md:block text-center">
+        <span className="inline-block px-3 py-1 rounded-full bg-surface-0/90 backdrop-blur border border-surface-200 shadow-xs text-xs font-medium text-ink-primary">
+          {label}
         </span>
       </div>
-
-      {/* label bubble */}
-      {sideMode && (
-        <div className="text-center">
-          <span className="inline-block px-3 py-1 rounded-full bg-surface-0/90 backdrop-blur border border-surface-200 shadow-xs text-xs font-medium text-ink-primary">
-            {label}
-          </span>
-        </div>
-      )}
 
       {/* progress bar (mobile) */}
       <div className="md:hidden w-1 h-12 bg-surface-200 rounded-full overflow-hidden">

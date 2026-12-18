@@ -535,37 +535,12 @@ function FormIcon({ form }: { form: number }) {
   return null
 }
 
-export interface JellyHeroProps {
-  /** Slot height in px (overrides the CSS clamp). Used when the jelly is
-   *  repositioned/scaled by a parent (e.g. the scroll-transforming agent). */
-  size?: number
-  /** Controlled role form index (0-4). When provided, the jelly no longer
-   *  cycles forms on tap; the parent drives the morph. */
-  formIndex?: number
-  /** Called on a quick tap when the jelly is controlled. */
-  onTap?: () => void
-  /** Hide the caption (label + hint) below the jelly. */
-  compact?: boolean
-  /** Keep the render loop running even when the slot leaves the viewport. */
-  alwaysOn?: boolean
-  className?: string
-}
-
-export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, className }: JellyHeroProps = {}) {
+export default function JellyHero() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const slotRef = useRef<HTMLDivElement>(null)
   const [fallback, setFallback] = useState(false)
   const [calm, setCalm] = useState(false)
-  const [formIdx, setFormIdx] = useState(formIndex ?? 4)
-
-  useEffect(() => {
-    if (formIndex !== undefined) setFormIdx(formIndex)
-  }, [formIndex])
-
-  const formIndexRef = useRef(formIndex)
-  formIndexRef.current = formIndex
-  const onTapRef = useRef(onTap)
-  onTapRef.current = onTap
+  const [formIdx, setFormIdx] = useState(4)
 
   const cycleFormFallback = () => setFormIdx((i) => (i + 1) % FORMS)
 
@@ -700,8 +675,8 @@ export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, c
       dent: { hitX: 0, hitY: 0, hitZ: 0.34, dirX: 0, dirY: 0, dirZ: 1, amt: 0, target: 0 } as Dent,
       pull: null as Pull | null,
       drag: null as { id: number; index: number } | null,
-      formPos: formIndexRef.current ?? 4,
-      formTarget: formIndexRef.current ?? 4,
+      formPos: 4,
+      formTarget: 4,
       formMoving: false,
       pieces: Array.from(
         { length: PIECES },
@@ -962,12 +937,6 @@ export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, c
       } else {
         s.formPos = s.formTarget
         s.formMoving = false
-      }
-
-      // When a parent controls the form, follow it instead of cycling on tap.
-      const controlled = formIndexRef.current
-      if (controlled !== undefined) {
-        s.formTarget = controlled
       }
 
       // core springs toward its home; it leans toward a pulled tip
@@ -1261,16 +1230,12 @@ export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, c
         state.dent.target = 0
         const quick = state.t - pull.started < 0.42 && pull.moved < 0.14
         if (quick) {
-          // tap: hop (and, when controlled, notify the parent)
+          // tap: hop, then change to the next role form
           c.vy += 2.8
           state.wob += 0.15
           state.wobV -= 2.2
-          if (formIndexRef.current === undefined) {
-            state.formTarget = (state.formTarget + 1) % FORMS
-            setFormIdx(state.formTarget)
-          } else {
-            onTapRef.current?.()
-          }
+          state.formTarget = (state.formTarget + 1) % FORMS
+          setFormIdx(state.formTarget)
           playJelly('boing')
         } else if (pull.dist > 0.2) {
           // let go: snap back with a boing
@@ -1392,20 +1357,15 @@ export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, c
     })
     ro.observe(slot)
 
-    let io: IntersectionObserver | null = null
-    if (!alwaysOn) {
-      io = new IntersectionObserver(
-        (entries) => {
-          visible = entries[0]?.isIntersecting ?? true
-          if (visible && !document.hidden) start()
-          else stop()
-        },
-        { threshold: 0.01 },
-      )
-      io.observe(wrap)
-    } else {
-      visible = true
-    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true
+        if (visible && !document.hidden) start()
+        else stop()
+      },
+      { threshold: 0.01 },
+    )
+    io.observe(wrap)
 
     const onVis = () => {
       if (document.hidden) stop()
@@ -1418,7 +1378,7 @@ export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, c
     return () => {
       stop()
       ro.disconnect()
-      if (io) io.disconnect()
+      io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
@@ -1442,11 +1402,11 @@ export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, c
   return (
     <div
       ref={wrapRef}
-      className={`jelly-stage${calm ? ' jelly-stage--calm' : ''}${className ? ' ' + className : ''}`}
+      className={`jelly-stage${calm ? ' jelly-stage--calm' : ''}`}
       role="group"
       aria-label="Interactive jelly friend. Tap it to change its role, pull a piece off, or drop pieces back to merge."
     >
-      <div ref={slotRef} className="jelly-slot" style={size ? { height: size } : undefined}>
+      <div ref={slotRef} className="jelly-slot">
         {!fallback && <span className="jelly-shadow" aria-hidden="true" />}
         {fallback ? (
           <div
@@ -1471,14 +1431,12 @@ export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, c
           </div>
         ) : null}
       </div>
-      {!compact && (
-        <div className="jelly-caption">
-          <p className="jelly-label" aria-live="polite">{FORM_NAMES[formIdx]}</p>
-          <p className="jelly-hint" aria-hidden="true">
-            Tap for next form · pull pieces off · drop to merge
-          </p>
-        </div>
-      )}
+      <div className="jelly-caption">
+        <p className="jelly-label" aria-live="polite">{FORM_NAMES[formIdx]}</p>
+        <p className="jelly-hint" aria-hidden="true">
+          Tap for next form · pull pieces off · drop to merge
+        </p>
+      </div>
     </div>
   )
 }
