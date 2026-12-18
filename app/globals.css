@@ -803,8 +803,9 @@ html.ji-on, html.ji-on body { overflow: hidden; }
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.42),
     inset -12px -16px 26px rgb(var(--color-brand-500) / 0.42),
     inset 8px 10px 20px rgba(255, 255, 255, 0.58);
-  animation: ji-pop 720ms cubic-bezier(0.3, 0.9, 0.3, 1) both, ji-wobble 2.4s ease-in-out 720ms infinite;
+  animation: ji-pop 760ms cubic-bezier(0.34, 1.56, 0.64, 1) both, ji-wobble 2.4s ease-in-out 760ms infinite, ji-glow 2.4s ease-in-out 0s infinite;
   transition: border-radius 700ms ease;
+  will-change: transform, border-radius;
   will-change: transform;
 }
 /* A keyframe (not a transition) drives the swell: a transition does not start
@@ -834,7 +835,9 @@ html.ji-on, html.ji-on body { overflow: hidden; }
   height: 19%;
   border-radius: 50%;
   background: #140a2e;
-  animation: ji-blink 2.8s ease-in-out 800ms infinite;
+  /* Blink (scaleY) and a gentle look-around (translate) run on separate
+     properties so they never fight over the same transform. */
+  animation: ji-blink 2.8s ease-in-out 800ms infinite, ji-look 3.6s ease-in-out 0s infinite;
   transition: opacity 150ms ease;
 }
 .jelly-intro__eye::after {
@@ -886,6 +889,12 @@ html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
   82% { transform: scale(0.96, 1.04); }
   100% { transform: scale(1); opacity: 1; }
 }
+/* Soft brand glow that pulses on the intro blob during bloom, then stops
+   as it swells (eyes fade and the gradient locks in behind it). */
+@keyframes ji-glow {
+  0%, 100% { box-shadow: 0 22px 46px -18px rgb(var(--color-brand-500) / 0.55), inset 0 0 0 1.5px rgba(255, 255, 255, 0.42), inset -12px -16px 26px rgb(var(--color-brand-500) / 0.42), inset 8px 10px 20px rgba(255, 255, 255, 0.58); }
+  50% { box-shadow: 0 28px 56px -14px rgb(var(--color-brand-500) / 0.72), inset 0 0 0 1.5px rgba(255, 255, 255, 0.50), inset -12px -16px 26px rgb(var(--color-brand-500) / 0.52), inset 8px 10px 20px rgba(255, 255, 255, 0.68); }
+}
 @keyframes ji-fill {
   0% { transform: scale(1); }
   100% { transform: scale(24); }
@@ -898,6 +907,15 @@ html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
 @keyframes ji-blink {
   0%, 90%, 100% { transform: scaleY(1); }
   95% { transform: scaleY(0.12); }
+}
+/* Gentle look-around during the bloom phase: the blob's eyes drift and
+   settle, like Jellico's jelly noticing you, then hold still as it swells. */
+@keyframes ji-look {
+  0%, 100% { translate: 0 0; }
+  18% { translate: -1.5px -1px; }
+  36% { translate: 2px 0.5px; }
+  54% { translate: -1px 1.5px; }
+  72% { translate: 1.5px -0.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
