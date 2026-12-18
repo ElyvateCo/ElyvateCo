@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import JellyMorphAgent from './JellyMorphAgent'
+import JellyHero from './JellyHero'
 
 // Maps a section id to the jelly shape and label shown by the agent.
 const INFO_BY_ID: Record<string, { shape: number; label: string }> = {
@@ -23,7 +23,7 @@ export default function FloatingJellyAgent() {
   const [show, setShow] = useState(false)
   const [p, setP] = useState(0) // 0 = hero/top (large, centered), 1 = side guide
   const [pos, setPos] = useState({ x: 0, y: 0 })
-  const [size, setSize] = useState(96)
+  const [size, setSize] = useState(210)
   const ratiosRef = useRef<Map<HTMLElement, number>>(new Map())
 
   useEffect(() => {
@@ -140,6 +140,7 @@ export default function FloatingJellyAgent() {
       style={{
         left: pos.x,
         top: pos.y,
+        width: size,
         transform: 'translate(-50%, -50%)',
         opacity: show ? 1 : 0,
         transition: 'opacity 600ms ease',
@@ -163,10 +164,12 @@ export default function FloatingJellyAgent() {
       )}
 
       {/* agent */}
-      <button
-        onClick={scrollToNext}
+      <div
         className="relative group rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-        aria-label={`Current section: ${label}. Click to go to the next section.`}
+        role="button"
+        tabIndex={0}
+        aria-label={`Current section: ${label}. Tap the jelly to go to the next section.`}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scrollToNext() } }}
       >
         <span
           aria-hidden="true"
@@ -174,16 +177,18 @@ export default function FloatingJellyAgent() {
           style={{ background: 'radial-gradient(circle, rgb(var(--color-brand-500)) 0%, transparent 70%)' }}
         />
         <span className="relative block drop-shadow-md">
-          <JellyMorphAgent active={shape} size={size} />
-        </span>
-      </button>
-
-      {/* label bubble */}
-      <div className="text-center">
-        <span className="inline-block px-3 py-1 rounded-full bg-surface-0/90 backdrop-blur border border-surface-200 shadow-xs text-xs font-medium text-ink-primary">
-          {label}
+          <JellyHero size={size} formIndex={shape} onTap={scrollToNext} compact />
         </span>
       </div>
+
+      {/* label bubble */}
+      {sideMode && (
+        <div className="text-center">
+          <span className="inline-block px-3 py-1 rounded-full bg-surface-0/90 backdrop-blur border border-surface-200 shadow-xs text-xs font-medium text-ink-primary">
+            {label}
+          </span>
+        </div>
+      )}
 
       {/* progress bar (mobile) */}
       <div className="md:hidden w-1 h-12 bg-surface-200 rounded-full overflow-hidden">
