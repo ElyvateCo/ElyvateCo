@@ -22,6 +22,7 @@ export default function FloatingJellyAgent() {
   const [progress, setProgress] = useState(0)
   const [size, setSize] = useState(96)
   const [show, setShow] = useState(false)
+  const [fadedIn, setFadedIn] = useState(false)
   const ratiosRef = useRef<Map<HTMLElement, number>>(new Map())
 
   useEffect(() => {
@@ -66,15 +67,22 @@ export default function FloatingJellyAgent() {
     const onScroll = () => {
       const h = document.documentElement.scrollHeight - window.innerHeight
       setProgress(h > 0 ? window.scrollY / h : 0)
+      // Fade the side agent in only once the hero is flooded by the waterfall.
+      const content = document.querySelector('[data-water-content]') as HTMLElement | null
+      const op = content ? parseFloat(content.style.opacity || '1') : 1
+      setFadedIn(op < 0.05)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
+    // Re-check after the waterfall mounts and paints.
+    const t = window.setTimeout(onScroll, 200)
 
     const onResize = () => setSize(window.innerWidth < 768 ? 64 : 96)
     window.addEventListener('resize', onResize)
 
     return () => {
       window.clearTimeout(showTimer)
+      window.clearTimeout(t)
       obs.disconnect()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
@@ -104,9 +112,9 @@ export default function FloatingJellyAgent() {
 
   return (
     <div
-      className="fixed z-40 flex flex-col items-center gap-2 left-3 bottom-24 md:left-auto md:right-6 md:top-1/2 md:bottom-auto md:-translate-y-1/2 md:gap-3 pointer-events-auto"
+      className="fixed z-40 flex flex-col items-center gap-2 left-3 bottom-24 md:left-auto md:right-6 md:top-1/2 md:bottom-auto md:-translate-y-1/2 md:gap-3"
       aria-label="Jelly guide"
-      style={{ opacity: show ? 1 : 0, transition: 'opacity 600ms ease' }}
+      style={{ opacity: show && fadedIn ? 1 : 0, transition: 'opacity 600ms ease', pointerEvents: fadedIn ? 'auto' : 'none' }}
     >
       {/* section dots (desktop) */}
       {sections.length > 1 && (
