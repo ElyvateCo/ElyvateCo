@@ -664,6 +664,33 @@ export default function JellyHero() {
         const pc = s.pieces[i]
         if (!pc.active) continue
 
+        // A piece that is melting back must not run the growth spring: the
+        // spring would push it back to full size and it would never finish
+        // merging, so its slot would never be freed for the next pull.
+        if (pc.absorb) {
+          pc.x += (c.x - pc.x) * Math.min(1, dt * 11)
+          pc.y += (c.y - pc.y) * Math.min(1, dt * 11)
+          pc.grow = Math.max(0, pc.grow - dt * 3.4)
+          pc.wobV += (-pc.wob * 150 - pc.wobV * 9) * dt
+          pc.wob += pc.wobV * dt
+          if (pc.grow <= 0.03) {
+            // fully merged: free the slot so a new piece can be pulled
+            pc.active = false
+            pc.absorb = false
+            pc.held = false
+            pc.grow = 0
+            pc.wob = 0
+            pc.wobV = 0
+            pc.vx = 0
+            pc.vy = 0
+            pc.offX = 0
+            pc.offY = 0
+            s.wob += 0.08
+            s.wobV += 1.6
+          }
+          continue
+        }
+
         if (pc.grow < 1) {
           pc.growV += ((1 - pc.grow) * 90 - pc.growV * 12) * dt
           pc.grow += pc.growV * dt
@@ -671,22 +698,6 @@ export default function JellyHero() {
             pc.grow = 1.2
             pc.growV = 0
           }
-        }
-
-        if (pc.absorb) {
-          pc.x += (c.x - pc.x) * Math.min(1, dt * 11)
-          pc.y += (c.y - pc.y) * Math.min(1, dt * 11)
-          pc.grow = Math.max(0, pc.grow - dt * 2.4)
-          pc.wobV += (-pc.wob * 150 - pc.wobV * 9) * dt
-          pc.wob += pc.wobV * dt
-          if (pc.grow <= 0.02) {
-            pc.active = false
-            pc.absorb = false
-            pc.held = false
-            s.wob += 0.08
-            s.wobV += 1.6
-          }
-          continue
         }
 
         if (pc.held && s.drag) {

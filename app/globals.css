@@ -601,7 +601,9 @@ dialog.theme-dialog:not([open]) { display: none; }
   margin: 0;
   text-align: center;
   pointer-events: none;
-  font-size: 12px;
+  font-size: 10px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
   color: rgb(var(--color-ink-muted));
 }
 
