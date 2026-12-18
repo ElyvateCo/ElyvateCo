@@ -36,8 +36,7 @@ export default function FloatingJellyAgent() {
     // Show after the intro curtain finishes (or immediately if already seen).
     let seen = false
     try { seen = !!sessionStorage.getItem('elyvate_jelly_intro') } catch { /* ignore */ }
-    const delay = seen ? 0 : 4900
-    const showTimer = window.setTimeout(() => setShow(true), delay)
+    const showTimer = window.setTimeout(() => setShow(true), 0)
 
     // Collect the page sections in document order.
     const els = Array.from(document.querySelectorAll('section')) as HTMLElement[]
@@ -135,6 +134,7 @@ export default function FloatingJellyAgent() {
   if (!show) return null
 
   const sideMode = p > 0.35
+  if (!sideMode) return null
 
   return (
     <div
@@ -180,7 +180,7 @@ export default function FloatingJellyAgent() {
           style={{ background: 'radial-gradient(circle, rgb(var(--color-brand-500)) 0%, transparent 70%)' }}
         />
         <span className="relative block drop-shadow-md">
-          <JellyHero size={size} formIndex={shape} onTap={scrollToNext} compact alwaysOn />
+          {sideMode && <JellyHero size={size} formIndex={shape} onTap={scrollToNext} compact alwaysOn />}
         </span>
       </div>
 

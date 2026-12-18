@@ -6,6 +6,7 @@ import {
   ArrowRight, Check, ChevronDown, ShieldCheck, Truck, BarChart3, Heart, type LucideIcon,
 } from 'lucide-react'
 import HeroArt from '@/components/landing/HeroArt'
+import JellyHero from '@/components/landing/JellyHero'
 import HeroClouds from '@/components/landing/HeroClouds'
 import WaterReveal from '@/components/landing/WaterReveal'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
@@ -118,6 +119,8 @@ export default async function PlatformLandingPage() {
           <p className="rise-in mt-4 sm:mt-6 text-base md:text-lg text-ink-secondary max-w-2xl mx-auto" style={{ animationDelay: '180ms' }}>{c.hero.subtitle}</p>
 
           {/* spacer keeps room for the transforming jelly agent */}
+          <JellyHero />
+
           <div className="h-[150px] sm:h-[200px]" aria-hidden="true" />
 
           {store && (
