@@ -12,6 +12,9 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Jelly release: a springy curve with a clear overshoot. Used by buttons,
+     the landing nav pill and the jelly pieces so clicks bounce back. */
+  --ease-jelly: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1);
 
   /* Default theme (Indigo). Overridden site-wide via an inline style on
      <html> in app/layout.tsx when the admin picks a different preset in
@@ -173,7 +176,7 @@
            px-6 py-3 rounded-2xl text-sm font-medium;
     letter-spacing: -0.011em;
     transition:
-      transform 260ms var(--ease-spring),
+      transform 520ms var(--ease-jelly),
       background-color 180ms ease,
       border-color 180ms ease,
       box-shadow 220ms var(--ease-out),
@@ -222,8 +225,9 @@
   .btn-primary:active,
   .btn-secondary:active,
   .btn-outline:active {
-    transform: translateY(1px) scale(0.97);
-    transition-duration: 80ms;
+    /* squash wider and shorter on press, then the base curve springs it back */
+    transform: translateY(1px) scale(1.06, 0.9);
+    transition-duration: 70ms;
     box-shadow: 0 0 0 0 rgb(0 0 0 / 0), inset 0 2px 4px 0 rgb(0 0 0 / 0.10);
   }
 
@@ -527,4 +531,280 @@ dialog.theme-dialog:not([open]) { display: none; }
 .theme-rise { animation: themeRise 240ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
 .theme-pop  { animation: themePop 220ms var(--ease-out) both; }
 .theme-fade { animation: themeFade 180ms var(--ease-out) both; }
+
+/* ── Jelly landing (intro curtain, hero jelly, nav pill) ─────────────────── */
+
+/* Soft press for links and pills: squishes on touch, springs back on release. */
+.jelly-press {
+  transition: transform 520ms var(--ease-jelly), background-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+.jelly-press:active {
+  transform: scale(0.9, 1.07);
+  transition-duration: 70ms;
+}
+
+/* Top-bar pill that springs between links. */
+.jelly-nav__link {
+  transition: color 180ms ease, transform 520ms var(--ease-jelly);
+  text-decoration: none;
+}
+.jelly-nav__link:active {
+  transition-duration: 70ms;
+  transform: scale(0.9, 1.08);
+}
+.jelly-bead {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scaleY(0.55);
+  background: linear-gradient(180deg, rgb(var(--color-brand-500) / 0.17), rgb(var(--color-brand-600) / 0.10));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 16px -10px var(--color-brand-glow);
+  transition: left 520ms var(--ease-jelly), width 520ms var(--ease-jelly), opacity 180ms ease, transform 520ms var(--ease-jelly);
+}
+.jelly-bead[data-on='1'] {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+/* Hero jelly stage. touch-action: pan-y keeps vertical page scroll native on
+   phones; only horizontal / held drags pull the jelly. */
+.jelly-stage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  height: clamp(118px, 16svh, 172px);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (min-width: 768px) {
+  .jelly-stage { height: 176px; }
+}
+.jelly-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.jelly-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  font-size: 12px;
+  color: rgb(var(--color-ink-muted));
+}
+
+/* Simple CSS blob used when WebGL 2 is missing, the device is weak, or
+   reduced motion is on. It still squishes when pressed. */
+.jelly-dom {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.jelly-dom__body {
+  position: relative;
+  width: clamp(88px, 21vh, 128px);
+  aspect-ratio: 1;
+  border-radius: 47% 53% 54% 46% / 52% 47% 53% 48%;
+  background:
+    radial-gradient(58% 52% at 34% 26%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(120% 120% at 72% 82%, rgb(var(--color-brand-700)) 0%, rgb(var(--color-brand-600)) 38%, rgb(var(--color-brand-400)) 100%);
+  box-shadow:
+    0 18px 34px -16px rgb(var(--color-brand-700) / 0.55),
+    inset -10px -12px 22px rgb(var(--color-brand-800) / 0.32),
+    inset 7px 8px 16px rgba(255, 255, 255, 0.38);
+  animation: ji-wobble 2.6s ease-in-out infinite;
+  transition: transform 520ms var(--ease-jelly);
+}
+.jelly-dom:active .jelly-dom__body,
+.jelly-dom__body:active {
+  transform: scale(1.1, 0.86);
+  transition-duration: 70ms;
+}
+.jelly-dom__shine {
+  position: absolute;
+  left: 20%;
+  top: 14%;
+  width: 28%;
+  height: 18%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  transform: rotate(-18deg);
+  filter: blur(1px);
+}
+.jelly-dom__eye {
+  position: absolute;
+  top: 36%;
+  width: 13%;
+  height: 19%;
+  border-radius: 50%;
+  background: #140a2e;
+  animation: ji-blink 2.8s ease-in-out 800ms infinite;
+}
+.jelly-dom__eye::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  top: 14%;
+  width: 38%;
+  height: 32%;
+  border-radius: 50%;
+  background: #fff;
+}
+.jelly-dom__eye--l { left: 27%; }
+.jelly-dom__eye--r { right: 27%; }
+
+/* Intro curtain: hidden unless the inline script in app/welcome/page.tsx has
+   added .ji-on to <html> before first paint (first visit of the session). */
+.jelly-intro { display: none; }
+html.ji-on .jelly-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  background: rgb(var(--color-surface-0));
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 520ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+html.ji-on, html.ji-on body { overflow: hidden; }
+
+.jelly-intro__bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(120% 120% at 50% 38%, rgb(var(--color-brand-500)) 0%, rgb(var(--color-brand-600)) 46%, rgb(var(--color-brand-800)) 100%);
+  transition: opacity 300ms ease;
+}
+/* The swelled blob itself floods the screen; the gradient locks in behind it
+   just before the curtain lifts. */
+.jelly-intro[data-phase='lift'] .jelly-intro__bg { opacity: 1; }
+
+.jelly-intro__blob {
+  position: relative;
+  width: clamp(118px, 26vw, 168px);
+  aspect-ratio: 1;
+  transform: scale(1);
+  transform-origin: 50% 60%;
+  border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%;
+  background:
+    radial-gradient(58% 52% at 34% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(120% 120% at 72% 82%, rgb(var(--color-brand-700)) 0%, rgb(var(--color-brand-600)) 38%, rgb(var(--color-brand-400)) 100%);
+  box-shadow:
+    0 22px 46px -18px rgb(var(--color-brand-700) / 0.6),
+    inset -12px -16px 26px rgb(var(--color-brand-800) / 0.35),
+    inset 8px 10px 20px rgba(255, 255, 255, 0.4);
+  animation: ji-pop 720ms var(--ease-jelly) both, ji-wobble 2.1s ease-in-out 720ms infinite;
+  transition: transform 560ms cubic-bezier(0.6, 0, 0.2, 1), border-radius 560ms ease;
+  will-change: transform;
+}
+.jelly-intro[data-phase='fill'] .jelly-intro__blob,
+.jelly-intro[data-phase='lift'] .jelly-intro__blob {
+  animation: none;
+  transform: scale(18);
+  border-radius: 50%;
+}
+.jelly-intro__shine {
+  position: absolute;
+  left: 20%;
+  top: 14%;
+  width: 28%;
+  height: 18%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  transform: rotate(-18deg);
+  filter: blur(1px);
+  transition: opacity 150ms ease;
+}
+.jelly-intro__eye {
+  position: absolute;
+  top: 36%;
+  width: 13%;
+  height: 19%;
+  border-radius: 50%;
+  background: #140a2e;
+  animation: ji-blink 2.8s ease-in-out 800ms infinite;
+  transition: opacity 150ms ease;
+}
+.jelly-intro__eye::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  top: 14%;
+  width: 38%;
+  height: 32%;
+  border-radius: 50%;
+  background: #fff;
+}
+.jelly-intro__eye--l { left: 27%; }
+.jelly-intro__eye--r { right: 27%; }
+.jelly-intro[data-phase='fill'] .jelly-intro__shine,
+.jelly-intro[data-phase='fill'] .jelly-intro__eye,
+.jelly-intro[data-phase='lift'] .jelly-intro__shine,
+.jelly-intro[data-phase='lift'] .jelly-intro__eye {
+  opacity: 0;
+  animation: none;
+}
+html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
+
+.jelly-intro__skip {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 2;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--color-ink-secondary));
+  background: rgb(var(--color-surface-0) / 0.75);
+  transition: opacity 140ms ease, color 160ms ease;
+}
+.jelly-intro__skip:hover { color: rgb(var(--color-ink-primary)); }
+.jelly-intro[data-phase='fill'] .jelly-intro__skip,
+.jelly-intro[data-phase='lift'] .jelly-intro__skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes ji-pop {
+  0% { transform: scale(0.15); opacity: 0; }
+  35% { opacity: 1; }
+  62% { transform: scale(1.14, 0.88); }
+  80% { transform: scale(0.94, 1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes ji-wobble {
+  0%, 100% { border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%; }
+  33% { border-radius: 55% 45% 48% 52% / 46% 54% 48% 52%; }
+  66% { border-radius: 46% 54% 52% 48% / 55% 44% 56% 45%; }
+}
+@keyframes ji-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.ji-on, html.ji-on body { overflow: auto; }
+  .jelly-intro { display: none !important; }
+  .jelly-dom__body, .jelly-dom__eye { animation: none; transition: none; }
+  .jelly-press, .jelly-nav__link, .jelly-bead { transition-duration: 0.01ms; }
+}
 

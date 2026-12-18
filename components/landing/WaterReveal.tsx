@@ -49,7 +49,11 @@ export default function WaterReveal({
     const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     const decide = () => {
-      const fits = content.scrollHeight <= window.innerHeight - 24
+      // The pinned panel adds top + bottom padding around the copy; count it
+      // so the hero only pins when the whole panel (including the bottom
+      // note) fits above the water line instead of being clipped.
+      const pad = window.innerWidth >= 768 ? 176 : 160
+      const fits = content.scrollHeight <= window.innerHeight - pad
       setPinned(!reduceMq.matches && fits)
     }
 

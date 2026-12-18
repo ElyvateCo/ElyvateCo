@@ -108,6 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       style={Object.keys(htmlStyle).length ? (htmlStyle as React.CSSProperties) : undefined}
     >
       <body className="font-body text-ink-primary antialiased">

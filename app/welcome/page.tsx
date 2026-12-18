@@ -13,6 +13,9 @@ import FloatingCharacter from '@/components/landing/FloatingCharacter'
 import HowItWorks from '@/components/landing/HowItWorks'
 import Reveal from '@/components/landing/Reveal'
 import ScrollProgress from '@/components/landing/ScrollProgress'
+import JellyIntro from '@/components/landing/JellyIntro'
+import JellyHero from '@/components/landing/JellyHero'
+import JellyNavLinks from '@/components/landing/JellyNavLinks'
 import DarkModeToggle from '@/components/store/DarkModeToggle'
 import { supabaseServer } from '@/lib/supabase-server'
 import { getOwnedStore } from '@/lib/ownedStore'
@@ -27,6 +30,14 @@ export const metadata: Metadata = {
   description:
     'Elyvate helps sellers in Bangladesh build a real online store — manage products and orders, and get paid with local payment methods.',
 }
+
+// Runs before first paint on the platform landing. On the first visit of a
+// session it adds `ji-on` to <html>, which shows the jelly intro curtain
+// (component: components/landing/JellyIntro.tsx). Reduced-motion visitors
+// skip it. The 5s timeout is a safety net: if JS never hydrates, the class is
+// removed and the page stays usable.
+const JELLY_INTRO_SCRIPT =
+  "(function(){try{if(sessionStorage.getItem('elyvate_jelly_intro'))return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;var h=document.documentElement;h.classList.add('ji-on');setTimeout(function(){h.classList.remove('ji-on')},5000)}catch(e){}})();"
 
 // Preview-mode storefront link (see middleware.ts) — becomes a real
 // subdomain automatically once NEXT_PUBLIC_ROOT_DOMAIN is set.
@@ -53,34 +64,22 @@ export default async function PlatformLandingPage() {
 
   return (
     <div className="min-h-screen bg-surface-0 text-ink-primary">
+      <script dangerouslySetInnerHTML={{ __html: JELLY_INTRO_SCRIPT }} />
+      <JellyIntro />
       <ScrollProgress />
 
       {/* ── Top bar ─────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 bg-surface-0/95 sm:bg-surface-0/90 sm:backdrop-blur border-b border-surface-200">
         <div className="container-xl section-pad h-16 flex items-center justify-between">
-          <Link href="/" className="font-display text-xl font-semibold">Elyvate</Link>
+          <Link href="/" className="jelly-press rounded-lg font-display text-xl font-semibold">Elyvate</Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm text-ink-secondary">
-            {[
-              ['#features', 'Features'],
-              ['#how', 'How it works'],
-              ['#pricing', 'Pricing'],
-            ].map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="relative py-1 transition-colors hover:text-ink-primary after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-brand-600 after:transition-transform after:duration-300 hover:after:scale-x-100"
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
+          <JellyNavLinks className="hidden md:flex gap-1" />
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <DarkModeToggle className="shrink-0 text-ink-secondary hover:bg-surface-100 hover:text-ink-primary" />
             {store ? (
               <>
-                <Link href={storeLink(store.subdomain)} className="text-sm font-medium px-3 py-2 text-ink-secondary hover:text-ink-primary">
+                <Link href={storeLink(store.subdomain)} className="jelly-press rounded-full text-sm font-medium px-3 py-2 text-ink-secondary hover:text-ink-primary">
                   My store
                 </Link>
                 <Link href="/go-admin" className="btn-primary !px-4 !py-2">Admin panel</Link>
@@ -89,7 +88,7 @@ export default async function PlatformLandingPage() {
               <Link href="/onboarding" className="btn-primary !px-4 !py-2">Finish setup</Link>
             ) : (
               <>
-                <Link href="/login" className="text-sm font-medium px-3 py-2 text-ink-secondary hover:text-ink-primary">
+                <Link href="/login" className="jelly-press rounded-full text-sm font-medium px-3 py-2 text-ink-secondary hover:text-ink-primary">
                   Log in
                 </Link>
                 <Link href="/signup" className="btn-primary !px-4 !py-2">Start free</Link>
@@ -109,16 +108,18 @@ export default async function PlatformLandingPage() {
         }
       >
         <div className="relative z-10 container-xl max-w-3xl text-center">
-          <span className="rise-in inline-flex items-center text-xs font-medium bg-surface-0/80 backdrop-blur text-ink-secondary border border-surface-200 px-3 py-1 rounded-full mb-6 shadow-xs">
+          <span className="rise-in inline-flex items-center text-xs font-medium bg-surface-0/80 backdrop-blur text-ink-secondary border border-surface-200 px-3 py-1 rounded-full mb-4 sm:mb-6 shadow-xs">
             {c.hero.badge}
           </span>
           <h1 className="rise-in font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight" style={{ animationDelay: '90ms' }}>
             {c.hero.headline} <span className="text-gradient-brand">{c.hero.highlight}</span>
           </h1>
-          <p className="rise-in mt-6 text-base md:text-lg text-ink-secondary max-w-2xl mx-auto" style={{ animationDelay: '180ms' }}>{c.hero.subtitle}</p>
+          <p className="rise-in mt-4 sm:mt-6 text-base md:text-lg text-ink-secondary max-w-2xl mx-auto" style={{ animationDelay: '180ms' }}>{c.hero.subtitle}</p>
 
-          <div className="mt-8">
-            {store ? (
+          <JellyHero />
+
+          {store && (
+            <div className="mt-8">
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link href={primaryHref} className="btn-primary inline-flex items-center justify-center gap-2 !px-8 !py-4">
                   {primaryLabel} <ArrowRight size={16} />
@@ -127,18 +128,18 @@ export default async function PlatformLandingPage() {
                   See how it works
                 </a>
               </div>
-            ) : null}
-          </div>
+            </div>
+          )}
 
           {c.hero.chips.length > 0 && (
-            <div className="rise-in mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-secondary" style={{ animationDelay: '260ms' }}>
+            <div className="rise-in mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-secondary" style={{ animationDelay: '260ms' }}>
               <span className="text-ink-muted">Get paid with</span>
               {c.hero.chips.map(m => (
                 <span key={m} className="font-medium bg-surface-0 border border-surface-200 px-3 py-1 rounded-full shadow-xs">{m}</span>
               ))}
             </div>
           )}
-          {c.hero.note && <p className="mt-4 text-xs text-ink-muted">{c.hero.note}</p>}
+          {c.hero.note && <p className="mt-3 text-xs text-ink-muted">{c.hero.note}</p>}
         </div>
       </WaterReveal>
 
