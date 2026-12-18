@@ -11,6 +11,7 @@ import WaterReveal from '@/components/landing/WaterReveal'
 import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
 import FloatingCharacter from '@/components/landing/FloatingCharacter'
 import HowItWorks from '@/components/landing/HowItWorks'
+import ScrollMorphSection from '@/components/landing/ScrollMorphSection'
 import Reveal from '@/components/landing/Reveal'
 import ScrollProgress from '@/components/landing/ScrollProgress'
 import JellyIntro from '@/components/landing/JellyIntro'
@@ -187,6 +188,8 @@ export default async function PlatformLandingPage() {
           </div>
         </section>
       )}
+
+      <ScrollMorphSection />
 
       {/* ── How it works ────────────────────────────────────────── */}
       {c.how.show && (
