@@ -542,6 +542,12 @@ export default function JellyHero() {
   const [calm, setCalm] = useState(false)
   const [formIdx, setFormIdx] = useState(4)
 
+  // Let the hero background follow the jelly's current role, like Jellico.
+  useEffect(() => {
+    const wrap = document.querySelector('[data-water-reveal]')
+    if (wrap) wrap.setAttribute('data-hero-role', String(formIdx))
+  }, [formIdx])
+
   const cycleFormFallback = () => setFormIdx((i) => (i + 1) % FORMS)
 
   useEffect(() => {

@@ -172,11 +172,17 @@ export default function WaterReveal({
         className={`relative overflow-hidden ${pinned ? 'sticky top-0 h-[100svh]' : ''}`}
       >
         <div
-          className={`aura relative overflow-hidden section-pad pt-16 pb-16 md:pt-14 md:pb-16 bg-gradient-to-b from-brand-50/40 to-transparent dark:from-brand-900/40 ${
+          className={`aura relative overflow-hidden section-pad pt-16 pb-16 md:pt-14 md:pb-16 ${
             pinned ? 'flex h-full items-start justify-center md:items-center' : ''
           }`}
         >
           {background}
+          {/* Role-tinted backdrop that follows the jelly's current form. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 z-0 transition-colors duration-700"
+            style={{ backgroundColor: 'var(--hero-role-bg, rgb(var(--color-surface-0)))', opacity: 0.55 }}
+          />
 
           <div
             ref={contentRef}

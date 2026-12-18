@@ -925,3 +925,12 @@ html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
   .jelly-press, .jelly-nav__link, .jelly-bead { transition-duration: 0.01ms; }
 }
 
+
+/* Hero background follows the jelly's current role (see JellyHero). */
+[data-water-reveal] { --hero-role-bg: rgb(var(--color-surface-0)); }
+[data-water-reveal][data-hero-role="0"] { --hero-role-bg: rgb(var(--color-brand-50)); }
+[data-water-reveal][data-hero-role="1"] { --hero-role-bg: rgb(var(--color-brand-100)); }
+[data-water-reveal][data-hero-role="2"] { --hero-role-bg: rgb(var(--color-brand-50)); }
+[data-water-reveal][data-hero-role="3"] { --hero-role-bg: rgb(var(--color-brand-100)); }
+[data-water-reveal][data-hero-role="4"] { --hero-role-bg: rgb(var(--color-surface-0)); }
+.dark [data-water-reveal] { --hero-role-bg: rgb(var(--color-surface-0)); }
