@@ -16,7 +16,6 @@ import FloatingJellyAgent from '@/components/landing/FloatingJellyAgent'
 import Reveal from '@/components/landing/Reveal'
 import ScrollProgress from '@/components/landing/ScrollProgress'
 import JellyIntro from '@/components/landing/JellyIntro'
-import JellyHero from '@/components/landing/JellyHero'
 import JellyNavLinks from '@/components/landing/JellyNavLinks'
 import DarkModeToggle from '@/components/store/DarkModeToggle'
 import { supabaseServer } from '@/lib/supabase-server'
@@ -118,7 +117,8 @@ export default async function PlatformLandingPage() {
           </h1>
           <p className="rise-in mt-4 sm:mt-6 text-base md:text-lg text-ink-secondary max-w-2xl mx-auto" style={{ animationDelay: '180ms' }}>{c.hero.subtitle}</p>
 
-          <JellyHero />
+          {/* spacer keeps room for the transforming jelly agent */}
+          <div className="h-[150px] sm:h-[200px]" aria-hidden="true" />
 
           {store && (
             <div className="mt-8">
