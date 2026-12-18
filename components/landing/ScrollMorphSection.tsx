@@ -39,7 +39,7 @@ export default function ScrollMorphSection() {
           <p className="mt-3 text-ink-secondary">Scroll to see how Elyvate shapes itself around your work.</p>
         </Reveal>
         <div className="grid gap-8 md:grid-cols-2 items-center">
-          <div className="flex justify-center">
+          <div className="flex justify-center md:sticky md:top-24 md:self-start">
             <JellyMorphAgent active={active} size={260} />
           </div>
           <div className="space-y-6">
