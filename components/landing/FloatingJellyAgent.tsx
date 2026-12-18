@@ -68,9 +68,16 @@ export default function FloatingJellyAgent() {
       const h = document.documentElement.scrollHeight - window.innerHeight
       setProgress(h > 0 ? window.scrollY / h : 0)
       // Fade the side agent in only once the hero is flooded by the waterfall.
-      const content = document.querySelector('[data-water-content]') as HTMLElement | null
-      const op = content ? parseFloat(content.style.opacity || '1') : 1
-      setFadedIn(op < 0.05)
+      const wrap = document.querySelector('[data-water-reveal]') as HTMLElement | null
+      let flooded = true
+      if (wrap) {
+        const d = wrap.offsetHeight - window.innerHeight
+        if (d >= 200) {
+          const p = Math.min(1, Math.max(0, -wrap.getBoundingClientRect().top / d))
+          flooded = p >= 0.88
+        }
+      }
+      setFadedIn(flooded)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()

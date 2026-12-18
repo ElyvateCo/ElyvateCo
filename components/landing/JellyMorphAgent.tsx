@@ -14,9 +14,11 @@ const SHAPES = [
   [1.0, 1.0, 0, 0.08, 0.30],
 ]
 
-export default function JellyMorphAgent({ active = 4, size = 220 }: { active?: number; size?: number }) {
+export default function JellyMorphAgent({ active = 4, size = 220, autoCycle = true }: { active?: number; size?: number; autoCycle?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const stateRef = useRef({ morph: active, target: active, lookX: 0, lookY: 0, t: 0, ptrX: 0, ptrY: 0, seen: -99 })
+  const autoCycleRef = useRef(autoCycle)
+  autoCycleRef.current = autoCycle
+  const stateRef = useRef({ morph: active, target: active, lookX: 0, lookY: 0, t: 0, ptrX: 0, ptrY: 0, seen: -99, lastSet: 0 })
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -58,6 +60,15 @@ export default function JellyMorphAgent({ active = 4, size = 220 }: { active?: n
       const fd = state.target - state.morph
       if (Math.abs(fd) > 0.001) state.morph += fd * Math.min(1, dt * 4)
       else state.morph = state.target
+
+      // Auto-cycle through the role shapes when idle.
+      if (autoCycleRef.current && Math.abs(state.target - state.morph) < 0.001) {
+        if (!state.lastSet) state.lastSet = now
+        if (now - state.lastSet > 3500) {
+          state.target = (Math.round(state.morph) + 1) % 5
+          state.lastSet = now
+        }
+      }
 
       const idx = Math.floor(((state.morph % 5) + 5) % 5)
       const next = (idx + 1) % 5
@@ -145,6 +156,7 @@ export default function JellyMorphAgent({ active = 4, size = 220 }: { active?: n
 
   useEffect(() => {
     stateRef.current.target = active
+    stateRef.current.lastSet = performance.now()
   }, [active])
 
   return (

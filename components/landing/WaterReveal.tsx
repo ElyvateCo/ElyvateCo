@@ -160,7 +160,7 @@ export default function WaterReveal({
   }, [pinned])
 
   return (
-    <div ref={wrapRef} className={pinned ? 'relative h-[185svh] md:h-[200svh]' : 'relative'}>
+    <div ref={wrapRef} data-water-reveal="" className={pinned ? 'relative h-[185svh] md:h-[200svh]' : 'relative'}>
       {/* Invisible ruler: gives the real 100svh height for the fit test. */}
       <div
         ref={probeRef}
