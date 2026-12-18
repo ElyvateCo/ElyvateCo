@@ -573,7 +573,7 @@ export default function JellyHero() {
     }
 
     const gl = canvas.getContext('webgl2', {
-      antialias: false,
+      antialias: true,
       alpha: true,
       premultipliedAlpha: false,
       powerPreference: 'high-performance',
@@ -701,7 +701,7 @@ export default function JellyHero() {
     let adaptTime = 0
     let lastCursor = ''
 
-    const steps = high ? 56 : 40
+    const steps = high ? 64 : 44
 
     const updateRect = () => {
       rect = slot.getBoundingClientRect()
@@ -752,9 +752,9 @@ export default function JellyHero() {
       // The canvas covers the whole screen, but only the pixels around the
       // jelly are shaded (see the scissor box in draw). So it can render at
       // full screen density and stay as crisp as the CSS intro jelly.
-      const dpr = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.6)
+      const dpr = Math.min(window.devicePixelRatio || 1, high ? 2.5 : 2)
       let scale = dpr * quality
-      const budget = high ? 4200000 : 1400000
+      const budget = high ? 8000000 : 2800000
       const total = vw * vh
       if (total * scale * scale > budget) scale = Math.sqrt(budget / total)
       const W = Math.max(2, Math.round(vw * scale))
@@ -931,7 +931,7 @@ export default function JellyHero() {
       let fdelta = (((s.formTarget - s.formPos) % FORMS) + FORMS) % FORMS
       if (fdelta > FORMS / 2) fdelta -= FORMS
       if (Math.abs(fdelta) > 0.0005) {
-        s.formPos += fdelta * Math.min(1, dt * 8)
+        s.formPos += fdelta * Math.min(1, dt * 10)
         s.formPos = ((s.formPos % FORMS) + FORMS) % FORMS
         s.formMoving = true
       } else {
