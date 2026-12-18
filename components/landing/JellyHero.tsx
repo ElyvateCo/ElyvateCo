@@ -17,7 +17,8 @@ import { playJelly } from '@/lib/jellySound'
 //  - press: a finger-shaped dent opens, then relaxes
 //  - pull: a gooey strand stretches from the blob to your pointer
 //  - pull far enough: a piece comes off (up to six). Drag it around, fling
-//    it, or drop it back on him to watch it melt back in
+//    it, or drop it back on him to watch it melt back in. A merged piece
+//    frees its slot, so you can pull new pieces again and again
 //  - tap: he hops
 //
 // It stays light on phones:
@@ -886,9 +887,15 @@ export default function JellyHero() {
         pc.held = false
         ptr.down = false
         const c = state.core
-        if (Math.hypot(pc.x - c.x, pc.y - c.y) < CORE_R) {
-          // dropped close: melt back in
+        // dropped on or near the body: melt back in. The reach covers the
+        // whole blob plus its soft edge, so any drop that looks like a hit
+        // counts, not only a drop on the exact centre.
+        const reach = CORE_R + pc.r * 1.2 + 0.18
+        const onCore = Math.hypot(ptr.x - c.x, ptr.y - c.y) < CORE_R * 1.05
+        if (Math.hypot(pc.x - c.x, pc.y - c.y) < reach || onCore) {
           pc.absorb = true
+          state.wob += 0.06
+          state.wobV += 1.2
           playJelly('gulp')
         } else {
           pc.offX = pc.x - c.x
@@ -1037,7 +1044,7 @@ export default function JellyHero() {
         <canvas ref={canvasRef} className="jelly-canvas" aria-hidden="true" />
       )}
       <p className="jelly-hint" aria-hidden="true">
-        Poke the jelly · pull off up to 6 pieces
+        Poke the jelly · pull off up to 6 pieces · drop them back to merge
       </p>
     </div>
   )
