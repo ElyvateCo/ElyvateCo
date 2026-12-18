@@ -165,6 +165,18 @@ export const HERO_ROLES: HeroRole[] = [
 
 export const DEFAULT_HERO_ROLE = 4
 
+// One brand stop of a role as 0–1 RGB channels (for canvas / WebGL colours).
+export function heroRoleRgb(
+  role: HeroRole,
+  stop: '300' | '500' | '600',
+): [number, number, number] {
+  const raw = role.brand[stop].trim().split(/\s+/).map(Number)
+  if (raw.length === 3 && raw.every((n) => Number.isFinite(n))) {
+    return [raw[0] / 255, raw[1] / 255, raw[2] / 255]
+  }
+  return [0, 0, 0]
+}
+
 // CSS custom properties that theme the landing page for one role.
 export function heroRoleVars(role: HeroRole): Record<string, string> {
   return {

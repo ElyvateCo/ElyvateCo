@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { HERO_ROLES, DEFAULT_HERO_ROLE, heroRoleRgb } from '@/lib/heroRoles'
 
 // A small canvas jelly that morphs between role shapes as the page scrolls.
 // Lighter than the WebGL hero: one 2D canvas, brand colours, eyes that look
@@ -30,14 +31,15 @@ export default function JellyMorphAgent({ active = 4, size = 220, autoCycle = tr
     canvas.height = size * dpr
     ctx.scale(dpr, dpr)
 
-    const styles = getComputedStyle(document.documentElement)
-    const readRgb = (name: string, fb: string) => {
-      const v = styles.getPropertyValue(name).trim()
-      return v || fb
+    // Colours follow the landing page role theme and ease toward it.
+    const initRole = HERO_ROLES[DEFAULT_HERO_ROLE]
+    const cur = {
+      jelly: heroRoleRgb(initRole, '500'),
+      light: heroRoleRgb(initRole, '300'),
+      deep: heroRoleRgb(initRole, '600'),
     }
-    const jelly = readRgb('--color-brand-500', '97 114 243')
-    const light = readRgb('--color-brand-300', '165 188 252')
-    const deep = readRgb('--color-brand-600', '74 77 222')
+    const rgb = (c: [number, number, number]) =>
+      `${Math.round(c[0] * 255)} ${Math.round(c[1] * 255)} ${Math.round(c[2] * 255)}`
 
     const state = stateRef.current
     let raf = 0
@@ -55,6 +57,23 @@ export default function JellyMorphAgent({ active = 4, size = 220, autoCycle = tr
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
       state.t += dt
+
+      // ease jelly colour toward the page's current role palette
+      const page = document.querySelector('[data-hero-page]')
+      const roleIdx = Number(page?.getAttribute('data-hero-role') ?? DEFAULT_HERO_ROLE)
+      const role = HERO_ROLES[roleIdx] ?? initRole
+      const ck = 1 - Math.exp(-dt * 3)
+      const targets = [
+        heroRoleRgb(role, '500'),
+        heroRoleRgb(role, '300'),
+        heroRoleRgb(role, '600'),
+      ]
+      const curs = [cur.jelly, cur.light, cur.deep]
+      for (let k = 0; k < 3; k++) {
+        for (let i = 0; i < 3; i++) {
+          curs[k][i] += (targets[k][i] - curs[k][i]) * ck
+        }
+      }
 
       // morph toward target shape
       const fd = state.target - state.morph
@@ -113,9 +132,9 @@ export default function JellyMorphAgent({ active = 4, size = 220, autoCycle = tr
 
       // gradient fill
       const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.1, 0, 0, r * 1.4)
-      grad.addColorStop(0, `rgb(${light})`)
-      grad.addColorStop(0.5, `rgb(${jelly})`)
-      grad.addColorStop(1, `rgb(${deep})`)
+      grad.addColorStop(0, `rgb(${rgb(cur.light)})`)
+      grad.addColorStop(0.5, `rgb(${rgb(cur.jelly)})`)
+      grad.addColorStop(1, `rgb(${rgb(cur.deep)})`)
       ctx.fillStyle = grad
       ctx.fill()
 

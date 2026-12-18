@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getDeviceTier, prefersReducedMotion } from '@/lib/deviceTier'
 import { playJelly } from '@/lib/jellySound'
-import { HERO_ROLES, DEFAULT_HERO_ROLE, heroRoleVars } from '@/lib/heroRoles'
+import { HERO_ROLES, DEFAULT_HERO_ROLE, heroRoleRgb, heroRoleVars } from '@/lib/heroRoles'
 
 // Elyvate's interactive jelly friend for the /welcome hero.
 //
@@ -663,23 +663,15 @@ export default function JellyHero({ onFormChange }: { onFormChange?: (idx: numbe
     const u: Record<string, WebGLUniformLocation | null> = {}
     for (const n of names) u[n] = gl.getUniformLocation(program, n)
 
-    // Colours follow the site's accent (set in the admin panel), so the jelly
-    // always matches the brand.
-    const styles = getComputedStyle(document.documentElement)
-    const readRgb = (name: string, fb: [number, number, number]) => {
-      const raw = styles.getPropertyValue(name).trim().split(/\s+/).map(Number)
-      if (raw.length === 3 && raw.every((n) => Number.isFinite(n))) {
-        return raw.map((n) => n / 255) as [number, number, number]
-      }
-      return fb
-    }
-    const colJelly = readRgb('--color-brand-500', [97 / 255, 114 / 255, 243 / 255])
-    const colLight = readRgb('--color-brand-300', [165 / 255, 188 / 255, 252 / 255])
-    const colDeep = readRgb('--color-brand-600', [74 / 255, 77 / 255, 222 / 255])
+    // Jelly colours follow the current role theme and fade toward it.
+    const initRole = HERO_ROLES[DEFAULT_HERO_ROLE]
 
     // ── Simulation state ──────────────────────────────────────────────────
     const state = {
       t: 0,
+      jelly: heroRoleRgb(initRole, '500'),
+      light: heroRoleRgb(initRole, '300'),
+      deep: heroRoleRgb(initRole, '600'),
       core: { x: 0, y: 0.03, vx: 0, vy: 0 },
       wob: 0,
       wobV: 0,
@@ -813,9 +805,9 @@ export default function JellyHero({ onFormChange }: { onFormChange?: (idx: numbe
       const sxs = Math.max(0.55, 1 - state.wob * 0.42)
       const sys = Math.max(0.55, 1 + state.wob)
       gl.uniform3f(u.uSq, sxs, sys, sxs)
-      gl.uniform3f(u.uJelly, colJelly[0], colJelly[1], colJelly[2])
-      gl.uniform3f(u.uLight, colLight[0], colLight[1], colLight[2])
-      gl.uniform3f(u.uDeep, colDeep[0], colDeep[1], colDeep[2])
+      gl.uniform3f(u.uJelly, state.jelly[0], state.jelly[1], state.jelly[2])
+      gl.uniform3f(u.uLight, state.light[0], state.light[1], state.light[2])
+      gl.uniform3f(u.uDeep, state.deep[0], state.deep[1], state.deep[2])
       gl.uniform3f(u.uLook, state.look.x, state.look.y, Math.min(1, Math.max(0, state.blink)))
 
       // role prop weights: triangular peaks on a ring of five states
@@ -942,6 +934,19 @@ export default function JellyHero({ onFormChange }: { onFormChange?: (idx: numbe
       const s = state
       s.t += dt
       const c = s.core
+
+      // Jelly colour eases toward the role palette, in step with the page fade.
+      const roleIdx = ((s.formTarget % FORMS) + FORMS) % FORMS
+      const role = HERO_ROLES[roleIdx] ?? initRole
+      const tj = heroRoleRgb(role, '500')
+      const tl = heroRoleRgb(role, '300')
+      const td = heroRoleRgb(role, '600')
+      const ck = 1 - Math.exp(-dt * 3)
+      for (let i = 0; i < 3; i++) {
+        s.jelly[i] += (tj[i] - s.jelly[i]) * ck
+        s.light[i] += (tl[i] - s.light[i]) * ck
+        s.deep[i] += (td[i] - s.deep[i]) * ck
+      }
 
       // role form ring: ease toward the chosen form the short way round
       let fdelta = (((s.formTarget - s.formPos) % FORMS) + FORMS) % FORMS
