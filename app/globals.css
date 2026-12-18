@@ -571,52 +571,65 @@ dialog.theme-dialog:not([open]) { display: none; }
 }
 
 /* Hero jelly stage. touch-action: pan-y keeps vertical page scroll native on
-   phones; only horizontal / held drags pull the jelly. */
+   phones. The jelly lives in .jelly-slot; the name and hint sit below it in
+   their own row so no text can touch the jelly. */
 .jelly-stage {
   position: relative;
   width: 100%;
   max-width: 520px;
   margin: 0 auto;
-  height: clamp(126px, 17svh, 184px);
-  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   -webkit-user-select: none;
   user-select: none;
 }
-@media (min-width: 768px) {
-  .jelly-stage { height: 190px; }
+.jelly-slot {
+  position: relative;
+  width: 100%;
+  height: clamp(148px, 21svh, 202px);
+  touch-action: pan-y;
 }
+@media (min-width: 768px) {
+  .jelly-slot { height: 214px; }
+}
+/* Full-viewport canvas on its own layer above the page (below nothing but the
+   intro). It ignores pointer events except while a piece or the jelly is
+   being dragged, so pieces can travel over the whole page. */
 .jelly-canvas {
-  position: absolute;
+  position: fixed;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
+  z-index: 40;
+  pointer-events: none;
+  touch-action: none;
+}
+.jelly-caption {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
 }
 .jelly-label {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 14px;
   margin: 0;
   text-align: center;
   pointer-events: none;
   font-size: 11px;
-  line-height: 1.2;
+  line-height: 1.25;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: rgb(var(--color-ink-secondary));
 }
 .jelly-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
   margin: 0;
   text-align: center;
   pointer-events: none;
   font-size: 9.5px;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: 0.01em;
   color: rgb(var(--color-ink-muted));
 }
@@ -738,7 +751,8 @@ html.ji-on .jelly-intro {
   touch-action: none;
   background: rgb(var(--color-surface-0));
   clip-path: inset(0 0 0 0);
-  transition: clip-path 520ms cubic-bezier(0.76, 0, 0.24, 1);
+  transition: clip-path 640ms cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: clip-path;
 }
 html.ji-on, html.ji-on body { overflow: hidden; }
 
@@ -747,10 +761,12 @@ html.ji-on, html.ji-on body { overflow: hidden; }
   inset: 0;
   opacity: 0;
   background: radial-gradient(120% 120% at 50% 38%, rgb(var(--color-brand-400)) 0%, rgb(var(--color-brand-500)) 48%, rgb(var(--color-brand-700)) 100%);
-  transition: opacity 300ms ease;
+  transition: opacity 420ms ease-out 240ms;
 }
 /* The swelled blob itself floods the screen; the gradient locks in behind it
-   just before the curtain lifts. */
+   once the blob is big, so the blue is fully opaque before the curtain lifts
+   and never fades over the page. */
+.jelly-intro[data-phase='fill'] .jelly-intro__bg,
 .jelly-intro[data-phase='lift'] .jelly-intro__bg { opacity: 1; }
 
 .jelly-intro__blob {
@@ -758,7 +774,7 @@ html.ji-on, html.ji-on body { overflow: hidden; }
   width: clamp(118px, 26vw, 168px);
   aspect-ratio: 1;
   transform: scale(1);
-  transform-origin: 50% 60%;
+  transform-origin: 50% 50%;
   border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%;
   background:
     radial-gradient(30% 22% at 33% 23%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0) 72%),
@@ -768,14 +784,15 @@ html.ji-on, html.ji-on body { overflow: hidden; }
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.42),
     inset -12px -16px 26px rgb(var(--color-brand-500) / 0.42),
     inset 8px 10px 20px rgba(255, 255, 255, 0.58);
-  animation: ji-pop 720ms var(--ease-jelly) both, ji-wobble 2.1s ease-in-out 720ms infinite;
-  transition: transform 560ms cubic-bezier(0.6, 0, 0.2, 1), border-radius 560ms ease;
+  animation: ji-pop 720ms cubic-bezier(0.3, 0.9, 0.3, 1) both, ji-wobble 2.4s ease-in-out 720ms infinite;
+  transition: border-radius 700ms ease;
   will-change: transform;
 }
+/* A keyframe (not a transition) drives the swell: a transition does not start
+   when the old value came from a finished animation, so the blob would jump. */
 .jelly-intro[data-phase='fill'] .jelly-intro__blob,
 .jelly-intro[data-phase='lift'] .jelly-intro__blob {
-  animation: none;
-  transform: scale(18);
+  animation: ji-fill 700ms cubic-bezier(0.45, 0, 0.25, 1) both;
   border-radius: 50%;
 }
 .jelly-intro__shine {
@@ -844,11 +861,15 @@ html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
 }
 
 @keyframes ji-pop {
-  0% { transform: scale(0.15); opacity: 0; }
-  35% { opacity: 1; }
-  62% { transform: scale(1.14, 0.88); }
-  80% { transform: scale(0.94, 1.08); }
-  100% { transform: scale(1); }
+  0% { transform: scale(0.2); opacity: 0; }
+  38% { opacity: 1; }
+  64% { transform: scale(1.08, 0.93); }
+  82% { transform: scale(0.96, 1.04); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ji-fill {
+  0% { transform: scale(1); }
+  100% { transform: scale(24); }
 }
 @keyframes ji-wobble {
   0%, 100% { border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%; }

@@ -19,9 +19,9 @@ export const JELLY_INTRO_KEY = 'elyvate_jelly_intro'
 
 type Phase = 'bloom' | 'fill' | 'lift' | 'done'
 
-const T_FILL = 760
-const T_LIFT = T_FILL + 560
-const T_END = T_LIFT + 520
+const T_FILL = 900
+const T_LIFT = T_FILL + 700
+const T_END = T_LIFT + 660
 
 export default function JellyIntro() {
   const [phase, setPhase] = useState<Phase>('bloom')

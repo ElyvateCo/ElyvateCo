@@ -74,6 +74,8 @@ uniform vec4 uPieces[6];   // xyz position, w radius (0 = off)
 uniform vec3 uLook;        // x, y look (-1..1), z blink (0..1)
 uniform vec4 uFormW;       // shop, rider, cashier, marketer weights
 uniform vec3 uStretch;     // xy pull direction, z stretch amount
+uniform vec2 uStage;       // stage centre in viewport NDC
+uniform vec2 uVFix;        // viewport NDC -> stage NDC scale
 
 float smin(float a, float b, float k) {
   k = max(k, 1e-4);
@@ -277,23 +279,56 @@ float hash(vec2 p) {
   return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// Entry and exit distance of a ray through a sphere. y < 0 means a miss.
+vec2 raySphere(vec3 ro, vec3 rd, vec3 c, float r) {
+  vec3 oc = ro - c;
+  float b = dot(oc, rd);
+  float cc = dot(oc, oc) - r * r;
+  float h = b * b - cc;
+  if (h < 0.0) return vec2(1.0, -1.0);
+  h = sqrt(h);
+  return vec2(-b - h, -b + h);
+}
+
 void main() {
-  vec2 p = vUv;
+  // The canvas covers the whole screen so pieces can be dragged anywhere.
+  // Shift and scale viewport NDC into the small stage frame around the jelly.
+  vec2 p = (vUv - uStage) * uVFix;
   vec3 ro = vec3(0.0, 0.0, 4.4);
   vec3 rd = normalize(vec3(p.x * uAspect, p.y, -3.6));
 
-  // quick skip: only rays that come near the jelly need marching
-  float b = dot(ro, rd);
-  float cc = dot(ro, ro) - 2.7 * 2.7;
-  float disc = b * b - cc;
-  if (disc < 0.0) {
+  // quick skip: only rays that pass near the jelly, a pulled tip or a piece
+  // need marching. Cheap analytic spheres keep the rest of the screen free.
+  float tStart = 1e9;
+  float tEnd = -1.0;
+  vec2 sCore = raySphere(ro, rd, uCore.xyz, 3.8);
+  if (sCore.y > 0.0) {
+    tStart = min(tStart, max(sCore.x, 0.0));
+    tEnd = max(tEnd, sCore.y);
+  }
+  if (uPullB.w > 0.0005) {
+    vec2 sTip = raySphere(ro, rd, uPullB.xyz, 0.6);
+    if (sTip.y > 0.0) {
+      tStart = min(tStart, max(sTip.x, 0.0));
+      tEnd = max(tEnd, sTip.y);
+    }
+  }
+  for (int i = 0; i < 6; i++) {
+    if (uPieces[i].w > 0.0005) {
+      vec2 sP = raySphere(ro, rd, uPieces[i].xyz, uPieces[i].w * 1.1 + 0.45);
+      if (sP.y > 0.0) {
+        tStart = min(tStart, max(sP.x, 0.0));
+        tEnd = max(tEnd, sP.y);
+      }
+    }
+  }
+  if (tEnd <= tStart) {
     outColor = vec4(0.0);
     return;
   }
-  float sq = sqrt(disc);
-  float t = max(-b - sq, 0.0);
-  float tMax = -b + sq;
-  float px = 2.0 / (uRes.y * 3.6);
+  float t = tStart;
+  float tMax = tEnd;
+  float px = 2.0 * uVFix.y / (uRes.y * 3.6);
   float best = 1e5;
   float tBest = t;
   bool hit = false;
@@ -501,7 +536,7 @@ function FormIcon({ form }: { form: number }) {
 
 export default function JellyHero() {
   const wrapRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const slotRef = useRef<HTMLDivElement>(null)
   const [fallback, setFallback] = useState(false)
   const [calm, setCalm] = useState(false)
   const [formIdx, setFormIdx] = useState(4)
@@ -509,9 +544,9 @@ export default function JellyHero() {
   const cycleFormFallback = () => setFormIdx((i) => (i + 1) % FORMS)
 
   useEffect(() => {
-    const canvas = canvasRef.current
     const wrap = wrapRef.current
-    if (!canvas || !wrap) return
+    const slot = slotRef.current
+    if (!wrap || !slot) return
 
     // Reduced motion: a still CSS blob, no WebGL, no loop.
     if (prefersReducedMotion()) {
@@ -526,6 +561,16 @@ export default function JellyHero() {
     }
     const high = getDeviceTier() === 'high'
 
+    // The WebGL canvas sits on top of the whole viewport (pointer-transparent)
+    // so a pulled piece can follow the pointer anywhere on the page.
+    const canvas = document.createElement('canvas')
+    canvas.className = 'jelly-canvas'
+    canvas.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(canvas)
+    const dropCanvas = () => {
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas)
+    }
+
     const gl = canvas.getContext('webgl2', {
       antialias: false,
       alpha: true,
@@ -534,6 +579,7 @@ export default function JellyHero() {
       failIfMajorPerformanceCaveat: false,
     })
     if (!gl) {
+      dropCanvas()
       setFallback(true)
       return
     }
@@ -543,6 +589,7 @@ export default function JellyHero() {
       const info = gl.getExtension('WEBGL_debug_renderer_info')
       const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
       if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)) {
+        dropCanvas()
         setFallback(true)
         return
       }
@@ -578,6 +625,7 @@ export default function JellyHero() {
       program = prog
     } catch (err) {
       console.warn('JellyHero: falling back to the simple blob', err)
+      dropCanvas()
       setFallback(true)
       return
     }
@@ -593,7 +641,7 @@ export default function JellyHero() {
 
     const names = [
       'uRes', 'uTime', 'uSteps', 'uAspect', 'uCore', 'uSq', 'uJelly', 'uLight', 'uDeep',
-      'uTouch', 'uPullA', 'uPullB', 'uLook', 'uFormW', 'uStretch',
+      'uTouch', 'uPullA', 'uPullB', 'uLook', 'uFormW', 'uStretch', 'uStage', 'uVFix',
       'uPieces[0]', 'uPieces[1]', 'uPieces[2]', 'uPieces[3]', 'uPieces[4]', 'uPieces[5]',
     ] as const
     const u: Record<string, WebGLUniformLocation | null> = {}
@@ -640,7 +688,7 @@ export default function JellyHero() {
     const ptr = { x: 0, y: 0, vx: 0, vy: 0, t: 0, seen: -99, down: false }
 
     let aspect = 1
-    let rect = canvas.getBoundingClientRect()
+    let rect = slot.getBoundingClientRect()
     let quality = 1
     let running = false
     let visible = true
@@ -649,20 +697,28 @@ export default function JellyHero() {
     let frameNo = 0
     let adaptFrames = 0
     let adaptTime = 0
+    let lastCursor = ''
 
     const steps = high ? 56 : 40
 
     const updateRect = () => {
-      rect = canvas.getBoundingClientRect()
+      rect = slot.getBoundingClientRect()
+      if (rect.width > 0 && rect.height > 0) aspect = rect.width / rect.height
     }
 
+    // World space is anchored to the jelly's slot, so pieces stay on the page
+    // as you scroll. One world unit is rect.height / (2 * PLANE) pixels.
     const toWorld = (clientX: number, clientY: number) => {
-      const nx = ((clientX - rect.left) / (rect.width || 1)) * 2 - 1
-      const ny = 1 - ((clientY - rect.top) / (rect.height || 1)) * 2
-      return {
-        x: clamp(nx, -2, 2) * aspect * PLANE,
-        y: clamp(ny, -2, 2) * PLANE,
-      }
+      const cx = rect.left + rect.width * 0.5
+      const cy = rect.top + rect.height * 0.5
+      const k = (2 * PLANE) / Math.max(1, rect.height)
+      return { x: (clientX - cx) * k, y: (cy - clientY) * k }
+    }
+
+    const setCursor = (want: string) => {
+      if (want === lastCursor) return
+      lastCursor = want
+      document.body.style.cursor = want
     }
 
     const hitsCore = (wx: number, wy: number) => {
@@ -686,18 +742,18 @@ export default function JellyHero() {
 
     // ── Resize / DPR budget ───────────────────────────────────────────────
     const resize = () => {
-      const bw = canvas.clientWidth
-      const bh = canvas.clientHeight
-      if (!bw || !bh) return
-      aspect = bw / bh
-      rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, high ? 1.75 : 1.25)
+      rect = slot.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      aspect = rect.width / rect.height
+      const vw = Math.max(1, window.innerWidth)
+      const vh = Math.max(1, window.innerHeight)
+      const dpr = Math.min(window.devicePixelRatio || 1, high ? 1.5 : 1.2)
       let scale = dpr * quality
-      const budget = high ? 440000 : 280000
-      const total = bw * bh
+      const budget = high ? 380000 : 230000
+      const total = vw * vh
       if (total * scale * scale > budget) scale = Math.sqrt(budget / total)
-      const W = Math.max(2, Math.round(bw * scale))
-      const H = Math.max(2, Math.round(bh * scale))
+      const W = Math.max(2, Math.round(vw * scale))
+      const H = Math.max(2, Math.round(vh * scale))
       if (canvas.width !== W || canvas.height !== H) {
         canvas.width = W
         canvas.height = H
@@ -710,7 +766,13 @@ export default function JellyHero() {
       const c = state.core
       gl.useProgram(program)
       gl.bindVertexArray(vao)
+      const vw = Math.max(1, window.innerWidth)
+      const vh = Math.max(1, window.innerHeight)
+      const sw = Math.max(1, rect.width)
+      const sh = Math.max(1, rect.height)
       gl.uniform2f(u.uRes, canvas.width, canvas.height)
+      gl.uniform2f(u.uStage, ((rect.left + rect.width * 0.5) / vw) * 2 - 1, 1 - ((rect.top + rect.height * 0.5) / vh) * 2)
+      gl.uniform2f(u.uVFix, vw / sw, vh / sh)
       gl.uniform1f(u.uTime, state.t % 600)
       gl.uniform1i(u.uSteps, steps)
       gl.uniform1f(u.uAspect, aspect)
@@ -885,8 +947,6 @@ export default function JellyHero() {
       }
 
       // pieces
-      const halfW = aspect * PLANE
-      const halfH = PLANE
       for (let i = 0; i < PIECES; i++) {
         const pc = s.pieces[i]
         if (!pc.active) continue
@@ -928,17 +988,14 @@ export default function JellyHero() {
         }
 
         if (pc.held && s.drag) {
-          const tx = clamp(ptr.x, -halfW + 0.2, halfW - 0.2)
-          const ty = clamp(ptr.y, -halfH + 0.22, halfH - 0.22)
+          // free drag: a held piece can go anywhere on the page
+          const tx = ptr.x
+          const ty = ptr.y
           pc.vx += ((tx - pc.x) * 300 - pc.vx * 24) * dt
           pc.vy += ((ty - pc.y) * 300 - pc.vy * 24) * dt
           pc.x += pc.vx * dt
           pc.y += pc.vy * dt
         } else {
-          const maxX = Math.max(0.25, halfW - pc.r - 0.3)
-          const maxY = Math.max(0.25, halfH - pc.r - 0.34)
-          pc.offX = clamp(pc.offX, -maxX, maxX)
-          pc.offY = clamp(pc.offY, -maxY, maxY)
           const tx = c.x + pc.offX
           const ty = c.y + pc.offY + Math.sin(s.t * 1.1 + i * 2.1) * 0.035
           pc.vx += ((tx - pc.x) * 14 - pc.vx * 5.5) * dt
@@ -1022,13 +1079,13 @@ export default function JellyHero() {
       }
       if (!ptr.down) {
         const over = hitsCore(w.x, w.y) || hitPiece(w.x, w.y) >= 0
-        const want = over ? 'grab' : ''
-        if (canvas.style.cursor !== want) canvas.style.cursor = want
+        setCursor(over ? 'grab' : '')
       }
     }
 
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return
+      if (document.documentElement.classList.contains('ji-on')) return
       const w = toWorld(e.clientX, e.clientY)
       ptr.x = w.x
       ptr.y = w.y
@@ -1043,12 +1100,13 @@ export default function JellyHero() {
         state.drag = { id: e.pointerId, index: pi }
         pc.held = true
         ptr.down = true
+        canvas.style.pointerEvents = 'auto'
         try {
           canvas.setPointerCapture(e.pointerId)
         } catch {
           /* ignore */
         }
-        canvas.style.cursor = 'grabbing'
+        setCursor('grabbing')
         e.preventDefault()
         pc.wobV -= 1.0
         playJelly('poke')
@@ -1080,12 +1138,13 @@ export default function JellyHero() {
           started: state.t, moved: 0, dist: 0,
         }
         ptr.down = true
+        canvas.style.pointerEvents = 'auto'
         try {
           canvas.setPointerCapture(e.pointerId)
         } catch {
           /* ignore */
         }
-        canvas.style.cursor = 'grabbing'
+        setCursor('grabbing')
         e.preventDefault()
         state.wobV -= 1.4
         playJelly('poke')
@@ -1116,7 +1175,8 @@ export default function JellyHero() {
           playJelly('boing')
         }
         ptr.down = false
-        canvas.style.cursor = ''
+        canvas.style.pointerEvents = 'none'
+        setCursor('')
         return
       }
 
@@ -1138,23 +1198,21 @@ export default function JellyHero() {
           state.wobV += 1.2
           playJelly('gulp')
         } else {
+          // stays where it was dropped, anywhere on the page
           pc.offX = pc.x - c.x
           pc.offY = pc.y - c.y
-          const maxX = Math.max(0.25, aspect * PLANE - pc.r - 0.3)
-          const maxY = Math.max(0.25, PLANE - pc.r - 0.34)
-          pc.offX = clamp(pc.offX, -maxX, maxX)
-          pc.offY = clamp(pc.offY, -maxY, maxY)
           pc.vx = clamp(ptr.vx * 0.55, -4, 4)
           pc.vy = clamp(ptr.vy * 0.55, -4, 4)
           pc.wobV += 1.6
           playJelly('pop')
         }
-        canvas.style.cursor = ''
+        canvas.style.pointerEvents = 'none'
+        setCursor('')
       }
     }
 
     const onLeave = () => {
-      if (!ptr.down) canvas.style.cursor = ''
+      if (!ptr.down) setCursor('')
     }
 
     // ── Frame loop ────────────────────────────────────────────────────────
@@ -1218,14 +1276,15 @@ export default function JellyHero() {
     window.addEventListener('pointerup', onUp, { passive: true })
     window.addEventListener('pointercancel', onUp, { passive: true })
     window.addEventListener('scroll', updateRect, { passive: true })
-    canvas.addEventListener('pointerdown', onDown)
-    canvas.addEventListener('pointerleave', onLeave)
+    window.addEventListener('resize', updateRect, { passive: true })
+    window.addEventListener('pointerdown', onDown, { passive: false })
+    window.addEventListener('blur', onLeave)
 
     const ro = new ResizeObserver(() => {
       resize()
       if (!running) draw()
     })
-    ro.observe(canvas)
+    ro.observe(slot)
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -1254,8 +1313,11 @@ export default function JellyHero() {
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
       window.removeEventListener('scroll', updateRect)
-      canvas.removeEventListener('pointerdown', onDown)
-      canvas.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('resize', updateRect)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('blur', onLeave)
+      setCursor('')
+      dropCanvas()
       try {
         gl.deleteProgram(program)
         gl.deleteBuffer(buf)
@@ -1273,34 +1335,36 @@ export default function JellyHero() {
       role="group"
       aria-label="Interactive jelly friend. Tap it to change its role, pull a piece off, or drop pieces back to merge."
     >
-      {fallback ? (
-        <div
-          className="jelly-dom"
-          role="button"
-          tabIndex={0}
-          aria-label={`Change jelly form. Now ${FORM_NAMES[formIdx]}.`}
-          onClick={cycleFormFallback}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              cycleFormFallback()
-            }
-          }}
-        >
-          <div className="jelly-dom__body">
-            <FormIcon form={formIdx} />
-            <span className="jelly-dom__shine" />
-            <span className="jelly-dom__eye jelly-dom__eye--l" />
-            <span className="jelly-dom__eye jelly-dom__eye--r" />
+      <div ref={slotRef} className="jelly-slot">
+        {fallback ? (
+          <div
+            className="jelly-dom"
+            role="button"
+            tabIndex={0}
+            aria-label={`Change jelly form. Now ${FORM_NAMES[formIdx]}.`}
+            onClick={cycleFormFallback}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                cycleFormFallback()
+              }
+            }}
+          >
+            <div className="jelly-dom__body">
+              <FormIcon form={formIdx} />
+              <span className="jelly-dom__shine" />
+              <span className="jelly-dom__eye jelly-dom__eye--l" />
+              <span className="jelly-dom__eye jelly-dom__eye--r" />
+            </div>
           </div>
-        </div>
-      ) : (
-        <canvas ref={canvasRef} className="jelly-canvas" aria-hidden="true" />
-      )}
-      <p className="jelly-label" aria-live="polite">{FORM_NAMES[formIdx]}</p>
-      <p className="jelly-hint" aria-hidden="true">
-        Tap for next form · pull pieces off · drop to merge
-      </p>
+        ) : null}
+      </div>
+      <div className="jelly-caption">
+        <p className="jelly-label" aria-live="polite">{FORM_NAMES[formIdx]}</p>
+        <p className="jelly-hint" aria-hidden="true">
+          Tap for next form · pull pieces off · drop to merge
+        </p>
+      </div>
     </div>
   )
 }
