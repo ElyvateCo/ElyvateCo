@@ -1,6 +1,7 @@
 import { ROOT_DOMAIN } from '@/lib/rootDomain'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import type { CSSProperties } from 'react'
 import {
   Store, LayoutDashboard, Wallet, Globe, Smartphone, Palette,
   ArrowRight, Check, ChevronDown, ShieldCheck, Truck, BarChart3, Heart, type LucideIcon,
@@ -18,6 +19,7 @@ import ScrollProgress from '@/components/landing/ScrollProgress'
 import JellyIntro from '@/components/landing/JellyIntro'
 import JellyHero from '@/components/landing/JellyHero'
 import HeroRoleSubtitle from '@/components/landing/HeroRoleSubtitle'
+import { DEFAULT_HERO_ROLE, DEFAULT_HERO_ROLE_VARS } from '@/lib/heroRoles'
 import JellyNavLinks from '@/components/landing/JellyNavLinks'
 import DarkModeToggle from '@/components/store/DarkModeToggle'
 import { supabaseServer } from '@/lib/supabase-server'
@@ -66,7 +68,12 @@ export default async function PlatformLandingPage() {
   const primaryLabel = store ? 'Go to admin panel' : 'Start your free store'
 
   return (
-    <div className="min-h-screen bg-surface-0 text-ink-primary">
+    <div
+      data-hero-page=""
+      data-hero-role={String(DEFAULT_HERO_ROLE)}
+      style={DEFAULT_HERO_ROLE_VARS as CSSProperties}
+      className="min-h-screen bg-surface-0 text-ink-primary"
+    >
       <script dangerouslySetInnerHTML={{ __html: JELLY_INTRO_SCRIPT }} />
       <JellyIntro />
       <ScrollProgress />

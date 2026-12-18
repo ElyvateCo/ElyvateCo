@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getDeviceTier, prefersReducedMotion } from '@/lib/deviceTier'
 import { playJelly } from '@/lib/jellySound'
-import { HERO_ROLES, DEFAULT_HERO_ROLE } from '@/lib/heroRoles'
+import { HERO_ROLES, DEFAULT_HERO_ROLE, heroRoleVars } from '@/lib/heroRoles'
 
 // Elyvate's interactive jelly friend for the /welcome hero.
 //
@@ -543,14 +543,16 @@ export default function JellyHero({ onFormChange }: { onFormChange?: (idx: numbe
   const [calm, setCalm] = useState(false)
   const [formIdx, setFormIdx] = useState(DEFAULT_HERO_ROLE)
 
-  // Let the hero background and text follow the jelly's current role, like Jellico.
+  // Let the whole landing page follow the jelly's current role, like Jellico.
   useEffect(() => {
-    const wrap = document.querySelector('[data-water-reveal]') as HTMLElement | null
+    const page = document.querySelector('[data-hero-page]') as HTMLElement | null
     const role = HERO_ROLES[formIdx] ?? HERO_ROLES[DEFAULT_HERO_ROLE]
-    if (wrap) {
-      wrap.setAttribute('data-hero-role', String(formIdx))
-      wrap.style.setProperty('--hero-role-bg', role.bg)
-      wrap.style.setProperty('--hero-role-fg', role.fg)
+    if (page) {
+      page.setAttribute('data-hero-role', String(formIdx))
+      const vars = heroRoleVars(role)
+      for (const [name, value] of Object.entries(vars)) {
+        page.style.setProperty(name, value)
+      }
     }
     onFormChange?.(formIdx)
   }, [formIdx, onFormChange])
@@ -1457,11 +1459,11 @@ export default function JellyHero({ onFormChange }: { onFormChange?: (idx: numbe
       <div
         className="jelly-caption"
         style={{
-          backgroundColor: (HERO_ROLES[formIdx] ?? HERO_ROLES[DEFAULT_HERO_ROLE]).bg,
-          color: (HERO_ROLES[formIdx] ?? HERO_ROLES[DEFAULT_HERO_ROLE]).fg,
+          backgroundColor: 'var(--hero-role-bg)',
+          color: 'var(--hero-role-fg)',
           padding: '4px 10px',
           borderRadius: '9999px',
-          transition: 'background-color 700ms ease, color 700ms ease',
+          transition: 'background-color 800ms ease, color 800ms ease',
         }}
       >
         <p className="jelly-label" aria-live="polite">{FORM_NAMES[formIdx]}</p>

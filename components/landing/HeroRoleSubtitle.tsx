@@ -7,12 +7,12 @@ export default function HeroRoleSubtitle({ defaultSubtitle }: { defaultSubtitle:
   const [idx, setIdx] = useState(DEFAULT_HERO_ROLE)
 
   useEffect(() => {
-    const wrap = document.querySelector('[data-water-reveal]')
-    if (!wrap) return
-    const sync = () => setIdx(Number(wrap.getAttribute('data-hero-role') ?? DEFAULT_HERO_ROLE))
+    const page = document.querySelector('[data-hero-page]')
+    if (!page) return
+    const sync = () => setIdx(Number(page.getAttribute('data-hero-role') ?? DEFAULT_HERO_ROLE))
     sync()
     const observer = new MutationObserver(sync)
-    observer.observe(wrap, { attributes: true, attributeFilter: ['data-hero-role'] })
+    observer.observe(page, { attributes: true, attributeFilter: ['data-hero-role'] })
     return () => observer.disconnect()
   }, [])
 

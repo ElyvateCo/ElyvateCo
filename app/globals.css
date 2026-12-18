@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Type the role-theme tokens so the landing page can fade between role
+   palettes instead of snapping. Without @property, browsers swap the text
+   value of a custom property at 50% and nothing interpolates. */
+@property --color-brand-50  { syntax: "<number>+"; inherits: true; initial-value: 240 244 255; }
+@property --color-brand-100 { syntax: "<number>+"; inherits: true; initial-value: 224 233 255; }
+@property --color-brand-200 { syntax: "<number>+"; inherits: true; initial-value: 199 215 254; }
+@property --color-brand-300 { syntax: "<number>+"; inherits: true; initial-value: 165 188 252; }
+@property --color-brand-400 { syntax: "<number>+"; inherits: true; initial-value: 128 152 249; }
+@property --color-brand-500 { syntax: "<number>+"; inherits: true; initial-value: 97 114 243; }
+@property --color-brand-600 { syntax: "<number>+"; inherits: true; initial-value: 74 77 222; }
+@property --color-brand-700 { syntax: "<number>+"; inherits: true; initial-value: 62 63 180; }
+@property --color-brand-800 { syntax: "<number>+"; inherits: true; initial-value: 51 52 144; }
+@property --color-brand-900 { syntax: "<number>+"; inherits: true; initial-value: 45 46 114; }
+@property --color-brand-glow { syntax: "<color>"; inherits: true; initial-value: rgb(97 114 243 / 0.25); }
+@property --color-surface-0  { syntax: "<number>+"; inherits: true; initial-value: 255 255 255; }
+@property --color-surface-50 { syntax: "<number>+"; inherits: true; initial-value: 250 250 249; }
+
 :root {
   /* Motion tokens — one set of curves for the whole product.
      --ease-out: entrances/exits and most UI. --ease-in-out: things that move
@@ -925,17 +942,38 @@ html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
   .jelly-press, .jelly-nav__link, .jelly-bead { transition-duration: 0.01ms; }
 }
 
-/* Hero role colors are set from lib/heroRoles.ts (see JellyHero). */
-[data-water-reveal] {
-  --hero-role-bg: rgb(var(--color-surface-0));
-  --hero-role-fg: rgb(var(--color-ink-secondary));
+/* Role theme is written to the landing page root by lib/heroRoles.ts (see
+   JellyHero). The whole page fades between role palettes: brand tokens,
+   surfaces and the hero backdrop all transition together. */
+[data-hero-page] {
+  --color-surface-0:  var(--hero-surface-0-light, 255 255 255);
+  --color-surface-50: var(--hero-surface-50-light, 250 250 249);
+  --hero-role-bg: var(--hero-role-bg-light, rgb(255 255 255));
+  --hero-role-fg: var(--hero-role-fg-light, rgb(82 82 78));
+  transition:
+    --color-brand-50 800ms ease,
+    --color-brand-100 800ms ease,
+    --color-brand-200 800ms ease,
+    --color-brand-300 800ms ease,
+    --color-brand-400 800ms ease,
+    --color-brand-500 800ms ease,
+    --color-brand-600 800ms ease,
+    --color-brand-700 800ms ease,
+    --color-brand-800 800ms ease,
+    --color-brand-900 800ms ease,
+    --color-brand-glow 800ms ease,
+    --color-surface-0 800ms ease,
+    --color-surface-50 800ms ease,
+    background-color 800ms ease;
 }
-.dark [data-water-reveal] {
-  --hero-role-bg: rgb(var(--color-surface-0)) !important;
-  --hero-role-fg: rgb(var(--color-ink-secondary)) !important;
+.dark [data-hero-page] {
+  --color-surface-0:  var(--hero-surface-0-dark, 21 21 22);
+  --color-surface-50: var(--hero-surface-50-dark, 13 13 14);
+  --hero-role-bg: var(--hero-role-bg-dark, rgb(21 21 22));
+  --hero-role-fg: var(--hero-role-fg-dark, rgb(170 170 165));
 }
 .hero-role-subtitle {
-  transition: color 700ms ease;
+  transition: color 800ms ease;
   color: var(--hero-role-fg, rgb(var(--color-ink-secondary)));
 }
 .hero-role-subtitle__text {
@@ -949,4 +987,5 @@ html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
 @media (prefers-reduced-motion: reduce) {
   .hero-role-subtitle__text { animation: none; }
   .hero-role-subtitle { transition: none; }
+  [data-hero-page] { transition: none; }
 }
