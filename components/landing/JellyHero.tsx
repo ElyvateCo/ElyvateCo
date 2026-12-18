@@ -7,15 +7,16 @@ import { playJelly } from '@/lib/jellySound'
 // Elyvate's interactive jelly friend for the /welcome hero.
 //
 // It is drawn live with one WebGL 2 shader: each pixel sends a ray into a
-// small distance field (one big blob + up to three pulled-off pieces + a
-// stretchy strand + a press dent), then lights it like soft translucent jelly.
+// small distance field (one big blob + up to six pulled-off pieces + a
+// stretchy strand + a press dent), then lights it like soft translucent jelly
+// with crisp studio reflections and a glassy rim.
 // There are no models, images or videos.
 //
 // What you can do:
 //  - move the pointer: the eyes follow, and brushing past nudges the body
 //  - press: a finger-shaped dent opens, then relaxes
 //  - pull: a gooey strand stretches from the blob to your pointer
-//  - pull far enough: a piece comes off (up to three). Drag it around, fling
+//  - pull far enough: a piece comes off (up to six). Drag it around, fling
 //    it, or drop it back on him to watch it melt back in
 //  - tap: he hops
 //
@@ -31,7 +32,7 @@ const FOCAL = 3.6
 const CAM_Z = 4.4
 const PLANE = CAM_Z / FOCAL // world units per NDC unit at z = 0
 const CORE_R = 0.95
-const PIECES = 3
+const PIECES = 6
 const DETACH_AT = 0.66
 const MAX_PULL = 1.2
 
@@ -60,7 +61,7 @@ uniform vec3 uDeep;
 uniform vec4 uTouch;       // xyz centre, w radius (0 = off)
 uniform vec4 uPullA;       // anchor xyz, radius
 uniform vec4 uPullB;       // tip xyz, radius (0 = off)
-uniform vec4 uPieces[3];   // xyz position, w radius (0 = off)
+uniform vec4 uPieces[6];   // xyz position, w radius (0 = off)
 uniform vec3 uLook;        // x, y look (-1..1), z blink (0..1)
 
 float smin(float a, float b, float k) {
@@ -93,7 +94,7 @@ float map(vec3 p) {
     d = smin(d, sdCone(p, uPullA.xyz, uPullB.xyz, uPullA.w, uPullB.w), 0.24);
   }
   // pulled-off pieces
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 6; i++) {
     if (uPieces[i].w > 0.0005) {
       float dp = sdEllipsoid(p - uPieces[i].xyz, vec3(1.0, 0.9, 0.94) * uPieces[i].w);
       d = smin(d, dp, 0.14);
@@ -116,12 +117,25 @@ vec3 normalAt(vec3 p) {
   );
 }
 
-vec3 studio(vec3 r) {
-  vec3 c = mix(uLight * 0.45, vec3(1.0), smoothstep(-0.8, 0.9, r.y));
-  vec3 L1 = normalize(vec3(-0.42, 0.66, 0.62));
-  c += vec3(1.0) * pow(max(dot(r, L1), 0.0), 24.0) * 1.4;
-  c += uLight * pow(max(dot(r, normalize(vec3(0.75, -0.2, 0.6))), 0.0), 18.0) * 0.6;
-  c += vec3(0.9) * pow(max(dot(r, normalize(vec3(0.82, 0.32, 0.46))), 0.0), 60.0) * 1.0;
+float box(vec2 p, vec2 b, float s) {
+  vec2 d = 1.0 - smoothstep(b - s, b + s, abs(p));
+  return d.x * d.y;
+}
+
+// A bright studio caught in the jelly's skin: a soft room, one big lamp
+// up and to the left, a tall strip light on the right and a small lamp low
+// down. The lamp is very bright so it still shows as a crisp white patch
+// through the weak Fresnel mirror in the middle of the blob.
+vec3 studio(vec3 r, float blur) {
+  vec3 c = mix(vec3(0.55, 0.63, 0.93), vec3(0.86, 0.92, 1.0), smoothstep(-0.7, 0.85, r.y));
+  if (r.y > 0.02) {
+    vec2 q = r.xz / r.y - vec2(-0.64, 0.46);
+    float m = box(q, vec2(0.30, 0.23), 0.045 + 1.1 * blur);
+    c += vec3(30.0, 29.0, 28.0) * mix(1.0, 0.08, blur) * m;
+  }
+  vec2 s = vec2(atan(r.x, r.z), r.y);
+  c += vec3(9.5, 10.0, 11.0) * mix(1.0, 0.10, blur) * box(s - vec2(1.18, 0.16), vec2(0.055, 0.40), 0.025 + 0.4 * blur);
+  c += vec3(4.0, 4.0, 4.2) * mix(1.0, 0.20, blur) * box(s - vec2(-2.0, -0.42), vec2(0.30, 0.16), 0.12 + 0.4 * blur);
   return c;
 }
 
@@ -180,22 +194,42 @@ void main() {
 
   vec3 P = ro + rd * t;
   vec3 N = normalAt(P);
+  // fine surface ripple: makes the highlights bend like soft jelly
+  N = normalize(N + (sin(P.yzx * vec3(5.3, 6.1, 4.9) * 2.2 + vec3(0.0, 2.0, 4.0))
+                   + 0.5 * sin(P.zxy * vec3(11.0, 9.0, 13.0) * 2.2)) * 0.017);
   vec3 V = -rd;
   float ndv = clamp(dot(N, V), 0.0, 1.0);
-  float fres = 0.035 + 0.965 * pow(1.0 - ndv, 5.0);
-  vec3 R = reflect(rd, N);
-  vec3 refl = studio(R);
-  vec3 L1 = normalize(vec3(-0.42, 0.66, 0.62));
-  float wrap = clamp(dot(N, L1) * 0.5 + 0.5, 0.0, 1.0);
-  float back = pow(clamp(dot(V, -L1) * 0.5 + 0.5, 0.0, 1.0), 2.5);
 
-  // translucent body: deep colour at the edges, bright jelly where it is lit
-  vec3 body = mix(uDeep, uJelly, clamp(0.25 + 0.65 * ndv + 0.3 * wrap, 0.0, 1.0));
-  body = mix(body, uLight, 0.32 * pow(ndv, 2.5) + 0.22 * back);
-  body += uLight * 0.26 * pow(1.0 - ndv, 2.0);
-  vec3 col = mix(body, refl, fres * 0.8);
-  col += vec3(1.0) * pow(max(dot(R, L1), 0.0), 48.0) * 0.75;
-  col += uLight * pow(max(dot(R, normalize(vec3(0.82, 0.32, 0.46))), 0.0), 36.0) * 0.4;
+  float F = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+  vec3 R = reflect(rd, N);
+  vec3 L1 = normalize(vec3(-0.45, 0.68, 0.58));
+  float wrap = clamp(dot(N, L1) * 0.5 + 0.5, 0.0, 1.0);
+  float back = pow(clamp(dot(V, -L1) * 0.5 + 0.5, 0.0, 1.0), 2.2);
+
+  // translucent body: rich at the rim, lighter and glossier in the middle
+  vec3 edgeTint = mix(uJelly, uDeep, 0.25);
+  vec3 body = mix(edgeTint, uJelly, smoothstep(0.0, 0.55, ndv));
+  vec3 pale = mix(uJelly, uLight, 0.80);
+  body = mix(body, pale, 0.55 * pow(ndv, 1.4));
+  body += uLight * 0.12 * pow(wrap, 1.8);
+  body += uLight * 0.14 * pow(ndv, 3.0);
+  body += uLight * back * 0.18;
+
+  // crisp glassy rim and a caustic bounce on the far side from the lamp
+  float rim = pow(1.0 - ndv, 2.4);
+  body += mix(uLight, vec3(1.0), 0.55) * rim * 0.6;
+  float caust = pow(clamp(dot(N, normalize(vec3(0.55, -0.58, 0.60))), 0.0, 1.0), 2.8);
+  body += mix(uLight, vec3(1.0), 0.35) * caust * 0.35;
+
+  // mirror the studio in the skin (the bright lamp reads as a sharp white
+  // patch), then add two tight glints for sparkle
+  vec3 refl = studio(R, 0.0);
+  vec3 col = body * (1.0 - F) + min(refl * F, vec3(1.6));
+  col += vec3(1.0, 0.99, 0.97) * pow(max(dot(R, L1), 0.0), 180.0) * 0.8;
+  col += vec3(0.92, 0.96, 1.0) * pow(max(dot(R, normalize(vec3(0.80, 0.30, 0.52))), 0.0), 110.0) * 0.55;
+
+  // soft shoulder: keep body colour exact, roll only the brightest light
+  col = mix(col, 0.9 + 0.1 * tanh((col - 0.9) * 10.0), step(vec3(0.9), col));
 
   // eyes, only on the main blob (not on pieces or strands)
   vec3 q = (P - uCore.xyz) / max(uCore.w, 0.001);
@@ -364,7 +398,8 @@ export default function JellyHero() {
 
     const names = [
       'uRes', 'uTime', 'uSteps', 'uAspect', 'uCore', 'uSq', 'uJelly', 'uLight', 'uDeep',
-      'uTouch', 'uPullA', 'uPullB', 'uLook', 'uPieces[0]', 'uPieces[1]', 'uPieces[2]',
+      'uTouch', 'uPullA', 'uPullB', 'uLook',
+      'uPieces[0]', 'uPieces[1]', 'uPieces[2]', 'uPieces[3]', 'uPieces[4]', 'uPieces[5]',
     ] as const
     const u: Record<string, WebGLUniformLocation | null> = {}
     for (const n of names) u[n] = gl.getUniformLocation(program, n)
@@ -381,7 +416,7 @@ export default function JellyHero() {
     }
     const colJelly = readRgb('--color-brand-500', [97 / 255, 114 / 255, 243 / 255])
     const colLight = readRgb('--color-brand-300', [165 / 255, 188 / 255, 252 / 255])
-    const colDeep = readRgb('--color-brand-700', [62 / 255, 63 / 255, 180 / 255])
+    const colDeep = readRgb('--color-brand-600', [74 / 255, 77 / 255, 222 / 255])
 
     // ── Simulation state ──────────────────────────────────────────────────
     const state = {
@@ -1002,7 +1037,7 @@ export default function JellyHero() {
         <canvas ref={canvasRef} className="jelly-canvas" aria-hidden="true" />
       )}
       <p className="jelly-hint" aria-hidden="true">
-        Poke the jelly · pull a piece off
+        Poke the jelly · pull off up to 6 pieces
       </p>
     </div>
   )
