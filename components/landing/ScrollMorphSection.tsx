@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import JellyMorphAgent from './JellyMorphAgent'
 import Reveal from './Reveal'
 
 const STEPS = [
@@ -32,29 +31,27 @@ export default function ScrollMorphSection() {
   }, [])
 
   return (
-    <section className="section-pad py-16 md:py-24 bg-surface-50">
+    <section id="roles" className="section-pad py-16 md:py-24 bg-surface-50">
       <div className="container-xl">
         <Reveal className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="font-display text-3xl md:text-4xl font-semibold">One store, every role</h2>
           <p className="mt-3 text-ink-secondary">Scroll to see how Elyvate shapes itself around your work.</p>
         </Reveal>
-        <div className="grid gap-8 md:grid-cols-2 items-center">
-          <div className="flex justify-center md:sticky md:top-24 md:self-start">
-            <JellyMorphAgent active={active} size={260} />
-          </div>
-          <div className="space-y-6">
-            {STEPS.map((s, i) => (
-              <div
-                key={s.title}
-                ref={(el) => { stepRefs.current[i] = el }}
-                data-index={i}
-                className={`card p-6 transition duration-300 ${active === i ? 'ring-2 ring-brand-600 shadow-lift' : 'opacity-70'}`}
-              >
-                <h3 className="font-semibold text-lg">{s.title}</h3>
-                <p className="mt-2 text-sm text-ink-secondary">{s.text}</p>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <div
+              key={s.title}
+              ref={(el) => { stepRefs.current[i] = el }}
+              data-index={i}
+              className={`card p-6 transition duration-300 ${active === i ? 'ring-2 ring-brand-600 shadow-lift scale-[1.02]' : 'opacity-80'}`}
+            >
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 ring-1 ring-brand-100">
+                <span className="font-display text-lg font-semibold">{i + 1}</span>
               </div>
-            ))}
-          </div>
+              <h3 className="font-semibold text-lg">{s.title}</h3>
+              <p className="mt-2 text-sm text-ink-secondary">{s.text}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

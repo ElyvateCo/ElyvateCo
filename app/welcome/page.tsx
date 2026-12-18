@@ -12,6 +12,7 @@ import LiveStoreDemo from '@/components/landing/LiveStoreDemo'
 import FloatingCharacter from '@/components/landing/FloatingCharacter'
 import HowItWorks from '@/components/landing/HowItWorks'
 import ScrollMorphSection from '@/components/landing/ScrollMorphSection'
+import FloatingJellyAgent from '@/components/landing/FloatingJellyAgent'
 import Reveal from '@/components/landing/Reveal'
 import ScrollProgress from '@/components/landing/ScrollProgress'
 import JellyIntro from '@/components/landing/JellyIntro'
@@ -145,7 +146,7 @@ export default async function PlatformLandingPage() {
       </WaterReveal>
 
       {!store && (
-        <section className="section-pad pb-16 md:pb-24">
+        <section id="demo" className="section-pad pb-16 md:pb-24">
           <Reveal className="container-xl max-w-4xl">
             <LiveStoreDemo rootDomain="elyvateco.com" />
           </Reveal>
@@ -154,6 +155,7 @@ export default async function PlatformLandingPage() {
 
       {/* Floating 2D character (overlay) */}
       <FloatingCharacter />
+      <FloatingJellyAgent />
 
       {/* ── Features ────────────────────────────────────────────── */}
       {c.features.show && (
@@ -256,7 +258,7 @@ export default async function PlatformLandingPage() {
 
       {/* ── Questions ───────────────────────────────────────────── */}
       {c.faq.show && (
-        <section className="section-pad py-16 md:py-20">
+        <section id="faq" className="section-pad py-16 md:py-20">
           <div className="container-xl max-w-2xl">
             <Reveal className="text-center mb-8">
               <h2 className="font-display text-3xl md:text-4xl font-semibold">{c.faq.title}</h2>
@@ -279,7 +281,7 @@ export default async function PlatformLandingPage() {
       )}
 
       {/* ── Final call to action ────────────────────────────────── */}
-      <section className="section-pad py-16 md:py-24">
+      <section id="cta" className="section-pad py-16 md:py-24">
         <Reveal className="container-xl max-w-2xl text-center">
           <h2 className="font-display text-3xl md:text-4xl font-semibold">
             {store ? c.cta.storeTitle : c.cta.title}
