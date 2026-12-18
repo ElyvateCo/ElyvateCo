@@ -13,10 +13,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 // compositor (the sheet is moved with translate3d, never height, so scrolling
 // never triggers layout).
 //
-// Phones pin too — the copy is measured on mount, and if it cannot fit one
-// screen (long admin-edited headline, tiny phone in landscape) or motion is
-// reduced, the hero stays unpinned and shows the still surface instead of
-// clipping anything.
+// The hero pins on phones and on short laptop screens too. If the copy is a
+// little too tall for one screen (the interactive jelly takes real room), the
+// copy is scaled down evenly to fit — never below 72% — so the flood still
+// plays. Only very long admin-edited copy or reduced motion turns the pin off
+// and shows the still surface instead.
 
 const WAVE_A =
   'M0,30 C75,12 150,48 300,30 C450,12 525,48 600,30 C675,12 750,48 900,30 C1050,12 1125,48 1200,30 L1200,60 L0,60 Z'
@@ -35,32 +36,51 @@ export default function WaterReveal({
   background?: ReactNode
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const waterRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const probeRef = useRef<HTMLDivElement>(null)
+  const fitRef = useRef(1)
   const [pinned, setPinned] = useState(false)
 
-  // Only pin when the hero copy actually fits one screen, so a long headline
-  // can never get clipped by the pinned panel.
+  // Only pin when the hero copy can fit one screen. When it is a bit too tall
+  // (short laptop, the jelly stage, long admin copy) it is scaled evenly in
+  // the paint step below, so the water flood keeps working everywhere.
   useEffect(() => {
     const content = contentRef.current
     const wrap = wrapRef.current
-    if (!content || !wrap) return
+    const panel = panelRef.current
+    const probe = probeRef.current
+    if (!content || !wrap || !panel || !probe) return
 
     const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     const decide = () => {
-      // The pinned panel adds top + bottom padding around the copy; count it
-      // so the hero only pins when the whole panel (including the bottom
-      // note) fits above the water line instead of being clipped.
-      const pad = window.innerWidth >= 768 ? 176 : 160
-      const fits = content.scrollHeight <= window.innerHeight - pad
-      setPinned(!reduceMq.matches && fits)
+      // 100svh minus the hero box's own vertical padding. Padding is read from
+      // CSS and is the same in pinned and unpinned mode, so the decision can
+      // never flip back and forth.
+      const box = panel.firstElementChild as HTMLElement | null
+      const cs = getComputedStyle(box || panel)
+      const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+      const view = probe.offsetHeight || window.innerHeight
+      const available = Math.max(200, view - pad)
+      const need = content.scrollHeight
+      const fit = Math.min(1, available / Math.max(1, need))
+      fitRef.current = fit
+      setPinned(!reduceMq.matches && fit >= 0.72)
     }
 
     decide()
     window.addEventListener('resize', decide)
     reduceMq.addEventListener('change', decide)
+    // Web fonts and late layout changes can change the height after mount.
+    const ro = new ResizeObserver(decide)
+    ro.observe(content)
+    if (document.fonts?.ready) document.fonts.ready.then(decide).catch(() => {})
+    const t = window.setTimeout(decide, 500)
     return () => {
+      window.clearTimeout(t)
+      ro.disconnect()
       window.removeEventListener('resize', decide)
       reduceMq.removeEventListener('change', decide)
     }
@@ -89,7 +109,9 @@ export default function WaterReveal({
       const sink = easeInOut(clamp01(p / 0.5))
       const opacity = 1 - sink
       content.style.opacity = opacity.toFixed(3)
-      content.style.transform = `translate3d(0, ${(44 * sink).toFixed(1)}px, 0)`
+      const fit = fitRef.current
+      const fitCss = fit < 0.999 ? ` scale(${fit.toFixed(4)})` : ''
+      content.style.transform = `translate3d(0, ${(44 * sink).toFixed(1)}px, 0)${fitCss}`
       content.style.visibility = opacity < 0.02 ? 'hidden' : ''
     }
 
@@ -125,6 +147,7 @@ export default function WaterReveal({
     value = 0
     target = 0
     drawn = -1
+    paint(0)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
@@ -138,18 +161,26 @@ export default function WaterReveal({
 
   return (
     <div ref={wrapRef} className={pinned ? 'relative h-[185svh] md:h-[200svh]' : 'relative'}>
+      {/* Invisible ruler: gives the real 100svh height for the fit test. */}
       <div
+        ref={probeRef}
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute inset-x-0 top-0 h-[100svh]"
+      />
+      <div
+        ref={panelRef}
         className={`relative overflow-hidden ${pinned ? 'sticky top-0 h-[100svh]' : ''}`}
       >
         <div
-          className={`aura relative overflow-hidden section-pad bg-gradient-to-b from-brand-50/40 to-transparent dark:from-brand-900/40 ${
-            pinned ? 'flex h-full items-start md:items-center justify-center pb-24 pt-16 md:pt-20' : 'pt-16 pb-20'
+          className={`aura relative overflow-hidden section-pad pt-16 pb-16 md:pt-14 md:pb-16 bg-gradient-to-b from-brand-50/40 to-transparent dark:from-brand-900/40 ${
+            pinned ? 'flex h-full items-start justify-center md:items-center' : ''
           }`}
         >
           {background}
 
           <div
             ref={contentRef}
+            data-water-content=""
             className="relative z-10 w-full will-change-[opacity,transform]"
           >
             {children}

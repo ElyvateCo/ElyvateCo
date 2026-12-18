@@ -587,11 +587,11 @@ dialog.theme-dialog:not([open]) { display: none; }
 .jelly-slot {
   position: relative;
   width: 100%;
-  height: clamp(148px, 21svh, 202px);
+  height: clamp(140px, 21svh, 202px);
   touch-action: pan-y;
 }
 @media (min-width: 768px) {
-  .jelly-slot { height: 214px; }
+  .jelly-slot { height: clamp(160px, 25svh, 214px); }
 }
 /* Full-viewport canvas on its own layer above the page (below nothing but the
    intro). It ignores pointer events except while a piece or the jelly is
@@ -605,6 +605,25 @@ dialog.theme-dialog:not([open]) { display: none; }
   z-index: 40;
   pointer-events: none;
   touch-action: none;
+}
+/* Soft contact shadow under the WebGL jelly, like the intro blob's sink.
+   It fades in with the jelly and stays behind the shared canvas layer. */
+.jelly-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 42%;
+  height: 17%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(var(--color-brand-600) / 0.30), rgb(var(--color-brand-500) / 0.10) 55%, transparent 75%);
+  filter: blur(5px);
+  pointer-events: none;
+  animation: jelly-shadow-in 700ms ease-out both;
+}
+@keyframes jelly-shadow-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .jelly-caption {
   margin-top: 10px;

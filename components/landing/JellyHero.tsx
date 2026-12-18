@@ -375,14 +375,15 @@ void main() {
   float wrap = clamp(dot(N, L1) * 0.5 + 0.5, 0.0, 1.0);
   float back = pow(clamp(dot(V, -L1) * 0.5 + 0.5, 0.0, 1.0), 2.2);
 
-  // translucent body: rich at the rim, lighter and glossier in the middle
-  vec3 edgeTint = mix(uJelly, uDeep, 0.25);
-  vec3 body = mix(edgeTint, uJelly, smoothstep(0.0, 0.55, ndv));
-  vec3 pale = mix(uJelly, uLight, 0.80);
-  body = mix(body, pale, 0.55 * pow(ndv, 1.4));
-  body += uLight * 0.12 * pow(wrap, 1.8);
-  body += uLight * 0.14 * pow(ndv, 3.0);
-  body += uLight * back * 0.18;
+  // translucent body: a vivid jelly gradient (deep at the lower right, glossy
+  // pale at the upper left) with a deeper rim, like the intro blob
+  float grad = clamp(dot(N.xy, normalize(vec2(-0.62, 0.78))) * 0.5 + 0.5, 0.0, 1.0);
+  vec3 edgeTint = mix(uJelly, uDeep, 0.55);
+  vec3 base = mix(mix(uJelly, uDeep, 0.40), mix(uJelly, uLight, 0.22), grad);
+  vec3 body = mix(edgeTint, base, smoothstep(0.0, 0.62, ndv));
+  body = mix(body, mix(uJelly, uLight, 0.62), 0.22 * pow(ndv, 2.2) * grad);
+  body += uLight * 0.09 * pow(wrap, 1.8);
+  body += uLight * back * 0.16;
 
   // body-space coordinates (with the same pull stretch and squash as map)
   vec3 q = P - uCore.xyz;
@@ -690,6 +691,7 @@ export default function JellyHero() {
     let aspect = 1
     let rect = slot.getBoundingClientRect()
     let quality = 1
+    const fadeEl = wrap.closest('[data-water-content]') as HTMLElement | null
     let running = false
     let visible = true
     let raf = 0
@@ -747,9 +749,12 @@ export default function JellyHero() {
       aspect = rect.width / rect.height
       const vw = Math.max(1, window.innerWidth)
       const vh = Math.max(1, window.innerHeight)
-      const dpr = Math.min(window.devicePixelRatio || 1, high ? 1.5 : 1.2)
+      // The canvas covers the whole screen, but only the pixels around the
+      // jelly are shaded (see the scissor box in draw). So it can render at
+      // full screen density and stay as crisp as the CSS intro jelly.
+      const dpr = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.6)
       let scale = dpr * quality
-      const budget = high ? 380000 : 230000
+      const budget = high ? 4200000 : 1400000
       const total = vw * vh
       if (total * scale * scale > budget) scale = Math.sqrt(budget / total)
       const W = Math.max(2, Math.round(vw * scale))
@@ -764,14 +769,26 @@ export default function JellyHero() {
     // ── Draw one frame ────────────────────────────────────────────────────
     const draw = () => {
       const c = state.core
+      // Read the slot again every frame: web fonts, the waterfall's sink or a
+      // scaled pinned hero can move it after mount.
+      updateRect()
       gl.useProgram(program)
-      gl.bindVertexArray(vao)
       const vw = Math.max(1, window.innerWidth)
       const vh = Math.max(1, window.innerHeight)
       const sw = Math.max(1, rect.width)
       const sh = Math.max(1, rect.height)
-      gl.uniform2f(u.uRes, canvas.width, canvas.height)
-      gl.uniform2f(u.uStage, ((rect.left + rect.width * 0.5) / vw) * 2 - 1, 1 - ((rect.top + rect.height * 0.5) / vh) * 2)
+      const W = canvas.width
+      const H = canvas.height
+      const stageX = ((rect.left + rect.width * 0.5) / vw) * 2 - 1
+      const stageY = 1 - ((rect.top + rect.height * 0.5) / vh) * 2
+      // Fade out with the hero copy when the page's waterfall floods the screen.
+      if (fadeEl) {
+        const o = fadeEl.style.opacity
+        const v = o === '' ? '1' : o
+        if (canvas.style.opacity !== v) canvas.style.opacity = v
+      }
+      gl.uniform2f(u.uRes, W, H)
+      gl.uniform2f(u.uStage, stageX, stageY)
       gl.uniform2f(u.uVFix, vw / sw, vh / sh)
       gl.uniform1f(u.uTime, state.t % 600)
       gl.uniform1i(u.uSteps, steps)
@@ -843,10 +860,64 @@ export default function JellyHero() {
         }
       }
 
+      // Scissor box around the jelly, any pull and every piece. Clearing is
+      // always done on the whole canvas so nothing old is left behind.
+      const projX = (wx: number) => {
+        const nx = (wx / (aspect * PLANE)) * (sw / vw) + stageX
+        return ((nx + 1) * 0.5) * W
+      }
+      const projY = (wy: number) => {
+        const ny = (wy / PLANE) * (sh / vh) + stageY
+        return ((1 - ny) * 0.5) * H
+      }
+      let x0 = Infinity
+      let y0 = Infinity
+      let x1 = -Infinity
+      let y1 = -Infinity
+      const addBall = (wx: number, wy: number, r: number) => {
+        const ax = projX(wx - r)
+        const bx = projX(wx + r)
+        const ay = projY(wy + r)
+        const by = projY(wy - r)
+        if (ax < x0) x0 = ax
+        if (bx > x1) x1 = bx
+        if (ay < y0) y0 = ay
+        if (by > y1) y1 = by
+      }
+      addBall(c.x, c.y, CORE_R * 1.55 + 0.3)
+      if (pull) {
+        const ax = c.x + pull.ax
+        const ay = c.y + pull.ay
+        addBall(ax, ay, 0.7)
+        addBall(pull.tipX, pull.tipY, 0.75)
+        addBall((ax + pull.tipX) * 0.5, (ay + pull.tipY) * 0.5 - 0.12, 0.6)
+      }
+      for (let i = 0; i < PIECES; i++) {
+        const pc = state.pieces[i]
+        if (pc.active && pc.grow > 0.01) {
+          addBall(pc.x, pc.y, pc.r * Math.max(0.5, pc.grow) * 1.25 + 0.4)
+        }
+      }
+
       gl.bindVertexArray(vao)
+      gl.disable(gl.SCISSOR_TEST)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      if (Number.isFinite(x0)) {
+        const pad = 12
+        const left = Math.max(0, Math.floor(x0 - pad))
+        const top = Math.max(0, Math.floor(y0 - pad))
+        const right = Math.min(W, Math.ceil(x1 + pad))
+        const bottom = Math.min(H, Math.ceil(y1 + pad))
+        const gw = right - left
+        const gh = bottom - top
+        if (gw > 0 && gh > 0) {
+          gl.enable(gl.SCISSOR_TEST)
+          gl.scissor(left, H - bottom, gw, gh)
+          gl.drawArrays(gl.TRIANGLES, 0, 3)
+          gl.disable(gl.SCISSOR_TEST)
+        }
+      }
       gl.bindVertexArray(null)
     }
 
@@ -1336,6 +1407,7 @@ export default function JellyHero() {
       aria-label="Interactive jelly friend. Tap it to change its role, pull a piece off, or drop pieces back to merge."
     >
       <div ref={slotRef} className="jelly-slot">
+        {!fallback && <span className="jelly-shadow" aria-hidden="true" />}
         {fallback ? (
           <div
             className="jelly-dom"
