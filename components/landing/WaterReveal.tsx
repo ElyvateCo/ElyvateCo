@@ -180,8 +180,8 @@ export default function WaterReveal({
           {/* Role-tinted backdrop that follows the jelly's current form. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 z-0 transition-colors duration-700"
-            style={{ backgroundColor: 'var(--hero-role-bg, rgb(var(--color-surface-0)))', opacity: 0.55 }}
+            className="absolute inset-0 z-[1] transition-colors duration-700"
+            style={{ backgroundColor: 'var(--hero-role-bg, rgb(var(--color-surface-0)))', opacity: 0.75 }}
           />
 
           <div

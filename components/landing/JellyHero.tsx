@@ -44,6 +44,20 @@ const DETACH_R = 1.6
 const MAX_PULL = 2.4
 // The five states on the form ring: four role props, then the plain jelly.
 const FORM_NAMES = ['Shopkeeper', 'Rider', 'Cashier', 'Marketer', 'Just Jelly'] as const
+const ROLE_CAPTION_BG = [
+  'rgb(var(--color-brand-200))',
+  'rgb(var(--color-brand-300))',
+  'rgb(var(--color-brand-200))',
+  'rgb(var(--color-brand-300))',
+  'rgb(var(--color-surface-0))',
+]
+const ROLE_CAPTION_FG = [
+  'rgb(var(--color-brand-900))',
+  'rgb(var(--color-brand-900))',
+  'rgb(var(--color-brand-900))',
+  'rgb(var(--color-brand-900))',
+  'rgb(var(--color-ink-primary))',
+]
 
 const VERT = `#version 300 es
 layout(location = 0) in vec2 aPos;
@@ -1447,7 +1461,16 @@ export default function JellyHero() {
           </div>
         ) : null}
       </div>
-      <div className="jelly-caption">
+      <div
+        className="jelly-caption"
+        style={{
+          backgroundColor: ROLE_CAPTION_BG[formIdx],
+          color: ROLE_CAPTION_FG[formIdx],
+          padding: '4px 10px',
+          borderRadius: '9999px',
+          transition: 'background-color 700ms ease, color 700ms ease',
+        }}
+      >
         <p className="jelly-label" aria-live="polite">{FORM_NAMES[formIdx]}</p>
         <p className="jelly-hint" aria-hidden="true">
           Tap for next form · pull pieces off · drop to merge
