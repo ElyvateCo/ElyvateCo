@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation'
 import { getCurrentStore } from '@/lib/currentStore'
 import { isPlatformHost } from '@/lib/platformHost'
 import LegalPage, { H2, P, UL } from '@/components/legal/LegalPage'
+import { loadLegalDetails, legalNameText, legalAddressText, legalUpdatedText, missingLegalFields } from '@/lib/legalSettings'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Acceptable Use Policy',
@@ -11,9 +14,10 @@ export const metadata: Metadata = {
 
 export default async function AcceptableUsePage() {
   if (!isPlatformHost() && (await getCurrentStore())) notFound()
+  const d = await loadLegalDetails()
 
   return (
-    <LegalPage title="Acceptable Use Policy" updated="8 December 2026" draftNote>
+    <LegalPage title="Acceptable Use Policy" updated={legalUpdatedText(d.updated)} draftNote={missingLegalFields(d).length > 0}>
       <P>
         Elyvate stores are public shops with real customers. This policy keeps them safe and keeps the platform able
         to take payments and stay online. It applies to every store hosted on elyvateco.com.
@@ -66,11 +70,12 @@ export default async function AcceptableUsePage() {
 
       <H2>5. Reporting a store</H2>
       <P>
-        Email support@elyvateco.com with the store address and what you saw. Include a link or screenshot if you can.
+        Email <a href={`mailto:${d.email}`} className="text-brand-700 underline">{d.email}</a> with the store address and what you saw. Include a link or screenshot if you can.
         Reports about illegal goods, fraud or a safety risk are looked at first.
       </P>
       <P>
-        <strong>[Your legal business name]</strong> · <strong>[Business address]</strong> · support@elyvateco.com
+        <strong>{legalNameText(d)}</strong> · <strong>{legalAddressText(d)}</strong> ·{' '}
+        <a href={`mailto:${d.email}`} className="text-brand-700 underline">{d.email}</a>
       </P>
     </LegalPage>
   )

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { LEGAL_PLACEHOLDER } from '@/lib/legalDefaults'
 
 // Shared shell for the platform's legal pages (/terms, /privacy, /refund-policy,
 // /acceptable-use). Keeping the chrome in one place means the four pages stay
@@ -42,9 +43,10 @@ export default function LegalPage({
 
           {draftNote && (
             <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-              <strong>Before launch:</strong> replace every <code>[bracketed]</code> detail with your real
-              business information and delete this notice. The wording below is a starting point written for
-              Elyvate, not legal advice — have it checked locally before you rely on it.
+              <strong>Still in draft:</strong> some business details are not filled in yet. They show as{' '}
+              <code>[brackets]</code>. The platform owner can fill them in under{' '}
+              <strong>Main admin → Legal pages</strong>, and they appear here at once. The wording below is a
+              starting point written for Elyvate, not legal advice — have it checked locally before you rely on it.
             </div>
           )}
 
@@ -67,6 +69,26 @@ export function H2({ children }: { children: React.ReactNode }) {
 
 export function P({ children }: { children: React.ReactNode }) {
   return <p className="mt-2">{children}</p>
+}
+
+// Contact block at the foot of a legal page. Shows the saved business details,
+// or a [bracket] placeholder while the owner has not filled them in yet.
+export function LegalContact({ name, address, phone, email }: { name: string; address: string; phone?: string; email: string }) {
+  return (
+    <P>
+      <strong>{name || LEGAL_PLACEHOLDER.legalName}</strong>
+      <br />
+      <strong>{address || LEGAL_PLACEHOLDER.address}</strong>
+      {phone !== undefined && (
+        <>
+          <br />
+          <strong>{phone || LEGAL_PLACEHOLDER.phone}</strong>
+        </>
+      )}
+      <br />
+      <a href={`mailto:${email}`} className="text-brand-700 underline">{email}</a>
+    </P>
+  )
 }
 
 export function UL({ children }: { children: React.ReactNode }) {

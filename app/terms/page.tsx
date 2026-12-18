@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getCurrentStore } from '@/lib/currentStore'
 import { isPlatformHost } from '@/lib/platformHost'
-import LegalPage, { H2, P, UL } from '@/components/legal/LegalPage'
+import LegalPage, { H2, P, UL, LegalContact } from '@/components/legal/LegalPage'
+import { loadLegalDetails, legalNameText, legalUpdatedText, missingLegalFields } from '@/lib/legalSettings'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -13,11 +16,12 @@ export default async function TermsPage() {
   // These are the platform's own pages. A merchant's storefront has its own
   // policy pages, so /terms on a store address is simply not a page.
   if (!isPlatformHost() && (await getCurrentStore())) notFound()
+  const d = await loadLegalDetails()
 
   return (
-    <LegalPage title="Terms of Service" updated="8 December 2026" draftNote>
+    <LegalPage title="Terms of Service" updated={legalUpdatedText(d.updated)} draftNote={missingLegalFields(d).length > 0}>
       <P>
-        These terms are an agreement between you and <strong>[Your legal business name]</strong> (“Elyvate”, “we”,
+        These terms are an agreement between you and <strong>{legalNameText(d)}</strong> (“Elyvate”, “we”,
         “us”) for the use of the Elyvate platform at elyvateco.com and every store address hosted on it. By creating
         an account you accept these terms.
       </P>
@@ -118,15 +122,7 @@ export default async function TermsPage() {
       </P>
 
       <H2>12. Contact</H2>
-      <P>
-        <strong>[Your legal business name]</strong>
-        <br />
-        <strong>[Business address]</strong>
-        <br />
-        <strong>[Phone number]</strong>
-        <br />
-        support@elyvateco.com
-      </P>
+      <LegalContact name={d.legalName} address={d.address} phone={d.phone} email={d.email} />
       <P>These terms are governed by the laws of Bangladesh, and the courts of Bangladesh have jurisdiction.</P>
     </LegalPage>
   )

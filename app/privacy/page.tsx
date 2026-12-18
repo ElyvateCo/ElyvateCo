@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getCurrentStore } from '@/lib/currentStore'
 import { isPlatformHost } from '@/lib/platformHost'
-import LegalPage, { H2, P, UL } from '@/components/legal/LegalPage'
+import LegalPage, { H2, P, UL, LegalContact } from '@/components/legal/LegalPage'
+import { loadLegalDetails, legalNameText, legalUpdatedText, missingLegalFields } from '@/lib/legalSettings'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -11,11 +14,12 @@ export const metadata: Metadata = {
 
 export default async function PrivacyPage() {
   if (!isPlatformHost() && (await getCurrentStore())) notFound()
+  const d = await loadLegalDetails()
 
   return (
-    <LegalPage title="Privacy Policy" updated="8 December 2026" draftNote>
+    <LegalPage title="Privacy Policy" updated={legalUpdatedText(d.updated)} draftNote={missingLegalFields(d).length > 0}>
       <P>
-        This policy explains what personal data <strong>[Your legal business name]</strong> (“Elyvate”, “we”)
+        This policy explains what personal data <strong>{legalNameText(d)}</strong> (“Elyvate”, “we”)
         collects when you use elyvateco.com, the merchant admin panel, or any store hosted on the platform, and what
         we do with it.
       </P>
@@ -87,7 +91,7 @@ export default async function PrivacyPage() {
       <P>
         You can ask us for a copy of your data, ask us to correct it, or ask us to delete it. Shoppers should contact
         the store they ordered from; if you contact us instead, we will pass the request to that merchant and help
-        them act on it. Write to support@elyvateco.com and we will respond within a reasonable period.
+        them act on it. Write to <a href={`mailto:${d.email}`} className="text-brand-700 underline">{d.email}</a> and we will respond within a reasonable period.
       </P>
 
       <H2>8. Security</H2>
@@ -101,13 +105,7 @@ export default async function PrivacyPage() {
       <P>Elyvate is not intended for anyone under 18, and we do not knowingly collect their data.</P>
 
       <H2>10. Contact</H2>
-      <P>
-        <strong>[Your legal business name]</strong>
-        <br />
-        <strong>[Business address]</strong>
-        <br />
-        support@elyvateco.com
-      </P>
+      <LegalContact name={d.legalName} address={d.address} email={d.email} />
     </LegalPage>
   )
 }
