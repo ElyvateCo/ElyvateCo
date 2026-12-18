@@ -22,7 +22,10 @@ export default function FloatingJellyAgent() {
   const [progress, setProgress] = useState(0)
   const [show, setShow] = useState(false)
   const [p, setP] = useState(0) // 0 = hero/top (large, centered), 1 = side guide
-  const [pos, setPos] = useState({ x: 0, y: 0 })
+  const [pos, setPos] = useState(() => {
+    if (typeof window === 'undefined') return { x: 0, y: 0 }
+    return { x: window.innerWidth / 2, y: window.innerHeight * 0.42 }
+  })
   const [size, setSize] = useState(210)
   const ratiosRef = useRef<Map<HTMLElement, number>>(new Map())
 
@@ -177,7 +180,7 @@ export default function FloatingJellyAgent() {
           style={{ background: 'radial-gradient(circle, rgb(var(--color-brand-500)) 0%, transparent 70%)' }}
         />
         <span className="relative block drop-shadow-md">
-          <JellyHero size={size} formIndex={shape} onTap={scrollToNext} compact />
+          <JellyHero size={size} formIndex={shape} onTap={scrollToNext} compact alwaysOn />
         </span>
       </div>
 

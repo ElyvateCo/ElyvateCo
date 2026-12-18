@@ -546,10 +546,12 @@ export interface JellyHeroProps {
   onTap?: () => void
   /** Hide the caption (label + hint) below the jelly. */
   compact?: boolean
+  /** Keep the render loop running even when the slot leaves the viewport. */
+  alwaysOn?: boolean
   className?: string
 }
 
-export default function JellyHero({ size, formIndex, onTap, compact, className }: JellyHeroProps = {}) {
+export default function JellyHero({ size, formIndex, onTap, compact, alwaysOn, className }: JellyHeroProps = {}) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const slotRef = useRef<HTMLDivElement>(null)
   const [fallback, setFallback] = useState(false)
@@ -1390,15 +1392,20 @@ export default function JellyHero({ size, formIndex, onTap, compact, className }
     })
     ro.observe(slot)
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        visible = entries[0]?.isIntersecting ?? true
-        if (visible && !document.hidden) start()
-        else stop()
-      },
-      { threshold: 0.01 },
-    )
-    io.observe(wrap)
+    let io: IntersectionObserver | null = null
+    if (!alwaysOn) {
+      io = new IntersectionObserver(
+        (entries) => {
+          visible = entries[0]?.isIntersecting ?? true
+          if (visible && !document.hidden) start()
+          else stop()
+        },
+        { threshold: 0.01 },
+      )
+      io.observe(wrap)
+    } else {
+      visible = true
+    }
 
     const onVis = () => {
       if (document.hidden) stop()
@@ -1411,7 +1418,7 @@ export default function JellyHero({ size, formIndex, onTap, compact, className }
     return () => {
       stop()
       ro.disconnect()
-      io.disconnect()
+      if (io) io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
