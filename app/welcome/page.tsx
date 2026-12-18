@@ -17,6 +17,7 @@ import Reveal from '@/components/landing/Reveal'
 import ScrollProgress from '@/components/landing/ScrollProgress'
 import JellyIntro from '@/components/landing/JellyIntro'
 import JellyHero from '@/components/landing/JellyHero'
+import HeroRoleSubtitle from '@/components/landing/HeroRoleSubtitle'
 import JellyNavLinks from '@/components/landing/JellyNavLinks'
 import DarkModeToggle from '@/components/store/DarkModeToggle'
 import { supabaseServer } from '@/lib/supabase-server'
@@ -116,7 +117,7 @@ export default async function PlatformLandingPage() {
           <h1 className="rise-in font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight" style={{ animationDelay: '90ms' }}>
             {c.hero.headline} <span className="text-gradient-brand">{c.hero.highlight}</span>
           </h1>
-          <p className="rise-in mt-4 sm:mt-6 text-base md:text-lg text-ink-secondary max-w-2xl mx-auto" style={{ animationDelay: '180ms' }}>{c.hero.subtitle}</p>
+          <HeroRoleSubtitle defaultSubtitle={c.hero.subtitle} />
 
           <JellyHero />
 

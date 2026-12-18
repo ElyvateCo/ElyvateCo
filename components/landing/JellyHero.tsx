@@ -549,7 +549,7 @@ function FormIcon({ form }: { form: number }) {
   return null
 }
 
-export default function JellyHero() {
+export default function JellyHero({ onFormChange }: { onFormChange?: (idx: number) => void } = {}) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const slotRef = useRef<HTMLDivElement>(null)
   const [fallback, setFallback] = useState(false)
@@ -560,7 +560,8 @@ export default function JellyHero() {
   useEffect(() => {
     const wrap = document.querySelector('[data-water-reveal]')
     if (wrap) wrap.setAttribute('data-hero-role', String(formIdx))
-  }, [formIdx])
+    onFormChange?.(formIdx)
+  }, [formIdx, onFormChange])
 
   const cycleFormFallback = () => setFormIdx((i) => (i + 1) % FORMS)
 
