@@ -593,6 +593,20 @@ dialog.theme-dialog:not([open]) { display: none; }
   height: 100%;
   touch-action: pan-y;
 }
+.jelly-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: rgb(var(--color-ink-secondary));
+}
 .jelly-hint {
   position: absolute;
   left: 0;
@@ -601,7 +615,7 @@ dialog.theme-dialog:not([open]) { display: none; }
   margin: 0;
   text-align: center;
   pointer-events: none;
-  font-size: 10px;
+  font-size: 9.5px;
   line-height: 1.25;
   letter-spacing: 0.01em;
   color: rgb(var(--color-ink-muted));
@@ -615,6 +629,45 @@ dialog.theme-dialog:not([open]) { display: none; }
   display: grid;
   place-items: center;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.jelly-dom:focus-visible {
+  outline: 2px solid rgb(var(--color-brand-600));
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+
+/* Flat prop icons for the CSS blob fallback, one per role form. */
+.jelly-dom__badge {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(20 20 60 / 0.22));
+  transition: opacity 200ms ease, transform 320ms var(--ease-jelly);
+}
+.jelly-dom__badge--awning {
+  left: 50%;
+  top: -27%;
+  width: 124%;
+  transform: translateX(-50%);
+}
+.jelly-dom__badge--helmet {
+  left: 50%;
+  top: -22%;
+  width: 94%;
+  transform: translateX(-50%);
+}
+.jelly-dom__badge--note {
+  left: 50%;
+  bottom: 2%;
+  width: 58%;
+  transform: translateX(-50%) rotate(-7deg);
+}
+.jelly-dom__badge--mega {
+  left: 66%;
+  top: -14%;
+  width: 76%;
+  transform: rotate(4deg);
 }
 .jelly-dom__body {
   position: relative;
@@ -810,7 +863,7 @@ html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
 @media (prefers-reduced-motion: reduce) {
   html.ji-on, html.ji-on body { overflow: auto; }
   .jelly-intro { display: none !important; }
-  .jelly-dom__body, .jelly-dom__eye { animation: none; transition: none; }
+  .jelly-dom__body, .jelly-dom__eye, .jelly-dom__badge { animation: none; transition: none; }
   .jelly-press, .jelly-nav__link, .jelly-bead { transition-duration: 0.01ms; }
 }
 

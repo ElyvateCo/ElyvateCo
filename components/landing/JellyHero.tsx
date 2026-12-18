@@ -15,8 +15,10 @@ import { playJelly } from '@/lib/jellySound'
 // What you can do:
 //  - move the pointer: the eyes follow, and brushing past nudges the body
 //  - press: a finger-shaped dent opens, then relaxes
-//  - pull: a gooey strand stretches from the blob to your pointer
-//  - pull far enough: a piece comes off (up to six). Drag it around, fling
+//  - tap: hop, and change role: Shopkeeper, Rider, Cashier, Marketer
+//  - pull: the body stretches toward your pointer and a long gooey strand
+//    with a thin neck reaches out of it
+//  - pull far enough: a piece tears off (up to six). Drag it around, fling
 //    it, or drop it back on him to watch it melt back in. A merged piece
 //    frees its slot, so you can pull new pieces again and again
 //  - tap: he hops
@@ -34,8 +36,14 @@ const CAM_Z = 4.4
 const PLANE = CAM_Z / FOCAL // world units per NDC unit at z = 0
 const CORE_R = 0.95
 const PIECES = 6
-const DETACH_AT = 0.66
-const MAX_PULL = 1.2
+const FORMS = 5
+// A piece tears off when the pulled tip gets this far from the jelly centre
+// (about one and a half body radii), so the strand shows outside the body
+// before it snaps.
+const DETACH_R = 1.6
+const MAX_PULL = 2.4
+// The five states on the form ring: four role props, then the plain jelly.
+const FORM_NAMES = ['Shopkeeper', 'Rider', 'Cashier', 'Marketer', 'Just Jelly'] as const
 
 const VERT = `#version 300 es
 layout(location = 0) in vec2 aPos;
@@ -64,6 +72,8 @@ uniform vec4 uPullA;       // anchor xyz, radius
 uniform vec4 uPullB;       // tip xyz, radius (0 = off)
 uniform vec4 uPieces[6];   // xyz position, w radius (0 = off)
 uniform vec3 uLook;        // x, y look (-1..1), z blink (0..1)
+uniform vec4 uFormW;       // shop, rider, cashier, marketer weights
+uniform vec3 uStretch;     // xy pull direction, z stretch amount
 
 float smin(float a, float b, float k) {
   k = max(k, 1e-4);
@@ -84,15 +94,138 @@ float sdCone(vec3 p, vec3 a, vec3 b, float ra, float rb) {
   return length(pa - ba * h) - mix(ra, rb, h);
 }
 
+float sdRoundBox(vec3 p, vec3 b, float r) {
+  vec3 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+}
+
+vec2 rot2(vec2 p, float a) {
+  float c = cos(a), s = sin(a);
+  return vec2(c * p.x + s * p.y, -s * p.x + c * p.y);
+}
+
+// ── Role props for the four forms ──────────────────────────────────────
+// They live in the body's own space, so they squash, wobble and stretch
+// with the jelly.
+
+// Shopkeeper: a striped shop awning with five scalloped flaps.
+float sdAwning(vec3 q) {
+  vec3 a = q - vec3(0.0, 0.90, 0.10);
+  a.zy = rot2(a.zy, -0.30);
+  float roof = sdRoundBox(a, vec3(0.62, 0.085, 0.30), 0.06);
+  float lip = 1e3;
+  for (int i = -2; i <= 2; i++) {
+    lip = min(lip, length(q - vec3(float(i) * 0.245, 0.725, 0.29)) - 0.12);
+  }
+  return smin(roof, lip, 0.05);
+}
+
+// Rider: a rounded helmet with a small peak at the front.
+float sdHelmet(vec3 q) {
+  float shell = max(sdEllipsoid(q, vec3(1.0, 0.94, 0.98)), 0.30 - q.y);
+  float peak = sdRoundBox(q - vec3(0.0, 0.33, 0.72), vec3(0.46, 0.05, 0.16), 0.05);
+  return smin(shell, peak, 0.04);
+}
+
+// Cashier: a banknote held in front of the body.
+float sdNote(vec3 q) {
+  vec3 a = q - vec3(0.06, -0.42, 0.80);
+  a.xy = rot2(a.xy, 0.20);
+  return sdRoundBox(a, vec3(0.34, 0.19, 0.045), 0.05);
+}
+
+// Marketer: a megaphone on the right side.
+float sdMega(vec3 q) {
+  float horn = sdCone(q, vec3(0.46, 0.00, 0.62), vec3(1.10, 0.34, 0.46), 0.075, 0.30);
+  float grip = sdCone(q, vec3(0.55, -0.02, 0.63), vec3(0.68, -0.32, 0.62), 0.065, 0.055);
+  return smin(horn, grip, 0.04);
+}
+
+// Paints the active prop on top of the body colour.
+vec3 accColour(vec3 q, out float mask) {
+  vec3 col = vec3(0.0);
+  mask = 0.0;
+  if (uFormW.x > 0.0005) {
+    float d = sdAwning(q);
+    float m = uFormW.x * (1.0 - smoothstep(0.0, 0.035, d));
+    if (m > 0.001) {
+      float stripe = smoothstep(-0.35, 0.35, sin(q.x * 26.0));
+      col += m * mix(uDeep, vec3(0.97, 0.98, 1.0), stripe);
+      mask += m;
+    }
+  }
+  if (uFormW.y > 0.0005) {
+    float d = sdHelmet(q);
+    float m = uFormW.y * (1.0 - smoothstep(0.0, 0.035, d));
+    if (m > 0.001) {
+      vec3 shell = mix(vec3(0.12, 0.16, 0.34), vec3(0.93, 0.96, 1.0), smoothstep(0.11, 0.06, abs(q.x)));
+      col += m * shell;
+      mask += m;
+    }
+  }
+  if (uFormW.z > 0.0005) {
+    float d = sdNote(q);
+    float m = uFormW.z * (1.0 - smoothstep(0.0, 0.035, d));
+    if (m > 0.001) {
+      vec2 a = rot2((q - vec3(0.06, -0.42, 0.80)).xy, 0.20);
+      float edge = min(0.34 - abs(a.x), 0.19 - abs(a.y));
+      vec3 c = mix(vec3(0.42, 0.74, 0.56), vec3(0.80, 0.95, 0.84), smoothstep(0.015, 0.08, edge));
+      float rd = length(a);
+      c = mix(vec3(0.10, 0.44, 0.32), c, smoothstep(0.012, 0.038, abs(rd - 0.105)));
+      c = mix(c, vec3(0.10, 0.44, 0.32), smoothstep(0.060, 0.040, rd));
+      col += m * c;
+      mask += m;
+    }
+  }
+  if (uFormW.w > 0.0005) {
+    float d = sdMega(q);
+    float m = uFormW.w * (1.0 - smoothstep(0.0, 0.035, d));
+    if (m > 0.001) {
+      vec3 A = vec3(0.46, 0.00, 0.62);
+      vec3 B = vec3(1.10, 0.34, 0.46);
+      float t = clamp(dot(q - A, B - A) / dot(B - A, B - A), 0.0, 1.0);
+      vec3 c = mix(vec3(0.97, 0.50, 0.10), vec3(1.0, 0.80, 0.30), t);
+      c = mix(c, vec3(0.97, 0.98, 1.0), 0.85 * smoothstep(0.13, 0.07, length(q - (A + (B - A) * 0.93))));
+      c = mix(c, uDeep, smoothstep(0.16, 0.06, length(q - vec3(0.62, -0.20, 0.63))) * 0.9);
+      col += m * c;
+      mask += m;
+    }
+  }
+  return col;
+}
+
 float map(vec3 p) {
   vec3 q = p - uCore.xyz;
-  vec3 rr = vec3(1.0, 0.87, 0.92) * uCore.w * uSq;
-  float d = sdEllipsoid(q, rr);
+  // stretch the body toward a pulled tip so the whole blob leans and necks
+  if (uStretch.z > 0.0005) {
+    q.xy -= uStretch.xy * dot(q.xy, uStretch.xy) * uStretch.z;
+  }
+  vec3 qs = q / max(uSq, vec3(0.55));
+  vec3 rr = vec3(1.0, 0.87, 0.92) * uCore.w;
+  float d = sdEllipsoid(qs, rr);
   // soft ripples travelling over the skin
-  d += 0.011 * sin(q.x * 5.0 + uTime * 1.7) * sin(q.y * 4.2 - uTime * 1.25);
-  // gooey strand while pulling
+  d += 0.011 * sin(qs.x * 5.0 + uTime * 1.7) * sin(qs.y * 4.2 - uTime * 1.25);
+  // role props ride on the body; weights blend the four shapes smoothly
+  float aw = clamp(uFormW.x + uFormW.y + uFormW.z + uFormW.w, 0.0, 1.0);
+  if (aw > 0.002) {
+    float dA = 0.0;
+    if (uFormW.x > 0.0005) dA += uFormW.x * sdAwning(qs);
+    if (uFormW.y > 0.0005) dA += uFormW.y * sdHelmet(qs);
+    if (uFormW.z > 0.0005) dA += uFormW.z * sdNote(qs);
+    if (uFormW.w > 0.0005) dA += uFormW.w * sdMega(qs);
+    d = mix(d, smin(d, dA / max(aw, 1e-4), 0.08), aw);
+  }
+  // gooey strand while pulling: two cones meet in a thin neck, so the
+  // jelly pulls out long like melted cheese before a piece tears off
   if (uPullB.w > 0.0005) {
-    d = smin(d, sdCone(p, uPullA.xyz, uPullB.xyz, uPullA.w, uPullB.w), 0.24);
+    vec3 A = uPullA.xyz;
+    vec3 B = uPullB.xyz;
+    float len = length(B - A);
+    vec3 M = mix(A, B, 0.5);
+    M.y -= 0.035 * min(len, 2.0);
+    float rm = min(uPullA.w, uPullB.w) * 0.44;
+    float strand = smin(sdCone(p, A, M, uPullA.w, rm), sdCone(p, M, B, rm, uPullB.w), 0.12);
+    d = smin(d, strand, 0.20);
   }
   // pulled-off pieces
   for (int i = 0; i < 6; i++) {
@@ -174,7 +307,7 @@ void main() {
       best = ratio;
       tBest = t;
     }
-    if (d < 0.0016 * t) {
+    if (d < 0.0012 * t) {
       hit = true;
       break;
     }
@@ -185,7 +318,7 @@ void main() {
   float cover = 1.0;
   if (!hit) {
     // near miss: keep a soft anti-aliased outline
-    cover = 1.0 - smoothstep(0.0, 1.3, best);
+    cover = 1.0 - smoothstep(0.0, 1.5, best);
     if (cover < 0.004) {
       outColor = vec4(0.0);
       return;
@@ -216,6 +349,19 @@ void main() {
   body += uLight * 0.14 * pow(ndv, 3.0);
   body += uLight * back * 0.18;
 
+  // body-space coordinates (with the same pull stretch and squash as map)
+  vec3 q = P - uCore.xyz;
+  if (uStretch.z > 0.0005) q.xy -= uStretch.xy * dot(q.xy, uStretch.xy) * uStretch.z;
+  vec3 qs = q / max(uSq, vec3(0.55));
+
+  // role props painted on the body
+  float fm;
+  vec3 fc = accColour(qs, fm);
+  if (fm > 0.001) {
+    fc *= 0.80 + 0.28 * wrap;
+    body = mix(body, fc, clamp(fm, 0.0, 1.0));
+  }
+
   // crisp glassy rim and a caustic bounce on the far side from the lamp
   float rim = pow(1.0 - ndv, 2.4);
   body += mix(uLight, vec3(1.0), 0.55) * rim * 0.6;
@@ -233,19 +379,18 @@ void main() {
   col = mix(col, 0.9 + 0.1 * tanh((col - 0.9) * 10.0), step(vec3(0.9), col));
 
   // eyes, only on the main blob (not on pieces or strands)
-  vec3 q = (P - uCore.xyz) / max(uCore.w, 0.001);
-  q /= max(uSq, vec3(0.25));
-  q /= vec3(1.0, 0.87, 0.92);
-  vec3 rr = vec3(1.0, 0.87, 0.92) * uCore.w * uSq;
-  float isCore = 1.0 - smoothstep(0.03, 0.10, abs(sdEllipsoid(P - uCore.xyz, rr)));
-  float face = isCore * smoothstep(0.25, 0.5, q.z);
+  vec3 qn = qs / max(uCore.w, 0.001);
+  qn /= vec3(1.0, 0.87, 0.92);
+  vec3 rr = vec3(1.0, 0.87, 0.92) * uCore.w;
+  float isCore = 1.0 - smoothstep(0.03, 0.10, abs(sdEllipsoid(qs, rr)));
+  float face = isCore * smoothstep(0.25, 0.5, qn.z);
   float open = 1.0 - uLook.z * 0.88;
   vec2 lookOff = uLook.xy * 0.085;
 
   for (int k = 0; k < 2; k++) {
     float side = k == 0 ? -1.0 : 1.0;
     vec2 ec = vec2(side * 0.30 + lookOff.x, 0.07 + lookOff.y);
-    vec2 e = (q.xy - ec) / vec2(0.105, 0.150 * max(open, 0.08));
+    vec2 e = (qn.xy - ec) / vec2(0.105, 0.150 * max(open, 0.08));
     float ed = length(e);
     float mask = (1.0 - smoothstep(0.90, 1.12, ed)) * face;
     col = mix(col, vec3(0.045, 0.028, 0.12), mask * 0.96);
@@ -254,7 +399,7 @@ void main() {
   }
 
   // soft edge tint on the anti-aliased outline
-  col = mix(col, uLight, 0.30 * (1.0 - cover));
+  col = mix(col, mix(uLight, vec3(1.0), 0.28), 0.36 * (1.0 - cover));
   col = max(col, vec3(0.0));
   col = col / (1.0 + col * 0.16);
   col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
@@ -308,11 +453,60 @@ type Dent = {
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v)
 
+// Small flat icon shown on the CSS blob for each role form (weak phones and
+// reduced motion). The WebGL jelly draws its props in the shader instead.
+function FormIcon({ form }: { form: number }) {
+  if (form === 0) {
+    return (
+      <svg className="jelly-dom__badge jelly-dom__badge--awning" viewBox="0 0 64 40" aria-hidden="true">
+        <path d="M3 24 L8 6 Q32 0 56 6 L61 24 Z" style={{ fill: 'rgb(var(--color-brand-600))' }} />
+        <path d="M13 7 Q22 4 32 3 L32 24 L8 24 Z" fill="#fff" opacity=".92" />
+        <path d="M39 4 Q48 5 55 7 L59 24 L39 24 Z" fill="#fff" opacity=".92" />
+        <g style={{ fill: 'rgb(var(--color-brand-600))' }}>
+          <circle cx="8" cy="26" r="6" /><circle cx="20" cy="26" r="6" /><circle cx="32" cy="26" r="6" /><circle cx="44" cy="26" r="6" /><circle cx="56" cy="26" r="6" />
+        </g>
+      </svg>
+    )
+  }
+  if (form === 1) {
+    return (
+      <svg className="jelly-dom__badge jelly-dom__badge--helmet" viewBox="0 0 64 44" aria-hidden="true">
+        <path d="M8 38 Q8 6 32 6 Q56 6 56 38 Z" fill="#1f274f" />
+        <rect x="28" y="5" width="8" height="30" fill="#eef2ff" opacity=".95" />
+        <rect x="4" y="34" width="56" height="7" rx="3.5" fill="#dfe6ff" />
+      </svg>
+    )
+  }
+  if (form === 2) {
+    return (
+      <svg className="jelly-dom__badge jelly-dom__badge--note" viewBox="0 0 64 44" aria-hidden="true">
+        <rect x="4" y="8" width="56" height="30" rx="6" fill="#c8ecd6" stroke="#1c6f52" strokeWidth="3.5" />
+        <circle cx="32" cy="23" r="8.5" fill="#1c6f52" />
+        <circle cx="32" cy="23" r="3.2" fill="#c8ecd6" />
+      </svg>
+    )
+  }
+  if (form === 3) {
+    return (
+      <svg className="jelly-dom__badge jelly-dom__badge--mega" viewBox="0 0 64 48" aria-hidden="true">
+        <path d="M8 20 L40 6 L40 36 L8 26 Z" fill="#ffb03a" />
+        <rect x="3" y="18" width="9" height="12" rx="2.5" fill="#d97a12" />
+        <path d="M24 35 L33 35 L38 46 L30 46 Z" style={{ fill: 'rgb(var(--color-brand-600))' }} />
+        <path d="M46 12 Q55 21 46 30" fill="none" stroke="#ffb03a" strokeWidth="3.5" strokeLinecap="round" />
+      </svg>
+    )
+  }
+  return null
+}
+
 export default function JellyHero() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [fallback, setFallback] = useState(false)
   const [calm, setCalm] = useState(false)
+  const [formIdx, setFormIdx] = useState(4)
+
+  const cycleFormFallback = () => setFormIdx((i) => (i + 1) % FORMS)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -399,7 +593,7 @@ export default function JellyHero() {
 
     const names = [
       'uRes', 'uTime', 'uSteps', 'uAspect', 'uCore', 'uSq', 'uJelly', 'uLight', 'uDeep',
-      'uTouch', 'uPullA', 'uPullB', 'uLook',
+      'uTouch', 'uPullA', 'uPullB', 'uLook', 'uFormW', 'uStretch',
       'uPieces[0]', 'uPieces[1]', 'uPieces[2]', 'uPieces[3]', 'uPieces[4]', 'uPieces[5]',
     ] as const
     const u: Record<string, WebGLUniformLocation | null> = {}
@@ -432,10 +626,13 @@ export default function JellyHero() {
       dent: { hitX: 0, hitY: 0, hitZ: 0.34, dirX: 0, dirY: 0, dirZ: 1, amt: 0, target: 0 } as Dent,
       pull: null as Pull | null,
       drag: null as { id: number; index: number } | null,
+      formPos: 4,
+      formTarget: 4,
+      formMoving: false,
       pieces: Array.from(
         { length: PIECES },
         (): Piece => ({
-          active: false, x: 0, y: 0, vx: 0, vy: 0, r: 0.31,
+          active: false, x: 0, y: 0, vx: 0, vy: 0, r: 0.28,
           grow: 1, growV: 0, wob: 0, wobV: 0, offX: 0, offY: 0, held: false, absorb: false,
         }),
       ),
@@ -526,6 +723,15 @@ export default function JellyHero() {
       gl.uniform3f(u.uDeep, colDeep[0], colDeep[1], colDeep[2])
       gl.uniform3f(u.uLook, state.look.x, state.look.y, Math.min(1, Math.max(0, state.blink)))
 
+      // role prop weights: triangular peaks on a ring of five states
+      const fp = ((state.formPos % FORMS) + FORMS) % FORMS
+      const fw = [0, 0, 0, 0]
+      for (let k = 0; k < 4; k++) {
+        const ringD = Math.abs(fp - k)
+        fw[k] = Math.max(0, 1 - Math.min(ringD, FORMS - ringD))
+      }
+      gl.uniform4f(u.uFormW, fw[0], fw[1], fw[2], fw[3])
+
       const dent = state.dent
       const amt = clamp(dent.amt, 0, 1)
       if (amt > 0.02) {
@@ -543,18 +749,26 @@ export default function JellyHero() {
 
       const pull = state.pull
       if (pull) {
-        const d = pull.dist
+        const tipFromCore = Math.hypot(pull.tipX - c.x, pull.tipY - c.y)
+        const st = Math.min(1, tipFromCore / 2.0)
         gl.uniform4f(
           u.uPullA,
           c.x + pull.ax,
           c.y + pull.ay,
           0.3,
-          0.3 - 0.08 * Math.min(1, d / 0.8),
+          0.3 - 0.08 * st,
         )
-        gl.uniform4f(u.uPullB, pull.tipX, pull.tipY, 0.12, 0.1 + 0.05 * Math.min(1, d))
+        gl.uniform4f(u.uPullB, pull.tipX, pull.tipY, 0.1, 0.06 + 0.05 * st)
+        // stretch the body toward the tip (longest at full pull)
+        const ddx = pull.tipX - c.x
+        const ddy = pull.tipY - c.y
+        const dl = Math.hypot(ddx, ddy) || 1
+        const L = 1 + 0.24 * st
+        gl.uniform3f(u.uStretch, ddx / dl, ddy / dl, 1 - 1 / L)
       } else {
         gl.uniform4f(u.uPullA, 0, 0, 0, 0)
         gl.uniform4f(u.uPullB, 0, 0, 0, 0)
+        gl.uniform3f(u.uStretch, 0, 0, 0)
       }
 
       for (let i = 0; i < PIECES; i++) {
@@ -580,12 +794,24 @@ export default function JellyHero() {
       s.t += dt
       const c = s.core
 
-      // core springs toward its home; it leans a little toward a pulled tip
+      // role form ring: ease toward the chosen form the short way round
+      let fdelta = (((s.formTarget - s.formPos) % FORMS) + FORMS) % FORMS
+      if (fdelta > FORMS / 2) fdelta -= FORMS
+      if (Math.abs(fdelta) > 0.0005) {
+        s.formPos += fdelta * Math.min(1, dt * 8)
+        s.formPos = ((s.formPos % FORMS) + FORMS) % FORMS
+        s.formMoving = true
+      } else {
+        s.formPos = s.formTarget
+        s.formMoving = false
+      }
+
+      // core springs toward its home; it leans toward a pulled tip
       let homeX = 0
       let homeY = 0.03 + Math.sin(s.t * 0.9) * 0.045
       if (s.pull) {
-        homeX += clamp(s.pull.tipX * 0.14, -0.22, 0.22)
-        homeY += clamp((s.pull.tipY - 0.03) * 0.12, -0.16, 0.16)
+        homeX += clamp(s.pull.tipX * 0.17, -0.3, 0.3)
+        homeY += clamp((s.pull.tipY - 0.03) * 0.14, -0.2, 0.2)
       }
       c.vx += ((homeX - c.x) * 150 - c.vx * 13) * dt
       c.vy += ((homeY - c.y) * 150 - c.vy * 13) * dt
@@ -626,9 +852,10 @@ export default function JellyHero() {
         pull.tipX += pull.tipVX * dt
         pull.tipY += pull.tipVY * dt
         pull.dist = Math.hypot(pull.tipX - ax, pull.tipY - ay)
+        const tipFromCore = Math.hypot(pull.tipX - c.x, pull.tipY - c.y)
 
         // far enough: a piece tears off and stays in your hand
-        if (pull.dist > DETACH_AT) {
+        if (tipFromCore > DETACH_R) {
           const free = s.pieces.findIndex((p) => !p.active)
           if (free >= 0) {
             const pc = s.pieces[free]
@@ -639,7 +866,7 @@ export default function JellyHero() {
             pc.y = pull.tipY
             pc.vx = pull.tipVX * 0.4
             pc.vy = pull.tipVY * 0.4
-            pc.r = 0.31
+            pc.r = 0.28
             pc.grow = 0.4
             pc.growV = 3.2
             pc.wob = 0
@@ -873,10 +1100,12 @@ export default function JellyHero() {
         state.dent.target = 0
         const quick = state.t - pull.started < 0.42 && pull.moved < 0.14
         if (quick) {
-          // tap: hop
-          c.vy += 3.4
+          // tap: hop, then change to the next role form
+          c.vy += 2.8
           state.wob += 0.15
           state.wobV -= 2.2
+          state.formTarget = (state.formTarget + 1) % FORMS
+          setFormIdx(state.formTarget)
           playJelly('boing')
         } else if (pull.dist > 0.2) {
           // let go: snap back with a boing
@@ -963,6 +1192,7 @@ export default function JellyHero() {
         Math.abs(state.wob) > 0.004 ||
         Math.abs(state.core.vx) > 0.03 ||
         Math.abs(state.core.vy) > 0.03 ||
+        state.formMoving ||
         state.t - ptr.seen < 1.2 ||
         state.blink > 0.01
       if (!busy && (frameNo & 1)) return
@@ -1041,11 +1271,24 @@ export default function JellyHero() {
       ref={wrapRef}
       className={`jelly-stage${calm ? ' jelly-stage--calm' : ''}`}
       role="group"
-      aria-label="Interactive jelly friend. Poke it, pull it, or pull a piece off."
+      aria-label="Interactive jelly friend. Tap it to change its role, pull a piece off, or drop pieces back to merge."
     >
       {fallback ? (
-        <div className="jelly-dom" aria-hidden="true">
+        <div
+          className="jelly-dom"
+          role="button"
+          tabIndex={0}
+          aria-label={`Change jelly form. Now ${FORM_NAMES[formIdx]}.`}
+          onClick={cycleFormFallback}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              cycleFormFallback()
+            }
+          }}
+        >
           <div className="jelly-dom__body">
+            <FormIcon form={formIdx} />
             <span className="jelly-dom__shine" />
             <span className="jelly-dom__eye jelly-dom__eye--l" />
             <span className="jelly-dom__eye jelly-dom__eye--r" />
@@ -1054,8 +1297,9 @@ export default function JellyHero() {
       ) : (
         <canvas ref={canvasRef} className="jelly-canvas" aria-hidden="true" />
       )}
+      <p className="jelly-label" aria-live="polite">{FORM_NAMES[formIdx]}</p>
       <p className="jelly-hint" aria-hidden="true">
-        Poke the jelly · pull off up to 6 pieces · drop them back to merge
+        Tap for next form · pull pieces off · drop to merge
       </p>
     </div>
   )
