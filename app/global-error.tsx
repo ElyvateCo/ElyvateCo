@@ -22,21 +22,21 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
 
   return (
     <html lang="en">
-      <body style={{ margin: 0, fontFamily: 'system-ui, sans-serif', background: '#fff', color: '#111' }}>
+      <body style={{ margin: 0, fontFamily: 'system-ui, sans-serif', background: '#111', color: '#eee' }}>
         <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
           <div style={{ maxWidth: 420, width: '100%', textAlign: 'center' }}>
             <div style={{ width: 56, height: 56, borderRadius: 16, background: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
               <span style={{ fontSize: 24 }}>⚠️</span>
             </div>
             <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}>Something went wrong</h1>
-            <p style={{ fontSize: 14, color: '#555', marginBottom: 20 }}>
+            <p style={{ fontSize: 14, color: '#aaa', marginBottom: 20 }}>
               We've logged this automatically. Try reloading the page.
             </p>
-            <div style={{ background: '#fafafa', border: '1px solid #eee', borderRadius: 16, padding: 16, marginBottom: 24, textAlign: 'left' }}>
-              <p style={{ fontSize: 12, fontFamily: 'monospace', color: '#555', wordBreak: 'break-word', margin: 0 }}>
+            <div style={{ background: '#1a1a1a', border: '1px solid #333', borderRadius: 16, padding: 16, marginBottom: 24, textAlign: 'left' }}>
+              <p style={{ fontSize: 12, fontFamily: 'monospace', color: '#aaa', wordBreak: 'break-word', margin: 0 }}>
                 {process.env.NODE_ENV === 'development' ? (error.message || 'Unknown error') : 'Something went wrong. Reference: ' + (error.digest || 'n/a')}
               </p>
-              {error.digest && <p style={{ fontSize: 10, color: '#999', marginTop: 8 }}>Ref: {error.digest}</p>}
+              {error.digest && <p style={{ fontSize: 10, color: '#777', marginTop: 8 }}>Ref: {error.digest}</p>}
             </div>
             <button
               onClick={reset}

@@ -35,7 +35,7 @@ export default function HowItWorks({ steps }: { steps: Step[] }) {
       <div className="space-y-3">
         {steps.map((s, i) => (
           <button key={s.n} onClick={() => { setActive(i); setAuto(false) }}
-            className={`w-full text-left rounded-2xl p-4 border transition-all ${i === active ? 'bg-white shadow-card border-brand-200' : 'border-transparent hover:bg-white/60'}`}>
+            className={`w-full text-left rounded-2xl p-4 border transition-all ${i === active ? 'bg-surface-0 shadow-card border-brand-200' : 'border-transparent hover:bg-surface-0/60'}`}>
             <div className="flex items-start gap-3">
               <span className={`w-9 h-9 rounded-full font-bold flex items-center justify-center shrink-0 transition-colors ${i === active ? 'bg-brand-600 text-white' : 'bg-surface-200 text-ink-secondary'}`}>{s.n}</span>
               <div>
@@ -54,7 +54,7 @@ export default function HowItWorks({ steps }: { steps: Step[] }) {
 
       <div key={active} className="hw-anim relative h-72 rounded-3xl bg-gradient-to-br from-brand-50 to-white border border-brand-100 overflow-hidden p-5 flex items-center justify-center">
         {active === 0 && (
-          <div className="w-full max-w-[260px] bg-white rounded-2xl shadow-card p-4">
+          <div className="w-full max-w-[260px] bg-surface-0 rounded-2xl shadow-card p-4">
             <p className="text-[10px] text-ink-muted mb-1">Store name</p>
             <div className="border border-surface-300 rounded-lg px-3 py-2 text-sm font-semibold"><span className="hw-type inline-block align-bottom">Rahim Fashion</span></div>
             <p className="text-[10px] text-ink-muted mt-3 mb-1">Your address</p>
@@ -63,7 +63,7 @@ export default function HowItWorks({ steps }: { steps: Step[] }) {
           </div>
         )}
         {active === 1 && (
-          <div className="w-full max-w-[260px] bg-white rounded-2xl shadow-card overflow-hidden">
+          <div className="w-full max-w-[260px] bg-surface-0 rounded-2xl shadow-card overflow-hidden">
             <div className="h-20 relative" style={{ animation: 'ed-tint 4.5s ease-in-out infinite' }}>
               <p className="absolute left-3 bottom-2 text-white font-bold text-sm">Rahim Fashion</p>
             </div>
@@ -83,14 +83,14 @@ export default function HowItWorks({ steps }: { steps: Step[] }) {
           <div className="w-full max-w-[270px]">
             <div className="grid grid-cols-3 gap-2">
               {[0, 1, 2].map(i => (
-                <div key={i} className="bg-white rounded-xl shadow-card p-2" style={{ animation: `ed-pop .45s ease-out ${i * 0.35}s both` }}>
+                <div key={i} className="bg-surface-0 rounded-xl shadow-card p-2" style={{ animation: `ed-pop .45s ease-out ${i * 0.35}s both` }}>
                   <div className="h-10 rounded-lg" style={{ background: `${SWATCH[i]}22` }}><div className="h-full w-full flex items-center justify-center"><span className="w-5 h-5 rounded-md" style={{ background: SWATCH[i] }} /></div></div>
                   <p className="text-[9px] font-semibold mt-1.5">Product {i + 1}</p>
                   <p className="text-[9px] text-ink-secondary">৳{(i + 1) * 650}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-3 flex items-center gap-2 bg-white rounded-xl shadow-card px-3 py-2" style={{ animation: 'ed-fade .5s ease-out 1.3s both' }}>
+            <div className="mt-3 flex items-center gap-2 bg-surface-0 rounded-xl shadow-card px-3 py-2" style={{ animation: 'ed-fade .5s ease-out 1.3s both' }}>
               <Share2 size={14} className="text-brand-600 shrink-0" /><span className="text-[11px] font-semibold text-brand-700 truncate">rahim-fashion.elyvateco.com</span>
             </div>
             <div className="mt-2 flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 rounded-xl px-3 py-2 text-[11px] font-semibold" style={{ animation: 'ed-fade .5s ease-out 2.2s both' }}>

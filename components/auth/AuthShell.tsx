@@ -45,7 +45,7 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
   const isLogin = variant === 'login'
 
   return (
-    <div className="flex min-h-[100svh] bg-white lg:grid lg:grid-cols-[46%_54%]">
+    <div className="flex min-h-[100svh] bg-surface-0 lg:grid lg:grid-cols-[46%_54%]">
       {/* ── Brand panel ─────────────────────────────────────────── */}
       <aside
         className="relative hidden overflow-hidden px-12 py-10 lg:flex lg:flex-col xl:px-14"
@@ -92,41 +92,41 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
           aberration={4}
           frost={0.3}
           tint={0.84}
-          fallbackClassName="bg-white/90 backdrop-blur-xl"
-          opaqueClassName="bg-white"
+          fallbackClassName="bg-surface-0/90 backdrop-blur-xl"
+          opaqueClassName="bg-surface-0"
           className="relative z-10 mt-9 w-full max-w-[400px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)] ring-1 ring-white/30"
           contentClassName="p-6"
         >
           {isLogin ? (
             <>
-              <p className="text-[11px] font-medium text-[#6B6880]">Today</p>
+              <p className="text-[11px] font-medium text-ink-secondary">Today</p>
               <div className="mt-1 flex items-center justify-between gap-3">
-                <p className="text-[30px] font-black leading-none tracking-tight text-[#100D24]">
+                <p className="text-[30px] font-black leading-none tracking-tight text-ink-primary">
                   <span className="mr-0.5 text-[22px] font-bold">৳</span>18,450
                 </p>
                 <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
                   12 orders
                 </span>
               </div>
-              <div className="mt-5 divide-y divide-[#ECEBF2] border-t border-[#ECEBF2]">
+              <div className="mt-5 divide-y divide-[#ECEBF2] border-t border-surface-300">
                 <div className="flex items-center justify-between py-3 text-[13px]">
-                  <span className="font-semibold text-[#100D24]">#1042 Nusrat, Dhaka</span>
+                  <span className="font-semibold text-ink-primary">#1042 Nusrat, Dhaka</span>
                   <span className="font-semibold text-emerald-700">bKash paid</span>
                 </div>
                 <div className="flex items-center justify-between py-3 text-[13px]">
-                  <span className="font-semibold text-[#100D24]">#1041 Imran, Chattogram</span>
+                  <span className="font-semibold text-ink-primary">#1041 Imran, Chattogram</span>
                   <span className="font-semibold text-amber-600">On delivery</span>
                 </div>
                 <div className="flex items-center justify-between py-3 text-[13px]">
-                  <span className="font-semibold text-[#100D24]">#1040 Farhana, Sylhet</span>
+                  <span className="font-semibold text-ink-primary">#1040 Farhana, Sylhet</span>
                   <span className="font-semibold text-pink-600">Nagad paid</span>
                 </div>
               </div>
             </>
           ) : (
             <>
-              <p className="text-[11px] font-medium text-[#6B6880]">Your store address</p>
-              <p className="mt-1 truncate text-[20px] font-extrabold tracking-tight text-[#100D24]">
+              <p className="text-[11px] font-medium text-ink-secondary">Your store address</p>
+              <p className="mt-1 truncate text-[20px] font-extrabold tracking-tight text-ink-primary">
                 rahim-fashion.<span className="text-[#5B33F5]">{DOMAIN}</span>
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -137,7 +137,7 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
                 ].map(p => (
                   <span
                     key={p.label}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#ECEBF2] px-3 py-1.5 text-[12px] font-semibold text-[#100D24]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-surface-300 px-3 py-1.5 text-[12px] font-semibold text-ink-primary"
                   >
                     <span className="h-2 w-2 rounded-full" style={{ background: p.dot }} />
                     {p.label}
@@ -169,23 +169,23 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
       </aside>
 
       {/* ── Form side ───────────────────────────────────────────── */}
-      <main className="flex min-h-[100svh] flex-col bg-white">
+      <main className="flex min-h-[100svh] flex-col bg-surface-0">
         <div className="flex items-center justify-between px-6 py-6 sm:px-10 lg:justify-end lg:px-12">
-          <Link href="/" className="flex items-center text-[17px] font-extrabold tracking-tight text-[#100D24] lg:hidden">
+          <Link href="/" className="flex items-center text-[17px] font-extrabold tracking-tight text-ink-primary lg:hidden">
             Elyvate
           </Link>
-          <p className="text-[13.5px] text-[#6B6880]">
+          <p className="text-[13.5px] text-ink-secondary">
             {isLogin ? (
               <>
                 New to Elyvate?{' '}
-                <Link href="/signup" className="font-bold text-[#100D24] underline decoration-[#5B33F5] decoration-2 underline-offset-[6px] hover:text-[#5B33F5]">
+                <Link href="/signup" className="font-bold text-ink-primary underline decoration-[#5B33F5] decoration-2 underline-offset-[6px] hover:text-[#5B33F5]">
                   Start free
                 </Link>
               </>
             ) : (
               <>
                 Already have a store?{' '}
-                <Link href="/login" className="font-bold text-[#100D24] underline decoration-[#5B33F5] decoration-2 underline-offset-[6px] hover:text-[#5B33F5]">
+                <Link href="/login" className="font-bold text-ink-primary underline decoration-[#5B33F5] decoration-2 underline-offset-[6px] hover:text-[#5B33F5]">
                   Log in
                 </Link>
               </>
@@ -197,11 +197,11 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
           <div className="w-full max-w-[440px]">{children}</div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 px-6 pb-7 pt-4 text-[12px] text-[#6B6880] sm:px-10">
-          <a href="/terms" className="hover:text-[#100D24]">Terms</a>
-          <a href="/privacy" className="hover:text-[#100D24]">Privacy</a>
-          <a href="/refund-policy" className="hover:text-[#100D24]">Refunds</a>
-          <a href="/acceptable-use" className="hover:text-[#100D24]">Acceptable use</a>
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 px-6 pb-7 pt-4 text-[12px] text-ink-secondary sm:px-10">
+          <a href="/terms" className="hover:text-ink-primary">Terms</a>
+          <a href="/privacy" className="hover:text-ink-primary">Privacy</a>
+          <a href="/refund-policy" className="hover:text-ink-primary">Refunds</a>
+          <a href="/acceptable-use" className="hover:text-ink-primary">Acceptable use</a>
         </div>
       </main>
     </div>

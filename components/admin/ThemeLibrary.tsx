@@ -166,7 +166,7 @@ export default function ThemeLibrary() {
               >
                 <ThemeSwatch theme={t} />
                 <span className="absolute inset-0 z-10 flex items-center justify-center bg-black/0 group-hover:bg-black/25 transition-colors">
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white text-ink-primary text-sm font-semibold rounded-full px-4 py-2 shadow-hover flex items-center gap-2">
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-surface-0 text-ink-primary text-sm font-semibold rounded-full px-4 py-2 shadow-hover flex items-center gap-2">
                     <Eye size={15} /> Live preview
                   </span>
                 </span>

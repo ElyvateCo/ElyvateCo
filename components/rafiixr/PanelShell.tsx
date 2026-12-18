@@ -28,7 +28,7 @@ export default function PanelShell({ email, children }: { email: string; childre
 
   return (
     <div className="min-h-screen bg-surface-50">
-      <header className="bg-white border-b border-surface-200 sticky top-0 z-30">
+      <header className="bg-surface-0 border-b border-surface-200 sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="font-semibold text-ink-primary leading-tight">Elyvate · Main admin</p>

@@ -26,7 +26,7 @@ function VideoCard({ v, i, n, onChange, onMove }: { v: Video; i: number; n: numb
   function copy() { navigator.clipboard?.writeText(v.video_url).then(() => toast.success('Link copied'), () => toast.error('Copy failed')) }
 
   return (
-    <div className={`bg-white rounded-2xl shadow-card p-3 ${v.is_active ? '' : 'opacity-70'}`}>
+    <div className={`bg-surface-0 rounded-2xl shadow-card p-3 ${v.is_active ? '' : 'opacity-70'}`}>
       <div className="flex gap-3">
         <div className="w-28 shrink-0 aspect-video bg-black rounded-lg overflow-hidden">
           {thumb
@@ -98,7 +98,7 @@ export default function VideosPage() {
       <h1 className="font-display text-2xl font-semibold mb-1">Ready-made videos</h1>
       <p className="text-sm text-ink-secondary mb-4">The background videos merchants can pick on Pro. Upload each video to Cloudflare, then paste its link here. Use short, silent videos (5–10 seconds, 2–4 MB).</p>
 
-      <form onSubmit={add} className="bg-white rounded-2xl shadow-card p-4 mb-5 space-y-2">
+      <form onSubmit={add} className="bg-surface-0 rounded-2xl shadow-card p-4 mb-5 space-y-2">
         <p className="text-sm font-semibold">Add a video</p>
         <input required className="input" placeholder="Title merchants will see, e.g. Soft waves" maxLength={60} value={title} onChange={e => setTitle(e.target.value)} />
         <input required className="input" placeholder="Video link (https://… .mp4)" value={url} onChange={e => setUrl(e.target.value)} />

@@ -11,7 +11,7 @@ type Stats = {
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
-    <div className="bg-white rounded-2xl shadow-card p-4">
+    <div className="bg-surface-0 rounded-2xl shadow-card p-4">
       <p className="text-xs text-ink-muted">{label}</p>
       <p className="text-2xl font-bold mt-1">{value}</p>
       {hint && <p className="text-[11px] text-ink-muted mt-0.5">{hint}</p>}
@@ -62,7 +62,7 @@ export default function FraudAdminPage() {
           <div className="space-y-2 mb-8">
             {s.perStore.length === 0 && <p className="text-sm text-ink-secondary">No checks yet today.</p>}
             {s.perStore.map(x => (
-              <div key={x.id} className="bg-white rounded-2xl shadow-card p-3 flex items-center justify-between">
+              <div key={x.id} className="bg-surface-0 rounded-2xl shadow-card p-3 flex items-center justify-between">
                 <p className="text-sm font-medium truncate">{x.name} <span className="text-ink-muted font-normal">· {x.subdomain}</span></p>
                 <p className="text-sm shrink-0"><span className="font-semibold">{x.used}</span> <span className="text-xs text-ink-muted capitalize">· {x.plan}</span></p>
               </div>

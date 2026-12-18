@@ -43,7 +43,7 @@ function PlanNotice({ plan, planExpiresAt, adminPath }: { plan: 'free' | 'pro' |
           ? `Your ${PLAN_LABEL[plan]} plan ended on ${new Date(planExpiresAt).toLocaleDateString()}. Paid features are off now.`
           : `Your ${PLAN_LABEL[plan]} plan ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}. Renew to keep your features.`}
       </p>
-      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-current/20 font-semibold">
+      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-surface-0 border border-current/20 font-semibold">
         {ended ? 'Choose a plan' : 'Renew'}
       </a>
     </div>
@@ -66,7 +66,7 @@ function TrialNotice({ trialEndsAt, adminPath }: { trialEndsAt: string | null; a
         Free trial: <span className="font-semibold">{daysLeft} day{daysLeft === 1 ? '' : 's'} left</span> of Pro features.
         {veryUrgent ? ' Upgrade now to avoid losing features.' : urgent ? ' Upgrade soon to keep your features.' : ' Enjoy all Pro features while it lasts.'}
       </p>
-      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-current/20 font-semibold">
+      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-surface-0 border border-current/20 font-semibold">
         Upgrade to Pro
       </a>
     </div>
@@ -81,7 +81,7 @@ function ProLockedNotice({ adminPath }: { adminPath: string }) {
       <p>
         <span className="font-semibold">This store is on the free version.</span> Premium themes, background video, custom font and online payments are off until the free trial is on or you get a paid plan. Your saved design is kept. Orders and products are not affected.
       </p>
-      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-current/20 font-semibold">
+      <a href={`/${adminPath}/billing`} className="shrink-0 px-3 py-1.5 rounded-xl bg-surface-0 border border-current/20 font-semibold">
         See plans
       </a>
     </div>

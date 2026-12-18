@@ -97,7 +97,7 @@ export default function BillingPage() {
               </p>
             </div>
             <button onClick={togglePayments} disabled={payBusy}
-              className={`shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-60 ${paymentsOpen ? 'bg-white text-red-600 border border-red-200' : 'bg-brand-600 text-white'}`}>
+              className={`shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-60 ${paymentsOpen ? 'bg-surface-0 text-red-600 border border-red-200' : 'bg-brand-600 text-white'}`}>
               {paymentsOpen ? 'Switch to coming soon' : 'Open paid plans'}
             </button>
           </div>

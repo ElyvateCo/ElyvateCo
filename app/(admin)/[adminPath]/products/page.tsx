@@ -543,7 +543,7 @@ export default function AdminProducts() {
                       onChange={e => setEditing(p => ({ ...p, promo_video_enabled: e.target.checked }))}
                     />
                     <div className={`w-11 h-6 rounded-full transition-colors ${editing.promo_video_enabled ? 'bg-brand-600' : 'bg-surface-300'}`}>
-                      <div className={`w-5 h-5 bg-white rounded-full shadow mt-0.5 transition-transform ${editing.promo_video_enabled ? 'translate-x-5 ml-0.5' : 'translate-x-0.5'}`} />
+                      <div className={`w-5 h-5 bg-surface-0 rounded-full shadow mt-0.5 transition-transform ${editing.promo_video_enabled ? 'translate-x-5 ml-0.5' : 'translate-x-0.5'}`} />
                     </div>
                   </label>
                 </div>

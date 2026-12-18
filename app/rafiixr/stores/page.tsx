@@ -65,7 +65,7 @@ export default function StoresPage() {
       ) : (
         <div className="space-y-3">
           {shown.map(s => (
-            <div key={s.id} className={`bg-white rounded-2xl shadow-card p-4 ${s.status === 'suspended' ? 'opacity-70' : ''}`}>
+            <div key={s.id} className={`bg-surface-0 rounded-2xl shadow-card p-4 ${s.status === 'suspended' ? 'opacity-70' : ''}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold truncate">{s.name} <span className="text-ink-muted font-normal text-sm">· {s.subdomain}</span></p>

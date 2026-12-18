@@ -18,7 +18,7 @@ type Overview = {
 
 function Stat({ label, value, hint, tone }: { label: string; value: string | number; hint?: string; tone?: 'warn' }) {
   return (
-    <div className="bg-white rounded-2xl shadow-card p-4">
+    <div className="bg-surface-0 rounded-2xl shadow-card p-4">
       <p className="text-xs text-ink-muted">{label}</p>
       <p className={`text-2xl font-bold mt-1 ${tone === 'warn' ? 'text-amber-600' : 'text-ink-primary'}`}>{value}</p>
       {hint && <p className="text-[11px] text-ink-muted mt-0.5">{hint}</p>}
@@ -74,7 +74,7 @@ export default function Overview() {
 
       {/* Last payment reconcile */}
       <h2 className="font-semibold mb-2">Payment reconcile</h2>
-      <div className="bg-white rounded-2xl shadow-card p-4 mb-6">
+      <div className="bg-surface-0 rounded-2xl shadow-card p-4 mb-6">
         {!r ? (
           <p className="text-sm text-ink-muted">
             No run recorded yet. The job runs daily at 03:00 UTC and records its result here after the first run.
@@ -121,13 +121,13 @@ export default function Overview() {
       <h2 className="font-semibold mb-2">Stores created today</h2>
       <div className="space-y-2 mb-6">
         {d.storesCreatedToday.length === 0 ? (
-          <p className="text-sm text-ink-muted bg-white rounded-2xl shadow-card p-4">No new stores since midnight UTC.</p>
+          <p className="text-sm text-ink-muted bg-surface-0 rounded-2xl shadow-card p-4">No new stores since midnight UTC.</p>
         ) : (
           d.storesCreatedToday.map(s => (
             <Link
               key={s.id}
               href="/rafiixr/stores"
-              className="bg-white rounded-2xl shadow-card p-3 flex items-center justify-between gap-3 hover:shadow-md transition-shadow"
+              className="bg-surface-0 rounded-2xl shadow-card p-3 flex items-center justify-between gap-3 hover:shadow-md transition-shadow"
             >
               <div className="min-w-0">
                 <p className="font-medium text-sm truncate">{s.name} <span className="text-ink-muted font-normal">· {s.subdomain}</span></p>
@@ -142,7 +142,7 @@ export default function Overview() {
       <h2 className="font-semibold mb-2">Newest stores</h2>
       <div className="space-y-2">
         {d.recent.map(s => (
-          <div key={s.id} className="bg-white rounded-2xl shadow-card p-3 flex items-center justify-between gap-3">
+          <div key={s.id} className="bg-surface-0 rounded-2xl shadow-card p-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-medium text-sm truncate">{s.name} <span className="text-ink-muted font-normal">· {s.subdomain}</span></p>
               <p className="text-xs text-ink-muted truncate">{s.owner || 'no email'}</p>

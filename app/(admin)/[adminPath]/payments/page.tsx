@@ -71,7 +71,7 @@ function GatewayCard({ provider, status, onChanged }: { provider: 'bkash' | 'nag
           <p className="text-xs text-ink-muted mt-0.5">Customers pay inside the {label} app and the order is marked paid by itself.</p>
         </div>
         {status.configured && (
-          <span className={`px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 ${status.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+          <span className={`px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 ${status.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-ink-secondary'}`}>
             {status.enabled ? 'On' : 'Off'}
           </span>
         )}

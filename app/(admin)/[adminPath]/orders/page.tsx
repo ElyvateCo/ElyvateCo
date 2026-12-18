@@ -143,7 +143,7 @@ export default function AdminOrders() {
                       <span className={`flex items-center gap-1 px-2.5 py-0.5 rounded-xl text-xs font-medium capitalize ${statusStyle(o.order_status)}`}>
                         {statusIcon(o.order_status)} {o.order_status}
                       </span>
-                      <span className={`px-2.5 py-0.5 rounded-xl text-xs font-medium ${o.payment_status === 'paid' ? 'bg-green-100 text-green-700' : o.payment_status === 'failed' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600'}`}>
+                      <span className={`px-2.5 py-0.5 rounded-xl text-xs font-medium ${o.payment_status === 'paid' ? 'bg-green-100 text-green-700' : o.payment_status === 'failed' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-ink-secondary'}`}>
                         {o.payment_status}
                       </span>
                       {o.payment_method === 'crypto_usdt' && (
@@ -324,7 +324,7 @@ export default function AdminOrders() {
                             onClick={() => updatePaymentStatus(o.id, s)}
                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors border ${
                               o.payment_status === s
-                                ? s === 'paid' ? 'bg-green-100 text-green-700 border-current' : s === 'failed' ? 'bg-red-100 text-red-600 border-current' : 'bg-gray-100 text-gray-600 border-current'
+                                ? s === 'paid' ? 'bg-green-100 text-green-700 border-current' : s === 'failed' ? 'bg-red-100 text-red-600 border-current' : 'bg-gray-100 text-ink-secondary border-current'
                                 : 'bg-surface-0 border-surface-300 text-ink-secondary hover:border-surface-400'
                             }`}
                           >

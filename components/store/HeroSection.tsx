@@ -154,7 +154,7 @@ export default function HeroSection({ hero, variant = 'immersive', eyebrow = nul
             <div className="relative z-10 p-7 sm:p-12 max-w-xl text-white">
               <h1 className="font-display text-3xl sm:text-5xl font-semibold leading-[1.08] mb-4 break-words">{title}</h1>
               <p className="text-white/80 text-sm sm:text-base leading-relaxed mb-7 max-w-md">{subheadline}</p>
-              <Link href={ctaLink} className="btn-primary !px-8 !py-3.5 !bg-white !text-[#111111] hover:!bg-white/90">{ctaText}</Link>
+              <Link href={ctaLink} className="btn-primary !px-8 !py-3.5 !bg-surface-0 !text-ink-primary hover:!bg-surface-0/90">{ctaText}</Link>
             </div>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function HeroSection({ hero, variant = 'immersive', eyebrow = nul
         </p>
         <Link
           href={ctaLink}
-          className="bg-white text-[#111111] px-8 py-3.5 rounded-full font-semibold text-sm
+          className="bg-surface-0 text-ink-primary px-8 py-3.5 rounded-full font-semibold text-sm
                      hover:scale-105 active:scale-95 transition-transform duration-200 shadow-xl mt-2 sm:mt-0"
         >
           {ctaText}

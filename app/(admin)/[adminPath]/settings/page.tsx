@@ -20,7 +20,7 @@ function PayToggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => vo
       onClick={() => onChange(!on)}
       className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${on ? 'bg-brand-600' : 'bg-surface-300'}`}
     >
-      <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${on ? 'translate-x-5' : ''}`} />
+      <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-surface-0 shadow-sm transition-transform ${on ? 'translate-x-5' : ''}`} />
     </button>
   )
 }
@@ -441,7 +441,7 @@ export default function AdminSettings() {
               onClick={() => setSettings(s => ({ ...s, crypto_usdt_enabled: !s.crypto_usdt_enabled }))}
               className={`relative w-11 h-6 rounded-full transition-colors ${settings.crypto_usdt_enabled ? 'bg-brand-600' : 'bg-surface-300'}`}
             >
-              <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${settings.crypto_usdt_enabled ? 'translate-x-5' : ''}`} />
+              <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-surface-0 shadow-sm transition-transform ${settings.crypto_usdt_enabled ? 'translate-x-5' : ''}`} />
             </button>
           </div>
 

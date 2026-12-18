@@ -10,7 +10,7 @@ import AuthShell from '@/components/auth/AuthShell'
 export const dynamic = 'force-dynamic'
 
 const FIELD =
-  'w-full rounded-[14px] border-2 border-[#DCDAE6] bg-white px-4 py-3.5 text-[15px] text-[#100D24] placeholder:text-[#9C99AE] outline-none transition focus:border-[#5B33F5] focus:ring-4 focus:ring-[#5B33F5]/15'
+  'w-full rounded-[14px] border-2 border-surface-300 bg-surface-0 px-4 py-3.5 text-[15px] text-ink-primary placeholder:text-ink-muted outline-none transition focus:border-[#5B33F5] focus:ring-4 focus:ring-[#5B33F5]/15'
 
 function LoginForm() {
   const [email, setEmail]       = useState('')
@@ -68,15 +68,15 @@ function LoginForm() {
   return (
     <AuthShell variant="login">
       <div className="mb-8">
-        <h1 className="text-[38px] font-black leading-[1.05] tracking-[-0.035em] text-[#100D24] sm:text-[42px]">
+        <h1 className="text-[38px] font-black leading-[1.05] tracking-[-0.035em] text-ink-primary sm:text-[42px]">
           Log in to your store
         </h1>
-        <p className="mt-2.5 text-[15px] text-[#6B6880]">Enter your details to open your dashboard.</p>
+        <p className="mt-2.5 text-[15px] text-ink-secondary">Enter your details to open your dashboard.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="mb-2 block text-[13.5px] font-bold text-[#100D24]" htmlFor="login-email">Email</label>
+          <label className="mb-2 block text-[13.5px] font-bold text-ink-primary" htmlFor="login-email">Email</label>
           <input
             id="login-email"
             required
@@ -92,7 +92,7 @@ function LoginForm() {
 
         <div>
           <div className="mb-2 flex items-baseline justify-between gap-3">
-            <label className="text-[13.5px] font-bold text-[#100D24]" htmlFor="login-password">Password</label>
+            <label className="text-[13.5px] font-bold text-ink-primary" htmlFor="login-password">Password</label>
             <a href="/forgot-password" className="text-[13px] font-bold text-[#5B33F5] hover:text-[#4A28D8]">
               Forgot password?
             </a>
@@ -112,7 +112,7 @@ function LoginForm() {
               type="button"
               onClick={() => setShow(s => !s)}
               aria-label={show ? 'Hide password' : 'Show password'}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-bold text-[#100D24] hover:text-[#5B33F5]"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-bold text-ink-primary hover:text-[#5B33F5]"
             >
               {show ? 'Hide' : 'Show'}
             </button>
@@ -140,15 +140,15 @@ function LoginForm() {
       </form>
 
       <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-[#E8E6F0]" />
-        <span className="text-[12px] text-[#6B6880]">or</span>
-        <div className="h-px flex-1 bg-[#E8E6F0]" />
+        <div className="h-px flex-1 bg-surface-200" />
+        <span className="text-[12px] text-ink-secondary">or</span>
+        <div className="h-px flex-1 bg-surface-200" />
       </div>
 
       <button
         type="button"
         onClick={handleGoogle}
-        className="flex w-full items-center justify-center gap-3 rounded-[14px] border-2 border-[#DCDAE6] bg-white py-3.5 text-[15px] font-bold text-[#100D24] transition hover:bg-[#FAF9FF] active:scale-[0.985]"
+        className="flex w-full items-center justify-center gap-3 rounded-[14px] border-2 border-surface-300 bg-surface-0 py-3.5 text-[15px] font-bold text-ink-primary transition hover:bg-surface-50 active:scale-[0.985]"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -165,7 +165,7 @@ function LoginForm() {
 export default function MerchantLoginPage() {
   return (
     <Suspense fallback={
-      <div className="flex min-h-[100svh] items-center justify-center bg-white">
+      <div className="flex min-h-[100svh] items-center justify-center bg-surface-0">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#5B33F5] border-t-transparent" />
       </div>
     }>

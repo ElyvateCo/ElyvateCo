@@ -19,7 +19,7 @@ const statusStyle = (s: string) => {
 }
 
 const payStyle = (s: string) =>
-  s === 'paid' ? 'bg-green-100 text-green-700' : s === 'failed' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'
+  s === 'paid' ? 'bg-green-100 text-green-700' : s === 'failed' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-ink-secondary'
 
 export default function OrderHistoryPage() {
   const storeId = useStoreId()

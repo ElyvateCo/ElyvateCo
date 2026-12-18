@@ -16,7 +16,7 @@ export default function StoreNameDemo({ rootDomain }: { rootDomain: string }) {
 
   return (
     <div className="max-w-md mx-auto">
-      <div className="flex flex-col sm:flex-row gap-2 bg-white rounded-2xl p-2 shadow-card border border-surface-200">
+      <div className="flex flex-col sm:flex-row gap-2 bg-surface-0 rounded-2xl p-2 shadow-card border border-surface-200">
         <input
           value={name}
           onChange={e => setName(e.target.value)}

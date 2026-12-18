@@ -184,7 +184,7 @@ export default function AdminCoupons() {
                       </td>
                       <td className="px-5 py-4">
                         <span className={`px-2.5 py-1 rounded-xl text-xs font-medium ${
-                          expired ? 'bg-gray-100 text-gray-500' :
+                          expired ? 'bg-gray-100 text-ink-muted' :
                           c.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'
                         }`}>
                           {expired ? 'Expired' : c.is_active ? 'Active' : 'Inactive'}

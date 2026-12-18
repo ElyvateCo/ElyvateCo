@@ -32,7 +32,7 @@ function FeatureCard({ f, onSaved }: { f: Feature; onSaved: () => void }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-card p-4">
+    <div className="bg-surface-0 rounded-2xl shadow-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold">{f.label}</p>
@@ -154,7 +154,7 @@ function TrialCard() {
   const fmt = (iso: string | null) => iso ? new Date(iso).toLocaleString() : ''
   const scope = mode === 'all' ? 'all stores (old and new)' : 'new stores only'
   return (
-    <div className={`rounded-2xl shadow-card p-4 mb-5 border-2 ${liveNow ? 'bg-green-50 border-green-200' : enabled ? 'bg-amber-50 border-amber-200' : 'bg-white border-surface-200'}`}>
+    <div className={`rounded-2xl shadow-card p-4 mb-5 border-2 ${liveNow ? 'bg-green-50 border-green-200' : enabled ? 'bg-amber-50 border-amber-200' : 'bg-surface-0 border-surface-200'}`}>
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-semibold">
@@ -191,7 +191,7 @@ function TrialCard() {
           )}
         </div>
         <button onClick={() => save({ enabled: !enabled })} disabled={busy}
-          className={`shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-60 ${enabled ? 'bg-white text-red-600 border border-red-200' : 'bg-brand-600 text-white'}`}>
+          className={`shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-60 ${enabled ? 'bg-surface-0 text-red-600 border border-red-200' : 'bg-brand-600 text-white'}`}>
           {enabled ? 'Turn OFF' : 'Turn ON'}
         </button>
       </div>

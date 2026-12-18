@@ -78,7 +78,7 @@ export default function LegalEditor() {
             Enter your business details once. They appear on the Terms, Privacy, Refund and Acceptable Use pages as soon as you save.
           </p>
         </div>
-        <a href="/terms" target="_blank" rel="noreferrer" className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-xl bg-white shadow-card">
+        <a href="/terms" target="_blank" rel="noreferrer" className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-xl bg-surface-0 shadow-card">
           <ExternalLink size={14} /> Open
         </a>
       </div>
@@ -89,7 +89,7 @@ export default function LegalEditor() {
         </div>
       )}
 
-      <div className="bg-white rounded-2xl shadow-card p-4 mb-4 space-y-3">
+      <div className="bg-surface-0 rounded-2xl shadow-card p-4 mb-4 space-y-3">
         <h2 className="font-semibold">Business details</h2>
         <Field label="Legal business name" hint="Your registered business or owner name, as it should appear in the agreement." placeholder="e.g. Rafi Enterprise" value={d.legalName} max={120} onChange={v => edit({ legalName: v })} />
         <Field label="Business address" area hint="Full address: shop or office, road, area, city, postcode." placeholder="e.g. House 12, Road 5, Dhanmondi, Dhaka 1205, Bangladesh" value={d.address} max={240} onChange={v => edit({ address: v })} />
@@ -99,7 +99,7 @@ export default function LegalEditor() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-card p-4 mb-4 space-y-3">
+      <div className="bg-surface-0 rounded-2xl shadow-card p-4 mb-4 space-y-3">
         <h2 className="font-semibold">Policy numbers</h2>
         <p className="text-xs text-ink-muted -mt-1">The numbers written into the Refund Policy.</p>
         <div className="grid sm:grid-cols-3 gap-3">
@@ -109,7 +109,7 @@ export default function LegalEditor() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-card p-4 mb-4">
+      <div className="bg-surface-0 rounded-2xl shadow-card p-4 mb-4">
         <h2 className="font-semibold mb-2">See the pages</h2>
         <div className="flex flex-wrap gap-2">
           {PAGES.map(p => (
@@ -120,7 +120,7 @@ export default function LegalEditor() {
         </div>
       </div>
 
-      <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-surface-200 p-3">
+      <div className="fixed bottom-0 inset-x-0 bg-surface-0/95 backdrop-blur border-t border-surface-200 p-3">
         <div className="max-w-5xl mx-auto flex gap-2 justify-end">
           <button onClick={reset} className="px-4 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50">Reset to original</button>
           <button onClick={save} disabled={busy} className="btn-primary !px-8 !py-2.5 disabled:opacity-60">{busy ? 'Saving…' : 'Save & publish'}</button>

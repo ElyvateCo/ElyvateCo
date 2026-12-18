@@ -371,7 +371,7 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">{label} number</p>
-                <div className="flex items-center gap-2 bg-white rounded-xl border border-surface-300 p-3">
+                <div className="flex items-center gap-2 bg-surface-0 rounded-xl border border-surface-300 p-3">
                   <code className="text-base font-semibold flex-1">{manualResult.number}</code>
                   <button type="button" onClick={() => copyText(manualResult.number)} className="p-2 rounded-lg hover:bg-surface-100 text-ink-secondary shrink-0" aria-label="Copy number">
                     {copied ? <Check size={16} className="text-green-600" /> : <Copy size={16} />}
@@ -452,7 +452,7 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Send to this address</p>
-                <div className="flex items-center gap-2 bg-white rounded-xl border border-surface-300 p-3">
+                <div className="flex items-center gap-2 bg-surface-0 rounded-xl border border-surface-300 p-3">
                   <code className="text-xs break-all flex-1">{cryptoResult.address}</code>
                   <button onClick={copyAddress} className="p-2 rounded-lg hover:bg-surface-100 text-ink-secondary shrink-0" aria-label="Copy address">
                     {copied ? <Check size={16} className="text-green-600" /> : <Copy size={16} />}

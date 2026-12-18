@@ -54,7 +54,7 @@
 
   /* Neutral palette — light mode. Same CSS-variable trick as brand-* above,
      which is what lets dark mode work by just flipping these in the .dark
-     block below, instead of editing every component that uses bg-white,
+     block below, instead of editing every component that uses bg-surface-0,
      bg-surface-*, or text-ink-*. surface-0 is the "card/page" background
      (previously a literal `white` utility).
 

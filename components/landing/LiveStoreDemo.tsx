@@ -92,7 +92,7 @@ export default function LiveStoreDemo({ rootDomain }: { rootDomain: string }) {
 
       {/* the live store */}
       <div className="relative mx-auto">
-        <div className="w-[272px] rounded-[2rem] border-[6px] border-ink-primary bg-white shadow-2xl overflow-hidden">
+        <div className="w-[272px] rounded-[2rem] border-[6px] border-ink-primary bg-surface-0 shadow-2xl overflow-hidden">
           <div className="flex items-center justify-between px-3 py-2.5 border-b border-surface-200">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-6 h-6 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors" style={{ background: color }}>{shop[0].toUpperCase()}</span>
@@ -132,7 +132,7 @@ export default function LiveStoreDemo({ rootDomain }: { rootDomain: string }) {
         </div>
 
         {/* an example order arriving */}
-        <div key={tick} className="ed-slide absolute -bottom-4 -left-4 sm:-left-14 bg-white rounded-2xl shadow-lg border border-surface-200 px-3 py-2 flex items-center gap-2.5 max-w-[230px]">
+        <div key={tick} className="ed-slide absolute -bottom-4 -left-4 sm:-left-14 bg-surface-0 rounded-2xl shadow-lg border border-surface-200 px-3 py-2 flex items-center gap-2.5 max-w-[230px]">
           <span className="w-8 h-8 rounded-full bg-green-100 text-green-700 flex items-center justify-center shrink-0"><Check size={15} /></span>
           <div className="min-w-0">
             <p className="text-[11px] font-bold truncate">New order · {city}</p>

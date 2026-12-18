@@ -45,7 +45,7 @@ export default function BlockedIPs() {
         </button>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-card p-4 mb-4">
+      <div className="bg-surface-0 rounded-2xl shadow-card p-4 mb-4">
         <p className="text-sm text-ink-secondary mb-3">
           IPs blocked automatically for abuse (failed logins, floods, probing). Every block expires on its own. Unblock an honest user below.
         </p>
@@ -56,11 +56,11 @@ export default function BlockedIPs() {
       </div>
 
       {list.length === 0 ? (
-        <p className="text-sm text-ink-muted bg-white rounded-2xl shadow-card p-4">No IPs are blocked right now.</p>
+        <p className="text-sm text-ink-muted bg-surface-0 rounded-2xl shadow-card p-4">No IPs are blocked right now.</p>
       ) : (
         <div className="space-y-2">
           {list.map(b => (
-            <div key={b.ip} className="bg-white rounded-2xl shadow-card p-3 flex items-center justify-between gap-3">
+            <div key={b.ip} className="bg-surface-0 rounded-2xl shadow-card p-3 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-mono text-sm font-medium">{b.ip}</p>
                 <p className="text-xs text-ink-muted">{b.reason} · {b.hits} hits · until {new Date(b.blocked_until).toLocaleString()}</p>
