@@ -34,7 +34,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             </p>
             <div style={{ background: '#fafafa', border: '1px solid #eee', borderRadius: 16, padding: 16, marginBottom: 24, textAlign: 'left' }}>
               <p style={{ fontSize: 12, fontFamily: 'monospace', color: '#555', wordBreak: 'break-word', margin: 0 }}>
-                {error.message || 'Unknown error'}
+                {process.env.NODE_ENV === 'development' ? (error.message || 'Unknown error') : 'Something went wrong. Reference: ' + (error.digest || 'n/a')}
               </p>
               {error.digest && <p style={{ fontSize: 10, color: '#999', marginTop: 8 }}>Ref: {error.digest}</p>}
             </div>

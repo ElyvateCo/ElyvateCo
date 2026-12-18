@@ -18,7 +18,39 @@ function isPlatformHost(req: NextRequest): boolean {
   )
 }
 
+function getMiddlewareIP(req: NextRequest): string {
+  const vercelHeader = req.headers.get('x-vercel-forwarded-for')
+  const forwarded = req.headers.get('x-forwarded-for')
+  const raw = vercelHeader || forwarded
+  const ip = raw ? raw.split(',')[0].trim() : 'unknown'
+  return ip
+}
+
 export async function middleware(req: NextRequest) {
+  // ── Automatic IP block check (shared store) ─────────────────────────────
+  // Blocked IPs get a 403 on every request. Fail open if Supabase is down.
+  const ip = getMiddlewareIP(req)
+  const allowlist = (process.env.IP_ALLOWLIST || '').split(',').map(s => s.trim()).filter(Boolean)
+  const isLocal = ip === '127.0.0.1' || ip === '::1'
+  if (ip && ip !== 'unknown' && !isLocal && !allowlist.includes(ip)) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+    if (url && key) {
+      try {
+        const r = await fetch(
+          `${url}/rest/v1/ip_blocks?ip=eq.${encodeURIComponent(ip)}&blocked_until=gt.${new Date().toISOString()}&select=ip`,
+          { headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: 'no-store' },
+        )
+        if (r.ok) {
+          const rows = await r.json()
+          if (Array.isArray(rows) && rows.length > 0) {
+            return new NextResponse('Blocked', { status: 403 })
+          }
+        }
+      } catch { /* fail open */ }
+    }
+  }
+
   // Block state-changing API calls that come from another website (CSRF).
   // Browsers always send an Origin header on cross-site POSTs.
   if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.nextUrl.pathname.startsWith('/api/')) {

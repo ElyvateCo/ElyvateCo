@@ -4,6 +4,7 @@ import { validateSubdomain } from '@/lib/reservedSubdomains'
 import { getIP } from '@/lib/rateLimit'
 import { hit } from '@/lib/rateLimitDb'
 import { isPlatformAdminEmail } from '@/lib/platformAdmin'
+import { blockIp } from '@/lib/ipBlock'
 
 // Creates a merchant account that is ALREADY confirmed, so signing up works
 // even before email sending (SMTP) is set up — Supabase's built-in email
@@ -14,7 +15,9 @@ import { isPlatformAdminEmail } from '@/lib/platformAdmin'
 // in Vercel and sign-up goes back to the normal "click the link we emailed
 // you" flow.
 export async function POST(req: NextRequest) {
-  if (!(await hit(`signup:ip:${getIP(req)}`, 10, 3600))) {
+  const ip = getIP(req)
+  if (!(await hit(`signup:ip:${ip}`, 10, 3600))) {
+    await blockIp(ip, 'signup flood', 15)
     return NextResponse.json({ error: 'Too many sign-up attempts. Please try again later.' }, { status: 429 })
   }
 
@@ -64,7 +67,7 @@ export async function POST(req: NextRequest) {
   })
   if (error) {
     if (/already|registered|exists/i.test(error.message)) {
-      return NextResponse.json({ error: 'An account with this email already exists. Please log in instead.' }, { status: 409 })
+      return NextResponse.json({ error: 'Could not create the account. If an account already exists, please log in instead.' }, { status: 409 })
     }
     console.error('Signup createUser failed:', error.message)
     return NextResponse.json({ error: error.message }, { status: 400 })

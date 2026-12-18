@@ -11,6 +11,7 @@ const NAV = [
   { href: '/rafiixr/billing', label: 'Billing' },
   { href: '/rafiixr/landing', label: 'Landing page' },
   { href: '/rafiixr/legal', label: 'Legal pages' },
+  { href: '/rafiixr/blocked-ips', label: 'Blocked IPs' },
   { href: '/rafiixr/videos', label: 'Videos' },
   { href: '/rafiixr/fraud', label: 'Fraud check' },
   { href: '/rafiixr/analytics', label: 'Analytics' },

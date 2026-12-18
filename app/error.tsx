@@ -32,7 +32,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
             devtools) since this is the only practical way for someone on
             mobile to report back exactly what broke. */}
         <div className="bg-surface-50 border border-surface-200 rounded-2xl p-4 mb-6 text-left">
-          <p className="text-xs font-mono text-ink-secondary break-words">{error.message || 'Unknown error'}</p>
+          <p className="text-xs font-mono text-ink-secondary break-words">{process.env.NODE_ENV === 'development' ? (error.message || 'Unknown error') : 'Something went wrong. Reference: ' + (error.digest || 'n/a')}</p>
           {error.digest && <p className="text-[10px] text-ink-muted mt-2">Ref: {error.digest}</p>}
         </div>
 
