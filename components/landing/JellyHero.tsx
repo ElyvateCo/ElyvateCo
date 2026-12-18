@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getDeviceTier, prefersReducedMotion } from '@/lib/deviceTier'
 import { playJelly } from '@/lib/jellySound'
+import { HERO_ROLES, DEFAULT_HERO_ROLE } from '@/lib/heroRoles'
 
 // Elyvate's interactive jelly friend for the /welcome hero.
 //
@@ -43,21 +44,7 @@ const FORMS = 5
 const DETACH_R = 1.6
 const MAX_PULL = 2.4
 // The five states on the form ring: four role props, then the plain jelly.
-const FORM_NAMES = ['Shopkeeper', 'Rider', 'Cashier', 'Marketer', 'Just Jelly'] as const
-const ROLE_CAPTION_BG = [
-  'rgb(var(--color-brand-200))',
-  'rgb(var(--color-brand-300))',
-  'rgb(var(--color-brand-200))',
-  'rgb(var(--color-brand-300))',
-  'rgb(var(--color-surface-0))',
-]
-const ROLE_CAPTION_FG = [
-  'rgb(var(--color-brand-900))',
-  'rgb(var(--color-brand-900))',
-  'rgb(var(--color-brand-900))',
-  'rgb(var(--color-brand-900))',
-  'rgb(var(--color-ink-primary))',
-]
+const FORM_NAMES = HERO_ROLES.map((role) => role.name)
 
 const VERT = `#version 300 es
 layout(location = 0) in vec2 aPos;
@@ -554,12 +541,17 @@ export default function JellyHero({ onFormChange }: { onFormChange?: (idx: numbe
   const slotRef = useRef<HTMLDivElement>(null)
   const [fallback, setFallback] = useState(false)
   const [calm, setCalm] = useState(false)
-  const [formIdx, setFormIdx] = useState(4)
+  const [formIdx, setFormIdx] = useState(DEFAULT_HERO_ROLE)
 
-  // Let the hero background follow the jelly's current role, like Jellico.
+  // Let the hero background and text follow the jelly's current role, like Jellico.
   useEffect(() => {
-    const wrap = document.querySelector('[data-water-reveal]')
-    if (wrap) wrap.setAttribute('data-hero-role', String(formIdx))
+    const wrap = document.querySelector('[data-water-reveal]') as HTMLElement | null
+    const role = HERO_ROLES[formIdx] ?? HERO_ROLES[DEFAULT_HERO_ROLE]
+    if (wrap) {
+      wrap.setAttribute('data-hero-role', String(formIdx))
+      wrap.style.setProperty('--hero-role-bg', role.bg)
+      wrap.style.setProperty('--hero-role-fg', role.fg)
+    }
     onFormChange?.(formIdx)
   }, [formIdx, onFormChange])
 
@@ -1465,8 +1457,8 @@ export default function JellyHero({ onFormChange }: { onFormChange?: (idx: numbe
       <div
         className="jelly-caption"
         style={{
-          backgroundColor: ROLE_CAPTION_BG[formIdx],
-          color: ROLE_CAPTION_FG[formIdx],
+          backgroundColor: (HERO_ROLES[formIdx] ?? HERO_ROLES[DEFAULT_HERO_ROLE]).bg,
+          color: (HERO_ROLES[formIdx] ?? HERO_ROLES[DEFAULT_HERO_ROLE]).fg,
           padding: '4px 10px',
           borderRadius: '9999px',
           transition: 'background-color 700ms ease, color 700ms ease',

@@ -925,11 +925,28 @@ html.ji-on .jelly-intro[data-phase='lift'] { clip-path: inset(0 0 100% 0); }
   .jelly-press, .jelly-nav__link, .jelly-bead { transition-duration: 0.01ms; }
 }
 
-/* Hero background follows the jelly's current role (see JellyHero). */
-[data-water-reveal] { --hero-role-bg: rgb(var(--color-surface-0)); }
-[data-water-reveal][data-hero-role="0"] { --hero-role-bg: rgb(var(--color-brand-200)); }
-[data-water-reveal][data-hero-role="1"] { --hero-role-bg: rgb(var(--color-brand-300)); }
-[data-water-reveal][data-hero-role="2"] { --hero-role-bg: rgb(var(--color-brand-200)); }
-[data-water-reveal][data-hero-role="3"] { --hero-role-bg: rgb(var(--color-brand-300)); }
-[data-water-reveal][data-hero-role="4"] { --hero-role-bg: rgb(var(--color-surface-0)); }
-.dark [data-water-reveal] { --hero-role-bg: rgb(var(--color-surface-0)); }
+/* Hero role colors are set from lib/heroRoles.ts (see JellyHero). */
+[data-water-reveal] {
+  --hero-role-bg: rgb(var(--color-surface-0));
+  --hero-role-fg: rgb(var(--color-ink-secondary));
+}
+.dark [data-water-reveal] {
+  --hero-role-bg: rgb(var(--color-surface-0)) !important;
+  --hero-role-fg: rgb(var(--color-ink-secondary)) !important;
+}
+.hero-role-subtitle {
+  transition: color 700ms ease;
+  color: var(--hero-role-fg, rgb(var(--color-ink-secondary)));
+}
+.hero-role-subtitle__text {
+  display: inline-block;
+  animation: hero-role-fade 500ms ease both;
+}
+@keyframes hero-role-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-role-subtitle__text { animation: none; }
+  .hero-role-subtitle { transition: none; }
+}
