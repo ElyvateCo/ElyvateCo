@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { Trash2, ArrowRight, ShoppingBag } from 'lucide-react'
+import { Trash2, ArrowRight, ShoppingBag, ShieldCheck } from 'lucide-react'
 import { useCart } from '@/lib/cartStore'
 import { useAuth } from '@/lib/authContext'
 import AuthModal from '@/components/store/AuthModal'
@@ -42,20 +42,34 @@ export default function CartPage() {
     setShowAuthModal(true)
   }
 
+  const itemCount = items.reduce((n, i) => n + i.quantity, 0)
+
   if (items.length === 0) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 section-pad pt-28 pb-20">
-      <ShoppingBag size={48} className="text-surface-300" />
-      <h2 className="font-display text-2xl text-ink-primary">Your cart is empty</h2>
-      <p className="text-ink-secondary text-sm">Add some products to get started.</p>
-      <Link href="/products" className="btn-primary">Browse Products</Link>
+    <div className="min-h-screen bg-surface-50 section-pad pt-28 pb-24 flex items-center">
+      <div className="container-xl max-w-md">
+        <div className="card p-8 sm:p-10 text-center">
+          <div className="w-16 h-16 bg-brand-50 dark:bg-brand-500/15 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <ShoppingBag size={28} className="text-brand-600 dark:text-brand-300" />
+          </div>
+          <h2 className="font-display text-2xl font-semibold text-ink-primary">Your cart is empty</h2>
+          <p className="text-ink-secondary text-sm mt-2 mb-7">Add some products to get started.</p>
+          <Link href="/products" className="btn-primary">Browse Products</Link>
+        </div>
+      </div>
     </div>
   )
 
   return (
     <>
-      <div className="section-pad pt-28 pb-20">
+      <div className="min-h-screen bg-surface-50 section-pad pt-28 pb-24">
         <div className="container-xl">
-          <h1 className="font-display text-3xl font-semibold mb-10">Your Cart</h1>
+          <div className="mb-10">
+            <p className="text-xs font-semibold text-brand-600 uppercase tracking-widest mb-2">Your bag</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink-primary tracking-tight">Your Cart</h1>
+              <span className="rounded-full bg-surface-0 border border-surface-200 px-3 py-1 text-xs font-semibold text-ink-secondary shadow-card">{itemCount} item{itemCount === 1 ? '' : 's'}</span>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 min-w-0">
             {/* Items */}
@@ -73,24 +87,24 @@ export default function CartPage() {
                       <p className="text-brand-600 font-bold mt-1">{formatPrice(item.price)}</p>
                     </div>
                     {/* Qty + delete sit inline on desktop only */}
-                    <div className="hidden sm:flex items-center border border-surface-300 rounded-xl overflow-hidden shrink-0">
-                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="w-8 h-8 flex items-center justify-center hover:bg-surface-100 text-sm">−</button>
-                      <span className="w-8 text-center text-sm font-semibold">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="w-8 h-8 flex items-center justify-center hover:bg-surface-100 text-sm">+</button>
+                    <div className="hidden sm:flex items-center bg-surface-50 border border-surface-200 rounded-xl overflow-hidden shrink-0">
+                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={`Decrease quantity of ${item.name}`} className="w-9 h-9 flex items-center justify-center hover:bg-surface-100 text-ink-primary text-base transition-colors">−</button>
+                      <span className="w-8 text-center text-sm font-semibold text-ink-primary">{item.quantity}</span>
+                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`Increase quantity of ${item.name}`} className="w-9 h-9 flex items-center justify-center hover:bg-surface-100 text-ink-primary text-base transition-colors">+</button>
                     </div>
-                    <button onClick={() => removeItem(item.id)} className="hidden sm:flex p-2 text-ink-muted hover:text-red-500 transition-colors shrink-0">
+                    <button onClick={() => removeItem(item.id)} aria-label={`Remove ${item.name} from cart`} className="hidden sm:flex p-2.5 rounded-xl text-ink-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors shrink-0">
                       <Trash2 size={16} />
                     </button>
                   </div>
 
                   {/* Qty + delete drop to their own row on mobile */}
                   <div className="flex sm:hidden items-center justify-between gap-3 mt-3 pt-3 border-t border-surface-100">
-                    <div className="flex items-center border border-surface-300 rounded-xl overflow-hidden shrink-0">
-                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="w-8 h-8 flex items-center justify-center hover:bg-surface-100 text-sm">−</button>
-                      <span className="w-8 text-center text-sm font-semibold">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="w-8 h-8 flex items-center justify-center hover:bg-surface-100 text-sm">+</button>
+                    <div className="flex items-center bg-surface-50 border border-surface-200 rounded-xl overflow-hidden shrink-0">
+                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={`Decrease quantity of ${item.name}`} className="w-9 h-9 flex items-center justify-center hover:bg-surface-100 text-ink-primary text-base">−</button>
+                      <span className="w-8 text-center text-sm font-semibold text-ink-primary">{item.quantity}</span>
+                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`Increase quantity of ${item.name}`} className="w-9 h-9 flex items-center justify-center hover:bg-surface-100 text-ink-primary text-base">+</button>
                     </div>
-                    <button onClick={() => removeItem(item.id)} className="flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-red-500 transition-colors">
+                    <button onClick={() => removeItem(item.id)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
                       <Trash2 size={14} /> Remove
                     </button>
                   </div>
@@ -99,32 +113,33 @@ export default function CartPage() {
             </div>
 
             {/* Summary */}
-            <div className="card p-6 h-fit sticky top-24 min-w-0 w-full">
-              <h2 className="font-display text-xl font-semibold mb-6">Order Summary</h2>
+            <div className="card p-6 h-fit lg:sticky lg:top-24 min-w-0 w-full">
+              <h2 className="font-display text-xl font-semibold text-ink-primary mb-1">Order Summary</h2>
+              <p className="text-xs text-ink-muted mb-6">Delivery is added at checkout based on your area.</p>
               <div className="space-y-3 mb-6">
                 {items.map(item => (
-                  <div key={item.id} className="flex justify-between text-sm">
-                    <span className="text-ink-secondary truncate mr-2">{item.name} × {item.quantity}</span>
-                    <span className="font-medium shrink-0">{formatPrice((item.price * item.quantity))}</span>
+                  <div key={item.id} className="flex justify-between gap-3 text-sm">
+                    <span className="text-ink-secondary min-w-0 break-words">{item.name} <span className="text-ink-muted">× {item.quantity}</span></span>
+                    <span className="font-medium shrink-0 text-ink-primary">{formatPrice((item.price * item.quantity))}</span>
                   </div>
                 ))}
-                <div className="flex justify-between text-sm text-ink-secondary">
-                  <span>Shipping</span>
-                  <span className="text-green-600 font-medium">Free</span>
-                </div>
               </div>
               <div className="border-t border-surface-200 pt-4 mb-6">
-                <div className="flex justify-between font-bold text-lg">
-                  <span>Total</span>
-                  <span>{formatPrice(total())}</span>
+                <div className="flex justify-between items-baseline">
+                  <span className="text-sm font-semibold text-ink-secondary">Subtotal</span>
+                  <span className="font-display font-semibold text-2xl text-ink-primary">{formatPrice(total())}</span>
                 </div>
               </div>
               <button
                 onClick={handleCheckoutClick}
-                className="btn-primary w-full flex items-center justify-center gap-2"
+                disabled={loading}
+                className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Checkout <ArrowRight size={16} />
+                {loading ? 'Checking…' : 'Checkout'} <ArrowRight size={16} />
               </button>
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-muted">
+                <ShieldCheck size={13} className="shrink-0" /> Safe checkout. You can sign in or continue as guest.
+              </p>
             </div>
           </div>
         </div>

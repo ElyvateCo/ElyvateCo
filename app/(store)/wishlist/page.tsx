@@ -35,43 +35,55 @@ export default function WishlistPage() {
 
   // Logged-out state — wishlist is account-bound, so guests need to sign in first
   if (!loading && !isLoggedIn) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 section-pad pt-28 pb-20">
-      <div className="w-16 h-16 bg-brand-50 rounded-2xl flex items-center justify-center">
-        <Heart size={28} className="text-brand-600" />
+    <div className="min-h-screen bg-surface-50 section-pad pt-28 pb-24 flex items-center">
+      <div className="container-xl max-w-md">
+        <div className="card p-8 sm:p-10 text-center">
+          <div className="w-16 h-16 bg-brand-50 dark:bg-brand-500/15 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <Heart size={28} className="text-brand-600 dark:text-brand-300" />
+          </div>
+          <h2 className="font-display text-2xl font-semibold text-ink-primary text-center">Sign in to save favorites</h2>
+          <p className="text-ink-secondary text-sm text-center max-w-xs mx-auto mt-2 mb-7">Your wishlist is saved to your account, so it follows you across any device you log into.</p>
+          <Link href="/account/login" className="btn-primary w-full flex items-center justify-center gap-2">
+            <LogIn size={16} /> Sign In
+          </Link>
+        </div>
       </div>
-      <h2 className="font-display text-2xl text-ink-primary text-center">Login to save your favorite products</h2>
-      <p className="text-ink-secondary text-sm text-center max-w-xs">Your wishlist is saved to your account, so it follows you across any device you log into.</p>
-      <Link href="/account/login" className="btn-primary flex items-center gap-2">
-        <LogIn size={16} /> Sign In
-      </Link>
     </div>
   )
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center bg-surface-50">
       <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
     </div>
   )
 
   if (items.length === 0) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 section-pad pt-28 pb-20">
-      <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center">
-        <Heart size={28} className="text-red-400" />
+    <div className="min-h-screen bg-surface-50 section-pad pt-28 pb-24 flex items-center">
+      <div className="container-xl max-w-md">
+        <div className="card p-8 sm:p-10 text-center">
+          <div className="w-16 h-16 bg-rose-50 dark:bg-rose-500/15 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <Heart size={28} className="text-rose-400 dark:text-rose-300" />
+          </div>
+          <h2 className="font-display text-2xl font-semibold text-ink-primary">Your wishlist is empty</h2>
+          <p className="text-ink-secondary text-sm text-center max-w-xs mx-auto mt-2 mb-7">Tap the heart icon on any product to save it here for later.</p>
+          <Link href="/products" className="btn-primary">Browse Products</Link>
+        </div>
       </div>
-      <h2 className="font-display text-2xl text-ink-primary">Your wishlist is empty</h2>
-      <p className="text-ink-secondary text-sm text-center max-w-xs">Tap the heart icon on any product to save it here for later.</p>
-      <Link href="/products" className="btn-primary">Browse Products</Link>
     </div>
   )
 
   return (
-    <div className="section-pad pt-28 pb-20">
+    <div className="min-h-screen bg-surface-50 section-pad pt-28 pb-24">
       <div className="container-xl">
-        <div className="flex items-center justify-between mb-10">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
-            <h1 className="font-display text-3xl font-semibold">Your Favorites</h1>
-            <p className="text-ink-secondary text-sm mt-1">{items.length} item{items.length !== 1 ? 's' : ''} saved</p>
+            <p className="text-xs font-semibold text-brand-600 uppercase tracking-widest mb-2">Saved items</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink-primary tracking-tight">Your Favorites</h1>
+            <p className="text-ink-secondary text-sm mt-2">{items.length} item{items.length !== 1 ? 's' : ''} saved for later</p>
           </div>
+          <Link href="/account" className="text-sm font-medium text-ink-secondary hover:text-brand-600 inline-flex items-center gap-1.5 transition-colors">
+            <ArrowRight size={14} className="rotate-180" /> Back to account
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-w-0">
@@ -107,7 +119,7 @@ export default function WishlistPage() {
 
               <div className="p-4">
                 <Link href={`/products/${item.slug}`}>
-                  <h3 className="text-sm font-semibold text-ink-primary leading-snug mb-2 break-words [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden hover:text-brand-600 transition-colors">
+                  <h3 className="text-sm font-semibold text-ink-primary leading-snug mt-1 mb-2 break-words [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden hover:text-brand-600 transition-colors">
                     {item.name}
                   </h3>
                 </Link>

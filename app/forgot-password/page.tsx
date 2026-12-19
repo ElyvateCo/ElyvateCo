@@ -2,8 +2,11 @@
 import { fetchJson } from '@/lib/fetchJson'
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Mail, Loader2, ArrowLeft } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowLeft, CheckCircle2, Loader2, Mail } from 'lucide-react'
 import toast from 'react-hot-toast'
+import AuthShell from '@/components/auth/AuthShell'
+import { AUTH_BUTTON, AUTH_BUTTON_STYLE, AUTH_ERROR, AUTH_FIELD } from '@/components/auth/authStyles'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +16,7 @@ function ForgotForm() {
   const [email, setEmail]     = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent]       = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
   const [wait, setWait]       = useState(0)   // seconds before "send again" unlocks
 
   useEffect(() => {
@@ -22,14 +26,25 @@ function ForgotForm() {
   }, [wait])
 
   async function send() {
+    const clean = email.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      setErrorMsg('Enter a valid email address.')
+      return
+    }
     setLoading(true)
+    setErrorMsg('')
     const res = await fetchJson('/api/auth/forgot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.trim() }),
+      body: JSON.stringify({ email: clean }),
     })
     setLoading(false)
-    if (!res.ok) { toast.error(String(res.data.error || 'Could not send the email')); return }
+    if (!res.ok) {
+      const message = String(res.data.error || 'Could not send the email')
+      setErrorMsg(message)
+      toast.error(message)
+      return
+    }
     setSent(true)
     setWait(60)
   }
@@ -40,65 +55,87 @@ function ForgotForm() {
   }
 
   return (
-    <div className="card p-8 w-full max-w-sm">
-      <h1 className="font-display text-2xl font-semibold mb-1">Forgot password?</h1>
-      <p className="text-sm text-ink-secondary mb-6">
-        Enter your account email and we&apos;ll send you a link to choose a new password.
-      </p>
+    <AuthShell variant="recovery">
+      <div className="mb-8">
+        <h1 className="text-[38px] font-black leading-[1.05] tracking-[-0.035em] text-ink-primary sm:text-[42px]">
+          Forgot password?
+        </h1>
+        <p className="mt-2.5 text-[15px] text-ink-secondary">
+          Enter your account email and we&apos;ll send you a link to choose a new password.
+        </p>
+      </div>
 
       {linkExpired && !sent && (
-        <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2 mb-4">
-          That reset link is invalid or has expired. Please request a new one.
+        <p className={`mb-5 flex items-start gap-2.5 ${AUTH_ERROR}`}>
+          <span className="mt-0.5 shrink-0"><Mail size={16} /></span>
+          <span>That reset link is invalid or has expired. Request a new one below.</span>
         </p>
       )}
 
       {sent ? (
-        <div className="space-y-4">
-          <p className="text-sm text-green-700 bg-green-50 rounded-xl px-3 py-3">
-            If an account exists for <span className="font-medium">{email.trim()}</span>, a reset link is on its way.
-            Check your inbox (and spam folder).
-          </p>
+        <div className="space-y-5">
+          <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+            <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <div className="text-sm leading-relaxed text-emerald-800 dark:text-emerald-300">
+              <p className="font-bold">Check your inbox</p>
+              <p className="mt-0.5">
+                If an account exists for <span className="font-semibold break-all">{email.trim()}</span>, a reset link is on its way. Check spam too.
+              </p>
+            </div>
+          </div>
           <button
+            type="button"
             onClick={send}
             disabled={loading || wait > 0}
-            className="btn-outline w-full flex items-center justify-center gap-2 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-[14px] border-2 border-surface-300 bg-surface-0 px-6 py-3.5 text-[15px] font-bold text-ink-primary transition hover:bg-surface-50 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading && <Loader2 size={16} className="animate-spin" />}
+            {loading && <Loader2 size={17} className="animate-spin" />}
             {wait > 0 ? `Send again in ${wait}s` : 'Send again'}
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <div>
-            <label className="label">Email</label>
-            <div className="relative">
-              <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-              <input required type="email" className="input pl-11" placeholder="you@email.com"
-                value={email} onChange={e => setEmail(e.target.value)} autoFocus />
-            </div>
+            <label className="mb-2 block text-[13.5px] font-bold text-ink-primary" htmlFor="forgot-email">
+              Email
+            </label>
+            <input
+              id="forgot-email"
+              required
+              type="email"
+              autoComplete="email"
+              className={AUTH_FIELD}
+              placeholder="you@email.com"
+              value={email}
+              onChange={e => { setEmail(e.target.value); if (errorMsg) setErrorMsg('') }}
+              autoFocus
+            />
           </div>
-          <button type="submit" disabled={loading} className="btn-primary w-full flex items-center justify-center gap-2">
-            {loading && <Loader2 size={16} className="animate-spin" />}
-            {loading ? 'Sending...' : 'Send reset link'}
+
+          {errorMsg && <p className={AUTH_ERROR}>{errorMsg}</p>}
+
+          <button type="submit" disabled={loading} className={AUTH_BUTTON} style={AUTH_BUTTON_STYLE}>
+            {loading && <Loader2 size={17} className="animate-spin" />}
+            {loading ? 'Sending…' : 'Send reset link'}
           </button>
         </form>
       )}
 
-      <a href="/login" className="flex items-center justify-center gap-1.5 text-sm text-ink-muted hover:text-brand-600 mt-6">
-        <ArrowLeft size={14} /> Back to log in
-      </a>
-    </div>
+      <Link href="/login" className="mt-7 flex items-center justify-center gap-1.5 text-[13.5px] font-bold text-ink-secondary transition-colors hover:text-[#5B33F5]">
+        <ArrowLeft size={15} /> Back to log in
+      </Link>
+    </AuthShell>
   )
 }
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-50 section-pad">
-      <Suspense fallback={
-        <div className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
-      }>
-        <ForgotForm />
-      </Suspense>
-    </div>
+    <Suspense fallback={
+      <div className="flex min-h-[100svh] items-center justify-center bg-surface-0">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#5B33F5] border-t-transparent" />
+      </div>
+    }>
+      <ForgotForm />
+    </Suspense>
   )
 }

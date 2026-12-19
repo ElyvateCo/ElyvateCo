@@ -28,25 +28,35 @@ export default function ContactPage() {
   }
 
   if (sent) return (
-    <div className="min-h-screen flex items-center justify-center section-pad pt-28 pb-20">
-      <div className="text-center max-w-sm">
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Mail size={28} className="text-green-600" />
+    <div className="min-h-screen bg-surface-50 flex items-center justify-center section-pad pt-28 pb-24">
+      <div className="card p-8 sm:p-10 text-center max-w-md w-full">
+        <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-500/15 rounded-2xl flex items-center justify-center mx-auto mb-5">
+          <Mail size={28} className="text-emerald-600 dark:text-emerald-300" />
         </div>
         <h2 className="font-display text-2xl font-semibold text-ink-primary mb-2">Message Sent!</h2>
-        <p className="text-ink-secondary text-sm">We'll get back to you within 24 hours at <strong>{form.email}</strong></p>
+        <p className="text-ink-secondary text-sm leading-relaxed">
+          We&apos;ll get back to you within 24 hours at <strong className="text-ink-primary break-all">{form.email}</strong>
+        </p>
+        <button
+          type="button"
+          onClick={() => { setSent(false); setForm({ name: '', email: '', orderId: '', message: '' }) }}
+          className="btn-secondary mt-7 w-full"
+        >
+          Send another message
+        </button>
       </div>
     </div>
   )
 
   return (
-    <div className="section-pad pt-28 pb-20">
+    <div className="min-h-screen bg-surface-50 section-pad pt-28 pb-24">
       <div className="container-xl max-w-xl">
         <div className="text-center mb-10">
-          <div className="w-14 h-14 bg-brand-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <MessageCircle size={24} className="text-brand-600" />
+          <div className="w-14 h-14 bg-brand-50 dark:bg-brand-500/15 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-card">
+            <MessageCircle size={24} className="text-brand-600 dark:text-brand-300" />
           </div>
-          <h1 className="font-display text-3xl font-semibold text-ink-primary mb-2">Contact Us</h1>
+          <p className="text-xs font-semibold text-brand-600 uppercase tracking-widest mb-2">Get in touch</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink-primary tracking-tight mb-2">Contact Us</h1>
           <p className="text-ink-secondary text-sm">We typically respond within 24 hours.</p>
         </div>
 

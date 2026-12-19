@@ -63,14 +63,15 @@ export default function TrackOrderPage() {
   const isCancelled = order?.order_status === 'cancelled'
 
   return (
-    <div className="section-pad pt-28 pb-20">
+    <div className="min-h-screen bg-surface-50 section-pad pt-28 pb-24">
       <div className="container-xl max-w-2xl">
         <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-brand-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Package size={28} className="text-brand-600" />
+          <div className="w-16 h-16 bg-brand-50 dark:bg-brand-500/15 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-card">
+            <Package size={28} className="text-brand-600 dark:text-brand-300" />
           </div>
-          <h1 className="font-display text-3xl font-semibold text-ink-primary mb-2">Track Your Order</h1>
-          <p className="text-ink-secondary text-sm">Enter your order ID and the phone number you used at checkout to see your order status.</p>
+          <p className="text-xs font-semibold text-brand-600 uppercase tracking-widest mb-2">Order status</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink-primary tracking-tight mb-2">Track Your Order</h1>
+          <p className="text-ink-secondary text-sm max-w-md mx-auto">Enter your order ID and the phone number or email you used at checkout to see your order status.</p>
         </div>
 
         {/* Form */}
@@ -112,10 +113,12 @@ export default function TrackOrderPage() {
 
         {/* Not found */}
         {notFound && (
-          <div className="card p-8 text-center border-red-100">
-            <XCircle size={36} className="text-red-400 mx-auto mb-3" />
+          <div className="card p-8 text-center border-red-200 dark:border-red-500/30">
+            <div className="w-14 h-14 rounded-2xl bg-red-50 dark:bg-red-500/15 flex items-center justify-center mx-auto mb-4">
+              <XCircle size={28} className="text-red-500 dark:text-red-300" />
+            </div>
             <h3 className="font-semibold text-ink-primary mb-1">Order not found</h3>
-            <p className="text-sm text-ink-secondary">Please double-check your Order ID and phone number. They must match exactly what you used at checkout.</p>
+            <p className="text-sm text-ink-secondary max-w-sm mx-auto">Please double-check your Order ID and phone number or email. They must match exactly what you used at checkout.</p>
           </div>
         )}
 
@@ -129,11 +132,11 @@ export default function TrackOrderPage() {
                   <p className="text-xs text-ink-muted mb-1">Order ID</p>
                   <p className="font-mono font-bold text-ink-primary text-lg">#{order.id.slice(0, 8).toUpperCase()}</p>
                 </div>
-                <span className={`px-3 py-1 rounded-xl text-xs font-semibold capitalize ${
-                  isCancelled ? 'bg-red-100 text-red-700' :
-                  order.order_status === 'delivered' ? 'bg-green-100 text-green-700' :
-                  order.order_status === 'shipped' ? 'bg-blue-100 text-blue-700' :
-                  'bg-amber-100 text-amber-700'
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${
+                  isCancelled ? 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300' :
+                  order.order_status === 'delivered' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' :
+                  order.order_status === 'shipped' ? 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300' :
+                  'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
                 }`}>
                   {order.order_status}
                 </span>
@@ -160,13 +163,15 @@ export default function TrackOrderPage() {
 
             {/* Tracking number */}
             {order.tracking_number && (
-              <div className="card p-5 bg-blue-50 border-blue-200">
+              <div className="card p-5 bg-sky-50 border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/30">
                 <div className="flex items-center gap-3">
-                  <Truck size={20} className="text-blue-600 shrink-0" />
+                  <div className="w-10 h-10 rounded-xl bg-surface-0 flex items-center justify-center shrink-0">
+                    <Truck size={20} className="text-sky-600 dark:text-sky-300" />
+                  </div>
                   <div>
-                    <p className="text-xs font-semibold text-blue-800 mb-0.5">Tracking Number</p>
-                    <p className="font-mono font-bold text-blue-700 text-lg">{order.tracking_number}</p>
-                    {order.tracking_carrier && <p className="text-xs text-blue-600 mt-0.5">via {order.tracking_carrier}</p>}
+                    <p className="text-xs font-semibold text-sky-800 dark:text-sky-300 mb-0.5">Tracking Number</p>
+                    <p className="font-mono font-bold text-sky-700 dark:text-sky-200 text-lg break-all">{order.tracking_number}</p>
+                    {order.tracking_carrier && <p className="text-xs text-sky-600 dark:text-sky-300/80 mt-0.5">via {order.tracking_carrier}</p>}
                   </div>
                 </div>
               </div>

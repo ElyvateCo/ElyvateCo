@@ -21,9 +21,17 @@ export default function NotificationsPage() {
   return (
     <div className="section-pad pt-28 pb-20 min-h-screen bg-surface-50">
       <div className="container-xl max-w-2xl">
-        <div className="mb-8">
-          <p className="text-xs font-semibold text-brand-600 uppercase tracking-widest mb-2">Updates</p>
-          <h1 className="font-display text-3xl font-semibold text-ink-primary">Notifications</h1>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-brand-600 uppercase tracking-widest mb-2">Updates</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink-primary tracking-tight">Notifications</h1>
+            <p className="text-sm text-ink-secondary mt-2">Order updates and store announcements.</p>
+          </div>
+          {!loading && notifications.length > 0 && (
+            <span className="rounded-full bg-surface-0 border border-surface-200 px-3 py-1 text-xs font-semibold text-ink-secondary shadow-card">
+              {notifications.length} update{notifications.length === 1 ? '' : 's'}
+            </span>
+          )}
         </div>
 
         {loading ? (
@@ -42,7 +50,7 @@ export default function NotificationsPage() {
               const Icon = n.type === 'broadcast' ? Megaphone : Package
               const content = (
                 <div className="flex items-start gap-4 px-5 py-4 hover:bg-surface-50 transition-colors">
-                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${n.type === 'broadcast' ? 'bg-brand-50 text-brand-600' : 'bg-green-50 text-green-600'}`}>
+                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${n.type === 'broadcast' ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
                     <Icon size={18} />
                   </div>
                   <div className="min-w-0 flex-1">

@@ -41,8 +41,11 @@ const CHECKLIST = [
   'Free to start, no credit card',
 ]
 
-export default function AuthShell({ variant = 'login', children }: { variant?: 'login' | 'signup'; children: ReactNode }) {
+export default function AuthShell({ variant = 'login', children }: { variant?: 'login' | 'signup' | 'recovery' | 'shopper'; children: ReactNode }) {
   const isLogin = variant === 'login'
+  const isSignup = variant === 'signup'
+  const isRecovery = variant === 'recovery'
+  const isShopper = variant === 'shopper'
 
   return (
     <div className="flex min-h-[100svh] bg-surface-0 lg:grid lg:grid-cols-[46%_54%]">
@@ -57,7 +60,33 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
         <FourPointStar color={LIME} className="absolute right-[18%] top-[13%] h-9 w-9" />
 
         <div className="relative z-10 mt-12 max-w-[420px]">
-          {isLogin ? (
+          {isRecovery ? (
+            <>
+              <h2 className="text-[44px] font-black leading-[1.02] tracking-[-0.035em] text-white xl:text-[52px]">
+                Locked out?
+                <br />
+                We get you
+                <br />
+                back in.
+              </h2>
+              <p className="mt-5 max-w-[330px] text-[15px] leading-relaxed text-white/65">
+                Enter your email. We send a secure link. Pick a new password and you are back in.
+              </p>
+            </>
+          ) : isShopper ? (
+            <>
+              <h2 className="text-[44px] font-black leading-[1.02] tracking-[-0.035em] text-white xl:text-[52px]">
+                Welcome back.
+                <br />
+                Your orders and
+                <br />
+                favorites wait.
+              </h2>
+              <p className="mt-5 max-w-[330px] text-[15px] leading-relaxed text-white/65">
+                Sign in to track orders, save favorites and check out faster.
+              </p>
+            </>
+          ) : isLogin ? (
             <>
               <h2 className="text-[44px] font-black leading-[1.02] tracking-[-0.035em] text-white xl:text-[52px]">
                 Welcome back.
@@ -97,7 +126,7 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
           className="relative z-10 mt-9 w-full max-w-[400px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)] ring-1 ring-white/30"
           contentClassName="p-6"
         >
-          {isLogin ? (
+          {!isSignup ? (
             <>
               <p className="text-[11px] font-medium text-ink-secondary">Today</p>
               <div className="mt-1 flex items-center justify-between gap-3">
@@ -148,7 +177,7 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
           )}
         </LiquidGlass>
 
-        {!isLogin && (
+        {isSignup && (
           <ul className="relative z-10 mt-8 space-y-3">
             {CHECKLIST.map(line => (
               <li key={line} className="flex items-center gap-2.5 text-[13.5px] font-semibold text-white">
@@ -175,7 +204,18 @@ export default function AuthShell({ variant = 'login', children }: { variant?: '
             Elyvate
           </Link>
           <p className="text-[13.5px] text-ink-secondary">
-            {isLogin ? (
+            {isShopper ? (
+              <Link href="/" className="font-bold text-ink-primary underline decoration-[#5B33F5] decoration-2 underline-offset-[6px] hover:text-[#5B33F5]">
+                Back to store
+              </Link>
+            ) : isRecovery ? (
+              <>
+                Remembered it?{' '}
+                <Link href="/login" className="font-bold text-ink-primary underline decoration-[#5B33F5] decoration-2 underline-offset-[6px] hover:text-[#5B33F5]">
+                  Log in
+                </Link>
+              </>
+            ) : isLogin ? (
               <>
                 New to Elyvate?{' '}
                 <Link href="/signup" className="font-bold text-ink-primary underline decoration-[#5B33F5] decoration-2 underline-offset-[6px] hover:text-[#5B33F5]">
